@@ -12,28 +12,28 @@ import { useThemeStore } from '../../../shared/store/themeStore'
 import { settingsApi } from '../api/settngsApi'
 import { authApi } from '../../auth/api/authApi'
 
-function SectionCard({ title, subtitle, icon: Icon, iconGradient, children }) {
+function SectionCard({ title, subtitle, icon: Icon, children }) {
     return (
         <div className="card" style={{ overflow: 'hidden' }}>
             <div style={{
-                padding: '18px 22px', borderBottom: '1px solid var(--border)',
-                background: 'var(--bg-tertiary)',
+                padding: '16px 20px', borderBottom: '1px solid var(--border)',
+                background: 'var(--bg-secondary)',
                 display: 'flex', alignItems: 'center', gap: 12,
             }}>
                 <div style={{
-                    width: 34, height: 34, borderRadius: 10,
-                    background: iconGradient,
+                    width: 34, height: 34, borderRadius: 9,
+                    background: 'var(--brand-soft)',
+                    border: '1px solid var(--brand-border)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: '0 4px 12px rgba(6,182,212,0.3)',
                 }}>
-                    <Icon size={15} color="white" strokeWidth={2} />
+                    <Icon size={16} strokeWidth={1.5} style={{ color: 'var(--brand)' }} />
                 </div>
                 <div>
-                    <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{title}</div>
-                    {subtitle && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{subtitle}</div>}
+                    <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>{title}</div>
+                    {subtitle && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{subtitle}</div>}
                 </div>
             </div>
-            <div style={{ padding: 22 }}>{children}</div>
+            <div style={{ padding: '20px 20px' }}>{children}</div>
         </div>
     )
 }
@@ -51,9 +51,9 @@ function IconInput({ icon: Icon, children }) {
 }
 
 const TABS = [
-    { id: 'profile',   label: 'Profile',    icon: User,   grad: 'linear-gradient(135deg, #06b6d4, #0891b2)' },
-    { id: 'security',  label: 'Security',   icon: Shield, grad: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' },
-    { id: 'appearance',label: 'Appearance', icon: Sun,    grad: 'linear-gradient(135deg, #f59e0b, #d97706)' },
+    { id: 'profile',    label: 'Profile',    icon: User },
+    { id: 'security',   label: 'Security',   icon: Shield },
+    { id: 'appearance', label: 'Appearance', icon: Sun },
 ]
 
 export default function SettingsPage() {
@@ -119,11 +119,11 @@ export default function SettingsPage() {
     const initials = (email || '?').slice(0, 2).toUpperCase()
 
     return (
-        <div style={{ maxWidth: 660 }}>
+        <div style={{ maxWidth: 680 }}>
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Settings</h1>
-                    <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
+                    <p className="page-subtitle">
                         Manage your account and preferences
                     </p>
                 </div>
@@ -131,19 +131,19 @@ export default function SettingsPage() {
 
             {/* Tab nav */}
             <div style={{
-                display: 'flex', gap: 4, marginBottom: 24,
+                display: 'flex', gap: 2, marginBottom: 24,
                 borderBottom: '1px solid var(--border)', paddingBottom: 0,
             }}>
                 {TABS.map(({ id, label, icon: Icon }) => (
                     <button key={id} onClick={() => setTab(id)} style={{
-                        display: 'flex', alignItems: 'center', gap: 6,
-                        padding: '9px 14px', fontSize: 13, fontWeight: 600,
+                        display: 'flex', alignItems: 'center', gap: 7,
+                        padding: '9px 16px', fontSize: 13.5, fontWeight: activeTab === id ? 600 : 400,
                         border: 'none', background: 'none', cursor: 'pointer',
                         color: activeTab === id ? 'var(--brand)' : 'var(--text-muted)',
                         borderBottom: `2px solid ${activeTab === id ? 'var(--brand)' : 'transparent'}`,
-                        transition: 'all 0.15s', marginBottom: -1,
+                        transition: 'color 150ms cubic-bezier(0.22, 1, 0.36, 1)', marginBottom: -1,
                     }}>
-                        <Icon size={14} />
+                        <Icon size={15} strokeWidth={1.5} />
                         {label}
                     </button>
                 ))}
@@ -152,8 +152,8 @@ export default function SettingsPage() {
             <AnimatePresence mode="wait">
                 <motion.div
                     key={activeTab}
-                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.15 }}
+                    initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                     style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
                 >
                     {/* ── Profile tab ── */}
@@ -162,31 +162,33 @@ export default function SettingsPage() {
                             {/* User identity card */}
                             <div className="card" style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
                                 <div style={{
-                                    width: 60, height: 60, borderRadius: '50%',
-                                    background: 'linear-gradient(135deg, #06b6d4, #8b5cf6)',
+                                    width: 52, height: 52, borderRadius: 13,
+                                    background: 'var(--brand-soft)',
+                                    border: '2px solid var(--brand-border)',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    fontSize: 22, fontWeight: 800, color: 'white',
-                                    boxShadow: '0 4px 16px rgba(6,182,212,0.35)',
+                                    fontSize: 18, fontWeight: 700, color: 'var(--brand)',
+                                    letterSpacing: '-0.02em',
                                 }}>
                                     {initials}
                                 </div>
                                 <div>
-                                    <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-primary)', marginBottom: 4 }}>{email}</div>
+                                    <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 4 }}>{email}</div>
                                     <span style={{
-                                        fontSize: 11, padding: '2px 10px', borderRadius: 20, fontWeight: 700,
-                                        background: 'rgba(6,182,212,0.1)', color: '#06b6d4',
-                                        border: '1px solid rgba(6,182,212,0.2)',
+                                        display: 'inline-flex', alignItems: 'center', gap: 5,
+                                        fontSize: 11, fontWeight: 600, color: 'var(--brand)',
+                                        background: 'var(--brand-soft)', border: '1px solid var(--brand-border)',
+                                        padding: '2px 8px', borderRadius: 20,
                                     }}>
-                                        {role || 'RECRUITER'}
+                                        <Zap size={10} fill="currentColor" />
+                                        {role || 'Recruiter'}
                                     </span>
                                 </div>
                             </div>
 
                             <SectionCard
-                                title="Profile Information"
+                                title="Profile information"
                                 subtitle="Update your account details"
                                 icon={User}
-                                iconGradient="linear-gradient(135deg, #06b6d4, #0891b2)"
                             >
                                 {isProfileLoading ? (
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 0', gap: 8, color: 'var(--text-muted)' }}>
@@ -240,18 +242,17 @@ export default function SettingsPage() {
                     {/* ── Security tab ── */}
                     {activeTab === 'security' && (
                         <SectionCard
-                            title="Change Password"
+                            title="Change password"
                             subtitle={`OTP will be sent to ${email}`}
                             icon={Shield}
-                            iconGradient="linear-gradient(135deg, #8b5cf6, #6d28d9)"
                         >
                             <div style={{
                                 padding: '12px 14px', borderRadius: 10, marginBottom: 20,
-                                background: 'rgba(6,182,212,0.06)', border: '1px solid rgba(6,182,212,0.15)',
+                                background: 'rgba(37,99,235,0.06)', border: '1px solid rgba(37,99,235,0.15)',
                                 fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
                             }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                    <Zap size={13} style={{ color: '#06b6d4', flexShrink: 0 }} />
+                                    <Zap size={13} style={{ color: '#2563eb', flexShrink: 0 }} />
                                     <span>Send an OTP to your email to verify password reset.</span>
                                 </div>
                                 <button 
@@ -311,7 +312,6 @@ export default function SettingsPage() {
                             title="Appearance"
                             subtitle="Choose your preferred color scheme"
                             icon={Sun}
-                            iconGradient="linear-gradient(135deg, #f59e0b, #d97706)"
                         >
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                                 {[
@@ -326,22 +326,22 @@ export default function SettingsPage() {
                                             whileHover={{ y: -2, boxShadow: 'var(--shadow-md)' }}
                                             style={{
                                                 padding: '20px 18px', borderRadius: 14, cursor: 'pointer',
-                                                border: `2px solid ${isActive ? 'rgba(6,182,212,0.5)' : 'var(--border)'}`,
-                                                background: isActive ? 'rgba(6,182,212,0.06)' : 'var(--bg-tertiary)',
+                                                border: `2px solid ${isActive ? 'rgba(37,99,235,0.5)' : 'var(--border)'}`,
+                                                background: isActive ? 'rgba(37,99,235,0.06)' : 'var(--bg-tertiary)',
                                                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
                                                 transition: 'all 0.2s', textAlign: 'center',
                                             }}
                                         >
                                             <div style={{
                                                 width: 42, height: 42, borderRadius: 12,
-                                                background: isActive ? 'rgba(6,182,212,0.12)' : 'var(--bg-primary)',
-                                                border: `1px solid ${isActive ? 'rgba(6,182,212,0.2)' : 'var(--border)'}`,
+                                                background: isActive ? 'rgba(37,99,235,0.12)' : 'var(--bg-primary)',
+                                                border: `1px solid ${isActive ? 'rgba(37,99,235,0.2)' : 'var(--border)'}`,
                                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                             }}>
-                                                <Icon size={20} style={{ color: isActive ? '#06b6d4' : 'var(--text-muted)' }} />
+                                                <Icon size={20} style={{ color: isActive ? '#2563eb' : 'var(--text-muted)' }} />
                                             </div>
                                             <div>
-                                                <div style={{ fontSize: 13, fontWeight: 700, color: isActive ? '#06b6d4' : 'var(--text-primary)', marginBottom: 3 }}>
+                                                <div style={{ fontSize: 13, fontWeight: 700, color: isActive ? '#2563eb' : 'var(--text-primary)', marginBottom: 3 }}>
                                                     {label}
                                                 </div>
                                                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{desc}</div>
@@ -349,8 +349,8 @@ export default function SettingsPage() {
                                             {isActive && (
                                                 <span style={{
                                                     fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
-                                                    background: 'rgba(6,182,212,0.12)', color: '#06b6d4',
-                                                    border: '1px solid rgba(6,182,212,0.2)',
+                                                    background: 'rgba(37,99,235,0.12)', color: '#2563eb',
+                                                    border: '1px solid rgba(37,99,235,0.2)',
                                                 }}>
                                                     ✓ Active
                                                 </span>

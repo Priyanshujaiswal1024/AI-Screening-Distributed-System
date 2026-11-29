@@ -1,7 +1,7 @@
 import React from 'react'
 
 const MOODS = {
-    idle: { eye: '#06b6d4', glow: 'rgba(6,182,212,0.4)', screen: 'url(#screenGrad)' },
+    idle: { eye: '#2563eb', glow: 'rgba(37,99,235,0.4)', screen: 'url(#screenGrad)' },
     thinking: { eye: '#a78bfa', glow: 'rgba(167,139,250,0.45)', screen: '#0f0a2e' },
     happy: { eye: '#10b981', glow: 'rgba(16,185,129,0.45)', screen: '#022c22' },
     sad: { eye: '#f87171', glow: 'rgba(248,113,113,0.4)', screen: '#1a0a0a' },
@@ -167,4 +167,4 @@ export default function RobotSVG({ size = 56, mood = 'idle', active = false }) {
             </div>
         </>
     )
-}
+}

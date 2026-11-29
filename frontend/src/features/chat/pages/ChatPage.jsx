@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Send, RefreshCw, ChevronDown, Bot, Trash2, Sparkles, User, Volume2, VolumeX, RotateCcw } from 'lucide-react'
+import { Send, RefreshCw, ChevronDown, Bot, Trash2, User, Volume2, VolumeX, RotateCcw } from 'lucide-react'
 import { speakText, stopSpeaking } from '../../../shared/utils/speech'
 import { format } from 'date-fns'
 import toast from 'react-hot-toast'
@@ -14,7 +14,6 @@ import { resumesApi } from '../../resumes/api/resumesApi'
 import { rankingApi } from '../../ranking/api/rankingApi'
 import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
-import FuturisticRobot3D from '../../../shared/components/robot/FuturisticRobot3D'
 import AiRateLimitCountdown from '../../../shared/components/AiRateLimitCountdown'
 
 /* ── Typing animation ── */
@@ -23,11 +22,11 @@ function TypingDots() {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <div style={{
                 width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
-                background: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05))',
-                border: '1px solid rgba(6,182,212,0.2)',
+                background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05))',
+                border: '1px solid rgba(37,99,235,0.2)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-                <Bot size={13} style={{ color: '#06b6d4' }} />
+                <Bot size={13} style={{ color: '#2563eb' }} />
             </div>
             <div className="chat-bubble-ai" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                 {[0, 1, 2].map(i => (
@@ -43,12 +42,12 @@ function TypingDots() {
     )
 }
 
-/* ── Suggestion pills ── */
+/* ── Suggestions ── */
 const SUGGESTIONS = [
-    { text: 'Who are the top candidates?',              emoji: '🏆' },
-    { text: 'What skill gaps does this candidate have?',emoji: '🔍' },
-    { text: 'Generate interview questions',             emoji: '❓' },
-    { text: 'Compare the top 3 candidates',             emoji: '📊' },
+    { text: 'Who are the top candidates?' },
+    { text: 'What skill gaps does this candidate have?' },
+    { text: 'Generate interview questions' },
+    { text: 'Compare the top 3 candidates' },
 ]
 
 export default function ChatPage() {
@@ -148,8 +147,8 @@ export default function ChatPage() {
                     {
                         role: 'ai',
                         text: `Hi! I've loaded ${name}'s resume for the **${title}** role. Based on my screening, their match score is **${Math.round(activeReport.matchScore)}%**.\n\n` +
-                              `✅ **Matched Skills:** ${strengths || 'None identified'}\n` +
-                              `❌ **Missing from Job Requirements:** ${gaps && gaps.trim() && gaps !== 'None identified' ? gaps : '✨ None — all required skills matched!'}\n\n` +
+                              `**Matched skills:** ${strengths || 'None identified'}\n` +
+                              `**Missing from job requirements:** ${gaps && gaps.trim() && gaps !== 'None identified' ? gaps : 'None — all required skills matched'}\n\n` +
                               `I've grounded my knowledge to their resume. Would you like me to generate targeted interview questions, or do you have specific questions about their background?`,
                         ts: new Date().toISOString(),
                     }
@@ -215,7 +214,7 @@ export default function ChatPage() {
         } catch (err) {
             let msg = err.response?.data?.message || 'Chat service unavailable. Ensure all backend services are running.'
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                msg = "Groq's AI limit reached, please try again after 20 seconds ⏳"
+                msg = "Groq's AI limit reached, please try again after 20 seconds"
             }
             setMessages(prev => {
                 const next = [...prev, { role: 'ai', text: msg, ts: new Date().toISOString() }]
@@ -261,12 +260,7 @@ export default function ChatPage() {
 
                 {/* Context selectors */}
                 <div className="card" style={{ padding: 16 }}>
-                    <div style={{
-                        display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14,
-                        fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',
-                        textTransform: 'uppercase', letterSpacing: '0.06em',
-                    }}>
-                        <Sparkles size={11} style={{ color: 'var(--brand)' }} />
+                    <div className="section-heading" style={{ fontSize: 13.5, marginBottom: 12 }}>
                         Context
                     </div>
 
@@ -310,33 +304,22 @@ export default function ChatPage() {
 
                     {/* Active context indicator */}
                     {(selectedJobId || selectedResumeId) && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+                        <div
                             style={{
                                 marginTop: 12, padding: '8px 10px', borderRadius: 8,
-                                background: 'rgba(6,182,212,0.06)', border: '1px solid rgba(6,182,212,0.15)',
-                                fontSize: 11, color: 'var(--brand)', lineHeight: 1.7,
+                                background: 'var(--bg-tertiary)', border: '1px solid var(--border)',
+                                fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6,
                             }}
                         >
-                            {selectedJobId    && <div>📋 Job context active</div>}
-                            {selectedResumeId && <div>👤 Candidate context active</div>}
-                        </motion.div>
+                            {selectedJobId    && <div>Job context active</div>}
+                            {selectedResumeId && <div>Candidate context active</div>}
+                        </div>
                     )}
-                </div>
-
-                {/* Robot mood */}
-                <div className="card" style={{ padding: '16px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: '100%' }}>
-                    <div style={{ width: '100%', height: 165 }}>
-                        <FuturisticRobot3D mood={loading ? 'thinking' : mood} active={loading} height={165} />
-                    </div>
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', fontWeight: 500 }}>
-                        {loading ? '🤔 Thinking...' : mood === 'happy' ? '😊 Got it!' : mood === 'sad' ? '😞 Something went wrong' : '🤖 Ready'}
-                    </div>
                 </div>
 
                 {/* Suggestions */}
                 <div className="card" style={{ padding: 16 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
+                    <div className="section-heading" style={{ fontSize: 13.5, marginBottom: 10 }}>
                         Try asking
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -345,16 +328,15 @@ export default function ChatPage() {
                                 key={i}
                                 onClick={() => sendSuggestion(s.text)}
                                 style={{
-                                    display: 'flex', alignItems: 'flex-start', gap: 7,
-                                    padding: '7px 8px', borderRadius: 8, width: '100%', textAlign: 'left',
+                                    display: 'flex', alignItems: 'center', gap: 8,
+                                    padding: '8px 10px', borderRadius: 8, width: '100%', textAlign: 'left',
                                     background: 'none', border: '1px solid transparent',
-                                    cursor: 'pointer', transition: 'all 0.12s',
+                                    cursor: 'pointer', transition: 'background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)',
                                 }}
                                 onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-tertiary)'; e.currentTarget.style.borderColor = 'var(--border)' }}
                                 onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.borderColor = 'transparent' }}
                             >
-                                <span style={{ fontSize: 13, flexShrink: 0 }}>{s.emoji}</span>
-                                <span style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.4 }}>{s.text}</span>
+                                <span style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.4 }}>{s.text}</span>
                             </button>
                         ))}
                     </div>
@@ -367,29 +349,35 @@ export default function ChatPage() {
                 {/* Chat header */}
                 <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '14px 18px',
-                    background: 'var(--bg-primary)', borderRadius: '14px 14px 0 0',
+                    padding: '12px 16px',
+                    background: 'var(--bg-primary)', borderRadius: '12px 12px 0 0',
                     border: '1px solid var(--border)', borderBottom: 'none',
                 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         <div style={{
-                            width: 34, height: 34, borderRadius: 10,
-                            background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                            width: 34, height: 34, borderRadius: 9,
+                            background: 'var(--violet-soft)',
+                            border: '1px solid var(--violet-border)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 4px 12px rgba(6,182,212,0.35)',
                         }}>
-                            <Bot size={16} color="white" />
+                            <Bot size={17} strokeWidth={1.75} style={{ color: 'var(--violet)' }} />
                         </div>
                         <div>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>Recruiter Chat</div>
-                            <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>RAG + Tools · Powered by Ollama</div>
+                            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>Recruiter chat</div>
+                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>AI Talent Assistant · RAG + Tools</div>
                         </div>
                         <span style={{
-                            fontSize: 10, padding: '2px 8px', borderRadius: 20, fontWeight: 700,
-                            background: 'rgba(6,182,212,0.1)', color: '#06b6d4',
-                            border: '1px solid rgba(6,182,212,0.2)',
-                            letterSpacing: '0.04em',
-                        }}>LIVE</span>
+                            display: 'inline-flex', alignItems: 'center', gap: 6,
+                            padding: '2px 9px', borderRadius: 9999,
+                            background: loading ? 'var(--amber-soft)' : 'var(--emerald-soft)',
+                            border: `1px solid ${loading ? 'var(--amber-border)' : 'var(--emerald-border)'}`,
+                            fontSize: 11, fontWeight: 600,
+                            color: loading ? 'var(--amber)' : 'var(--emerald)',
+                            marginLeft: 4,
+                        }}>
+                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: loading ? 'var(--amber)' : 'var(--emerald)' }} />
+                            {loading ? 'Thinking' : 'Ready'}
+                        </span>
                     </div>
                     <div style={{ display: 'flex', gap: 10 }}>
                         <button 
@@ -442,13 +430,13 @@ export default function ChatPage() {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                                     <div style={{
                                         width: 22, height: 22, borderRadius: '50%',
-                                        background: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05))',
-                                        border: '1px solid rgba(6,182,212,0.2)',
+                                        background: 'var(--violet-soft)',
+                                        border: '1px solid var(--violet-border)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     }}>
-                                        <Bot size={11} style={{ color: '#06b6d4' }} />
+                                        <Bot size={11} style={{ color: 'var(--violet)' }} />
                                     </div>
-                                    <span style={{ fontSize: 10, color: 'var(--text-faint)', fontWeight: 600 }}>TalentAI</span>
+                                    <span style={{ fontSize: 10.5, color: 'var(--violet)', fontWeight: 600 }}>TalentAI</span>
                                     
                                     <button 
                                         type="button"
@@ -469,7 +457,7 @@ export default function ChatPage() {
                                         {speakingIndex === i ? (
                                             <>
                                                 <Volume2 size={12} className="animate-pulse" style={{ color: 'var(--brand)' }} />
-                                                <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--brand)' }}>Speaking...</span>
+                                                <span style={{ fontSize: 8,  color: 'var(--brand)' }}>Speaking...</span>
                                             </>
                                         ) : (
                                             <Volume2 size={12} />
@@ -498,7 +486,7 @@ export default function ChatPage() {
                                             fontSize: 10,
                                         }}
                                         title="Send this prompt again"
-                                        onMouseEnter={e => { e.currentTarget.style.color = '#06b6d4'; e.currentTarget.style.background = 'rgba(6,182,212,0.1)' }}
+                                        onMouseEnter={e => { e.currentTarget.style.color = '#2563eb'; e.currentTarget.style.background = 'rgba(37,99,235,0.1)' }}
                                         onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}
                                     >
                                         <RotateCcw size={11} />
@@ -507,7 +495,7 @@ export default function ChatPage() {
                                     <span style={{ fontSize: 10, color: 'var(--text-faint)', fontWeight: 600 }}>You</span>
                                     <div style={{
                                         width: 22, height: 22, borderRadius: '50%',
-                                        background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                                        background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     }}>
                                         <User size={11} color="white" />

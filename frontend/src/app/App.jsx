@@ -84,7 +84,7 @@ export default function App() {
                         border: '1px solid #27272a',
                         fontSize: 13,
                     },
-                    success: { iconTheme: { primary: '#06b6d4', secondary: '#fff' } },
+                    success: { iconTheme: { primary: '#2563eb', secondary: '#fff' } },
                 }}
             />
         </QueryClientProvider>

@@ -162,7 +162,7 @@ export default function AiRateLimitCountdown({
                         flexShrink: 0,
                         boxShadow: `0 2px 10px ${secondsLeft > 0 ? 'rgba(245,158,11,0.2)' : 'rgba(16,185,129,0.2)'}`
                     }}>
-                        {secondsLeft > 0 ? '⏳' : '⚡'}
+                        {secondsLeft > 0 ? 'Wait' : 'Ready'}
                     </div>
                     <div>
                         <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>

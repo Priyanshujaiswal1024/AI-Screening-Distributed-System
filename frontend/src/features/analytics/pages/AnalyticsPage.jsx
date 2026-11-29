@@ -2,30 +2,43 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
 import {
-    BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-    PieChart, Pie, Cell, LineChart, Line, CartesianGrid, Legend,
+    AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts'
-import { BarChart3, TrendingUp, FileText, Users, Activity } from 'lucide-react'
 import { useAuthStore } from '../../../shared/store/authStore'
 import { jobsApi } from '../../jobs/api/jobsApi'
 import { resumesApi } from '../../resumes/api/resumesApi'
-import { rankingApi } from '../../ranking/api/rankingApi'
 
-const PALETTE = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e']
+const STATUS_META = {
+    SCREENED: { label: 'Screened', dot: 'var(--emerald)' },
+    PARSED:   { label: 'Parsed',   dot: 'var(--brand)' },
+    UPLOADED: { label: 'Uploaded', dot: 'var(--amber)' },
+    FAILED:   { label: 'Failed',   dot: 'var(--rose)' },
+}
 
-/* ── Custom tooltip ── */
-function CustomTooltip({ active, payload, label }) {
+/* ── Custom telemetry tooltip ── */
+function TelemetryTooltip({ active, payload, label }) {
     if (!active || !payload?.length) return null
     return (
         <div style={{
-            background: 'var(--bg-primary)', border: '1px solid var(--border)',
-            borderRadius: 10, padding: '10px 14px', boxShadow: 'var(--shadow-md)', fontSize: 12,
+            background: 'var(--bg-primary)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 8,
+            padding: '8px 12px',
+            boxShadow: 'var(--shadow-md)',
+            fontSize: 12,
         }}>
-            {label && <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 5 }}>{label}</div>}
+            {label && (
+                <div style={{ fontWeight: 500, color: 'var(--text-primary)', marginBottom: 4 }}>
+                    {label}
+                </div>
+            )}
             {payload.map((p, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: p.color, flexShrink: 0 }} />
-                    {p.name}: <strong style={{ color: 'var(--text-primary)' }}>{p.value}</strong>
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)' }}>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: p.color, flexShrink: 0 }} />
+                    <span>{p.name}:</span>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
+                        {p.value}
+                    </span>
                 </div>
             ))}
         </div>
@@ -41,162 +54,232 @@ export default function AnalyticsPage() {
     const jobs    = jobsRes?.data    || []
     const resumes = resumesRes?.data || []
 
-    /* ── Real derived analytics ── */
-    const statusCounts = ['UPLOADED', 'PARSED', 'SCREENED', 'FAILED']
-        .map(s => ({ name: s, value: resumes.filter(r => r.status === s).length }))
-        .filter(d => d.value > 0)
+    const totalResumes  = resumes.length
+    const screenedCount = resumes.filter(r => r.status === 'SCREENED').length
+    const parsedCount   = resumes.filter(r => ['PARSED', 'SCREENED'].includes(r.status)).length
+    const parseRate     = totalResumes > 0 ? Math.round((parsedCount / totalResumes) * 100) : 0
 
-    // Group resumes by job using actual data
-    const resumesByJob = jobs.slice(0, 8).map(j => ({
-        name: j.title.length > 18 ? j.title.slice(0, 18) + '…' : j.title,
-        resumes: resumes.filter(r => r.jobId === j.id || r.jobDescriptionId === j.id).length,
-    })).filter(d => d.resumes > 0)
+    const statusCounts = ['SCREENED', 'PARSED', 'UPLOADED', 'FAILED'].map(s => ({
+        key: s,
+        label: STATUS_META[s].label,
+        dot: STATUS_META[s].dot,
+        value: resumes.filter(r => r.status === s).length,
+    }))
 
-    // Resumes grouped by upload date (last 7 days) using real data
-    const uploadTrend = Array.from({ length: 7 }, (_, i) => {
+    const resumesByJob = jobs
+        .map(j => ({
+            id: j.id,
+            title: j.title,
+            resumes: resumes.filter(r => r.jobId === j.id || r.jobDescriptionId === j.id).length,
+        }))
+        .sort((a, b) => b.resumes - a.resumes)
+        .slice(0, 6)
+    const maxJobResumes = Math.max(1, ...resumesByJob.map(j => j.resumes))
+
+    // Daily upload & screened throughput over the last 7 days
+    const telemetryTrend = Array.from({ length: 7 }, (_, i) => {
         const d = new Date()
         d.setDate(d.getDate() - (6 - i))
         const dateStr = d.toISOString().split('T')[0]
-        const dayResumes = resumes.filter(r => {
-            const created = r.createdAt || r.uploadedAt || ''
-            return created.startsWith(dateStr)
-        })
+        const dayResumes = resumes.filter(r => (r.createdAt || r.uploadedAt || '').startsWith(dateStr))
         return {
-            date: d.toLocaleDateString('en', { weekday: 'short' }),
+            date: d.toLocaleDateString('en', { month: 'short', day: 'numeric' }),
             uploaded: dayResumes.length,
+            screened: dayResumes.filter(r => r.status === 'SCREENED').length,
         }
     })
 
-    const parsedCount   = resumes.filter(r => ['PARSED', 'SCREENED'].includes(r.status)).length
-    const parseRate     = resumes.length > 0
-        ? Math.round((parsedCount / resumes.length) * 100)
-        : 0
-
     const STATS = [
-        { label: 'Total Jobs',    value: jobs.length,    icon: BarChart3,  gradient: 'linear-gradient(135deg, #06b6d4, #0891b2)', delay: 0 },
-        { label: 'Total Resumes', value: resumes.length, icon: FileText,   gradient: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', delay: 0.06 },
-        { label: 'Parse Rate',    value: `${parseRate}%`,icon: TrendingUp, gradient: 'linear-gradient(135deg, #f59e0b, #d97706)', delay: 0.18 },
+        { label: 'Active positions', value: jobs.length,     note: 'Open job descriptions',              accent: 'var(--brand)' },
+        { label: 'Resumes ingested', value: totalResumes,    note: `${screenedCount} AI screened`,       accent: 'var(--emerald)' },
+        { label: 'Parse rate',       value: `${parseRate}%`, note: `${parsedCount} of ${totalResumes} indexed`, accent: 'var(--violet)' },
     ]
 
     return (
-        <div>
+        <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        >
             {/* Page header */}
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Analytics</h1>
-                    <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
-                        Pipeline metrics and AI screening insights
+                    <p className="page-subtitle">
+                        Pipeline throughput and screening status across active roles
                     </p>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6,
-                    padding: '6px 12px', borderRadius: 20,
-                    background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)',
-                    fontSize: 11, fontWeight: 600, color: '#10b981',
+                <div style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 8,
+                    padding: '6px 12px', borderRadius: 8,
+                    background: 'var(--bg-primary)',
+                    border: '1px solid var(--border)',
+                    fontSize: 12, color: 'var(--text-secondary)',
+                    fontVariantNumeric: 'tabular-nums',
                 }}>
-                    <Activity size={11} />
-                    Live data
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--emerald)' }} />
+                    <span>Live telemetry</span>
                 </div>
             </div>
 
-            {/* Stat cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))', gap: 16, marginBottom: 28 }}>
+            {/* Compact stat row — numbers only */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
                 {STATS.map(s => (
-                    <motion.div
-                        key={s.label}
-                        initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: s.delay }}
-                        className="card" style={{ padding: 20, position: 'relative', overflow: 'hidden' }}
-                    >
-                        <div style={{
-                            position: 'absolute', top: -30, right: -30, width: 90, height: 90, borderRadius: '50%',
-                            background: s.gradient.replace('135deg', 'circle at 50% 50%').replace('linear', 'radial'),
-                            opacity: 0.15, pointerEvents: 'none',
-                        }} />
-                        <div style={{
-                            width: 38, height: 38, borderRadius: 11, marginBottom: 14,
-                            background: s.gradient,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: `0 4px 14px ${s.gradient.includes('06b6d4') ? 'rgba(6,182,212,0.35)' : s.gradient.includes('8b5cf6') ? 'rgba(139,92,246,0.35)' : s.gradient.includes('10b981') ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)'}`,
-                        }}>
-                            <s.icon size={17} color="white" strokeWidth={2} />
+                    <div key={s.label} className="card" style={{ padding: 20, borderTop: `3px solid ${s.accent}` }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+                            {s.label}
                         </div>
-                        <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, letterSpacing: '-0.04em' }}>
-                            {s.value}
+                        <div className="stat-number">{s.value}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
+                            {s.note}
                         </div>
-                        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 5, fontWeight: 500 }}>{s.label}</div>
-                    </motion.div>
+                    </div>
                 ))}
             </div>
 
-            {/* Charts row 1 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
+            {/* Primary Telemetry Moment + Secondary Breakdown */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: 16, alignItems: 'stretch' }}>
 
-                {/* Status Pie */}
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="card" style={{ padding: 20 }}>
-                    <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>Resume Status Distribution</h3>
-                    <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 16 }}>Breakdown of your screening pipeline</p>
-                    {statusCounts.length === 0 ? (
-                        <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                            No resume data yet
+                {/* One bright telemetry chart moment */}
+                <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
+                        <div>
+                            <h2 style={{ fontSize: 15, fontWeight: 500, color: 'var(--text-primary)' }}>
+                                Ingestion &amp; screening telemetry
+                            </h2>
+                            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+                                Daily resume uploads vs completed AI screenings over the last 7 days
+                            </p>
                         </div>
-                    ) : (
-                        <ResponsiveContainer width="100%" height={200}>
-                            <PieChart>
-                                <Pie
-                                    data={statusCounts} dataKey="value" nameKey="name"
-                                    cx="50%" cy="50%" outerRadius={75} innerRadius={40}
-                                    paddingAngle={3}
-                                >
-                                    {statusCounts.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
-                                </Pie>
-                                <Tooltip content={<CustomTooltip />} />
-                                <Legend
-                                    formatter={(value) => <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{value}</span>}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 12, color: 'var(--text-secondary)' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                                <span style={{ width: 10, height: 3, borderRadius: 2, background: '#2563eb', display: 'inline-block' }} />
+                                Screened
+                            </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                                <span style={{ width: 10, height: 3, borderRadius: 2, background: '#8b5cf6', display: 'inline-block' }} />
+                                Uploaded
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style={{ flex: 1, minHeight: 300 }}>
+                        <ResponsiveContainer width="100%" height={300}>
+                            <AreaChart data={telemetryTrend} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                                <defs>
+                                    <linearGradient id="telemetryAccentFill" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#2563eb" stopOpacity={0.22} />
+                                        <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+                                    </linearGradient>
+                                    <linearGradient id="telemetryUploadFill" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.14} />
+                                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" vertical={false} />
+                                <XAxis
+                                    dataKey="date"
+                                    tick={{ fontSize: 11, fill: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}
+                                    axisLine={false}
+                                    tickLine={false}
                                 />
-                            </PieChart>
+                                <YAxis
+                                    tick={{ fontSize: 11, fill: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    allowDecimals={false}
+                                />
+                                <Tooltip content={<TelemetryTooltip />} />
+                                <Area
+                                    type="monotone"
+                                    dataKey="uploaded"
+                                    name="Uploaded"
+                                    stroke="#8b5cf6"
+                                    strokeWidth={1.75}
+                                    fill="url(#telemetryUploadFill)"
+                                    dot={false}
+                                    activeDot={{ r: 3.5, fill: '#8b5cf6' }}
+                                />
+                                <Area
+                                    type="monotone"
+                                    dataKey="screened"
+                                    name="Screened"
+                                    stroke="#2563eb"
+                                    strokeWidth={2}
+                                    fill="url(#telemetryAccentFill)"
+                                    dot={{ r: 2.5, fill: '#2563eb', strokeWidth: 0 }}
+                                    activeDot={{ r: 4, fill: '#2563eb' }}
+                                />
+                            </AreaChart>
                         </ResponsiveContainer>
-                    )}
-                </motion.div>
+                    </div>
+                </div>
 
-                {/* Resumes per Job Bar */}
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                    className="card" style={{ padding: 20 }}>
-                    <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>Candidates per Job</h3>
-                    <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 16 }}>Resume count matched to each job</p>
-                    {resumesByJob.length === 0 ? (
-                        <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                            No job-resume mappings yet
+                {/* Secondary breakdown: quiet ranked list + status bars */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+                    {/* Pipeline status breakdown */}
+                    <div className="card" style={{ padding: 20 }}>
+                        <h3 className="section-heading" style={{ marginBottom: 16 }}>
+                            Pipeline status
+                        </h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                            {statusCounts.map(s => {
+                                const pct = totalResumes > 0 ? Math.round((s.value / totalResumes) * 100) : 0
+                                return (
+                                    <div key={s.key}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)' }}>
+                                                <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.dot }} />
+                                                {s.label}
+                                            </span>
+                                            <span style={{ color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
+                                                {s.value}
+                                            </span>
+                                        </div>
+                                        <div style={{ height: 5, borderRadius: 4, background: 'var(--bg-tertiary)', overflow: 'hidden' }}>
+                                            <div style={{ width: `${pct}%`, height: '100%', background: s.dot, borderRadius: 4 }} />
+                                        </div>
+                                    </div>
+                                )
+                            })}
                         </div>
-                    ) : (
-                        <ResponsiveContainer width="100%" height={200}>
-                            <BarChart data={resumesByJob} margin={{ top: 0, right: 0, left: -24, bottom: 40 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                                <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} angle={-30} textAnchor="end" interval={0} />
-                                <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-                                <Tooltip content={<CustomTooltip />} />
-                                <Bar dataKey="resumes" fill="#06b6d4" radius={[6, 6, 0, 0]} name="Resumes" />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    )}
-                </motion.div>
-            </div>
+                    </div>
 
-            {/* Upload trend line */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-                className="card" style={{ padding: 20 }}>
-                <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>Upload Trend — Last 7 Days</h3>
-                <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 16 }}>Daily resume uploads and AI screenings</p>
-                <ResponsiveContainer width="100%" height={200}>
-                    <LineChart data={uploadTrend} margin={{ top: 0, right: 0, left: -24, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} />
-                        <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} allowDecimals={false} />
-                        <Tooltip content={<CustomTooltip />} />
-                        <Legend formatter={(value) => <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{value}</span>} />
-                        <Line type="monotone" dataKey="uploaded" stroke="#06b6d4" strokeWidth={2.5} dot={{ r: 3, fill: '#06b6d4' }} activeDot={{ r: 5 }} name="Uploaded" />
-                    </LineChart>
-                </ResponsiveContainer>
-            </motion.div>
-        </div>
+                    {/* Candidates per job list */}
+                    <div className="card" style={{ padding: 20, flex: 1 }}>
+                        <h3 className="section-heading" style={{ marginBottom: 16 }}>
+                            Candidates by role
+                        </h3>
+                        {resumesByJob.length === 0 ? (
+                            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>No resumes mapped to jobs yet</p>
+                        ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                {resumesByJob.map((j, idx) => {
+                                    const widthPct = Math.round((j.resumes / maxJobResumes) * 100)
+                                    const palette = ['#2563eb', '#8b5cf6', '#0d9488', '#10b981', '#f59e0b']
+                                    const barColor = palette[idx % palette.length]
+                                    return (
+                                        <div key={j.id}>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 13, marginBottom: 4 }}>
+                                                <span style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                    {j.title}
+                                                </span>
+                                                <span style={{ color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', fontWeight: 500, flexShrink: 0 }}>
+                                                    {j.resumes}
+                                                </span>
+                                            </div>
+                                            <div style={{ height: 5, borderRadius: 4, background: 'var(--bg-tertiary)', overflow: 'hidden' }}>
+                                                <div style={{ width: `${widthPct}%`, height: '100%', background: barColor, borderRadius: 4 }} />
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </motion.div>
     )
 }
