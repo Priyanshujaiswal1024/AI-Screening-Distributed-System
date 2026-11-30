@@ -102,7 +102,8 @@ export function ProblemSection({ onOpenAuth }) {
     ]
 
     return (
-        <section id="features" style={{ maxWidth: 1280, margin: '0 auto', padding: '80px 36px', borderTop: '1px solid #f1f5f9' }}>
+        <div style={{ background: '#f3f5f8', borderTop: '1px solid #e8edf3', borderBottom: '1px solid #e8edf3' }}>
+        <section id="features" style={{ maxWidth: 1280, margin: '0 auto', padding: '80px 36px' }}>
             <SectionHeader
                 eyebrow="THE PROBLEM"
                 title={<>The first round eats<br />the week.</>}
@@ -169,6 +170,7 @@ export function ProblemSection({ onOpenAuth }) {
                 </motion.div>
             </motion.div>
         </section>
+        </div>
     )
 }
 
