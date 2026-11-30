@@ -14,11 +14,11 @@ export default function RecruiterBanner() {
         </div>
         <div className="flex-1 text-sm text-yellow-700 dark:text-yellow-400">
           <span className="font-semibold mr-1">Note to Recruiters:</span> 
-          This application uses a heavy Microservices Architecture (8 Services + Kafka + Postgres). To optimize AWS EC2 costs, the backend servers may be in a stopped state. If the live demo is unresponsive, please check the source code and architecture diagrams on GitHub.
+          This application runs on a distributed microservices architecture. To optimize cloud costs on AWS EKS, backend microservices may be sleeping or services may be stopped. If the live demo is unresponsive, please check the source code on GitHub.
         </div>
         <div className="flex-shrink-0 flex items-center gap-2">
           <a
-            href="https://github.com/aapka-username/AI-Screaming-Project"
+            href="https://github.com/Priyanshujaiswal1024/AI-Screening-Distributed-System"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-700 dark:text-yellow-400 rounded-md transition-colors"

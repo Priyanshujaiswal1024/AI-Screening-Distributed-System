@@ -16,7 +16,6 @@ import { rankingApi } from '../../ranking/api/rankingApi'
 import { chatApi } from '../../chat/api/chatApi'
 import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
-import FuturisticRobot3D from '../../../shared/components/robot/FuturisticRobot3D'
 import Pagination from '../../../shared/components/Pagination'
 import AiRateLimitCountdown from '../../../shared/components/AiRateLimitCountdown'
 
@@ -119,7 +118,7 @@ const renderSummary = (text) => {
 };
 
 /* ── Robust Clipboard Copy with Fallback ── */
-const copyTextToClipboard = (text, successMsg = 'Copied successfully! 📋') => {
+const copyTextToClipboard = (text, successMsg = 'Copied to clipboard') => {
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text)
             .then(() => toast.success(successMsg))
@@ -212,7 +211,7 @@ Resource is qualified for immediate onboarding. Primary strengths match required
 `.trim()
 
     const copyPitch = () => {
-        copyTextToClipboard(pitchText, 'Client talent pitch copied to clipboard! 📋')
+        copyTextToClipboard(pitchText, 'Client talent pitch copied to clipboard')
     }
 
     return (
@@ -277,37 +276,45 @@ Resource is qualified for immediate onboarding. Primary strengths match required
 }
 
 const STATUS_CONFIG = {
-    UPLOADED: { color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',  border: 'rgba(245,158,11,0.2)',  label: 'Uploaded',  dot: '#f59e0b' },
-    PARSED:   { color: '#06b6d4', bg: 'rgba(6,182,212,0.1)',   border: 'rgba(6,182,212,0.2)',   label: 'Parsed',    dot: '#06b6d4' },
-    SCREENED: { color: '#10b981', bg: 'rgba(16,185,129,0.1)',  border: 'rgba(16,185,129,0.2)',  label: 'Processed', dot: '#10b981' },
-    FAILED:   { color: '#f43f5e', bg: 'rgba(244,63,94,0.1)',   border: 'rgba(244,63,94,0.2)',   label: 'Failed',    dot: '#f43f5e' },
+    UPLOADED: { color: 'var(--brand)',   bg: 'var(--brand-soft)',   border: 'var(--brand-border)',   label: 'Uploaded',  dot: 'var(--brand)' },
+    PARSED:   { color: 'var(--violet)',  bg: 'var(--violet-soft)',  border: 'var(--violet-border)',  label: 'Parsed',    dot: 'var(--violet)' },
+    SCREENED: { color: 'var(--emerald)', bg: 'var(--emerald-soft)', border: 'var(--emerald-border)', label: 'Processed', dot: 'var(--emerald)' },
+    PENDING:  { color: 'var(--amber)',   bg: 'var(--amber-soft)',   border: 'var(--amber-border)',   label: 'Pending',   dot: 'var(--amber)' },
+    FAILED:   { color: 'var(--rose)',    bg: 'var(--rose-soft)',    border: 'var(--rose-border)',    label: 'Failed',    dot: 'var(--rose)' },
 }
 
+const AVATAR_TONES = [
+    { bg: 'var(--brand-soft)',   color: 'var(--brand)',   border: 'var(--brand-border)' },
+    { bg: 'var(--violet-soft)',  color: 'var(--violet)',  border: 'var(--violet-border)' },
+    { bg: 'var(--teal-soft)',    color: 'var(--teal)',    border: 'var(--teal-border)' },
+    { bg: 'var(--emerald-soft)', color: 'var(--emerald)', border: 'var(--emerald-border)' },
+]
+
 function StatusBadge({ status }) {
-    const cfg = STATUS_CONFIG[status] || { color: '#71717a', bg: 'var(--bg-tertiary)', border: 'var(--border)', label: status, dot: '#71717a' }
+    const cfg = STATUS_CONFIG[status] || { color: 'var(--text-muted)', bg: 'var(--bg-tertiary)', border: 'var(--border)', label: status, dot: 'var(--text-muted)' }
     return (
         <span style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
             padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
             background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
         }}>
-            <span style={{ width: 5, height: 5, borderRadius: '50%', background: cfg.dot, flexShrink: 0 }} />
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: cfg.dot, flexShrink: 0 }} />
             {cfg.label}
         </span>
     )
 }
 
-function CandidateAvatar({ name, size = 34 }) {
+function CandidateAvatar({ name, size = 34, idx = 0 }) {
     const initials = (name || '?').slice(0, 2).toUpperCase()
-    const hue = name ? name.charCodeAt(0) * 137.5 % 360 : 200
+    const tone = AVATAR_TONES[idx % AVATAR_TONES.length]
     return (
         <div style={{
             width: size, height: size, borderRadius: '50%', flexShrink: 0,
-            background: `linear-gradient(135deg, hsl(${hue},60%,55%), hsl(${(hue + 40) % 360},70%,45%))`,
+            background: tone.bg,
+            border: `1px solid ${tone.border}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: `0 2px 8px hsla(${hue},60%,50%,0.3)`,
         }}>
-            <span style={{ fontSize: size * 0.33, fontWeight: 800, color: 'white' }}>{initials}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: tone.color }}>{initials}</span>
         </div>
     )
 }
@@ -404,7 +411,7 @@ export default function ResumesPage() {
         } catch (err) {
             let msg = err.response?.data?.message || 'Chat service unavailable.'
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                msg = "Groq's AI limit reached, please try again after 20 seconds ⏳"
+                msg = "Groq's AI limit reached, please try again after 20 seconds"
             }
             setChatMessages(prev => [...prev, { role: 'ai', text: msg, ts: new Date().toISOString() }])
             toast.error('Chat failed')
@@ -438,7 +445,7 @@ export default function ResumesPage() {
         } catch (err) {
             let msg = err.response?.data?.message || 'Chat service unavailable.'
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                msg = "Groq's AI limit reached, please try again after 20 seconds ⏳"
+                msg = "Groq's AI limit reached, please try again after 20 seconds"
             }
             setPipelineMessages(prev => [...prev, { role: 'ai', text: msg, ts: new Date().toISOString() }])
             toast.error('Chat failed')
@@ -468,7 +475,7 @@ export default function ResumesPage() {
         mutationFn: ({ id, archive }) => resumesApi.archive(id, archive),
         onSuccess: (res) => {
             const isArchived = res.data.archived
-            toast.success(isArchived ? 'Candidate archived successfully 📦' : 'Candidate restored successfully 🌟')
+            toast.success(isArchived ? 'Candidate archived' : 'Candidate restored successfully 🌟')
             qc.invalidateQueries(['resumes'])
             if (selectedResume?.id === res.data.resumeId) {
                 setSelectedResume(null)
@@ -482,7 +489,7 @@ export default function ResumesPage() {
     const deleteMut = useMutation({
         mutationFn: (id) => resumesApi.delete(id),
         onSuccess: () => {
-            toast.success('Candidate deleted permanently 🗑️')
+            toast.success('Candidate deleted')
             qc.invalidateQueries(['resumes'])
             setSelectedResume(null)
         },
@@ -500,7 +507,7 @@ export default function ResumesPage() {
         onSuccess: (res) => {
             setUploadResults(res.data); setProgress(100); setMood('happy')
             qc.invalidateQueries(['resumes'])
-            toast.success(`${res.data.accepted} resume(s) queued successfully ✨`)
+            toast.success(`${res.data.accepted} resume(s) queued successfully`)
             setTimeout(() => { setUploading(false); setProgress(0); setMood('idle') }, 1200)
         },
         onError: (err) => {
@@ -517,7 +524,7 @@ export default function ResumesPage() {
         onSuccess: (res) => {
             setUploadResults({ totalReceived: 1, accepted: 1, rejected: 0 }); setProgress(100); setMood('happy')
             qc.invalidateQueries(['resumes'])
-            toast.success(`Resume uploaded successfully ✨`)
+            toast.success(`Resume uploaded successfully`)
             setManualName('')
             setManualEmail('')
             setTimeout(() => { setUploading(false); setProgress(0); setMood('idle') }, 1200)
@@ -598,8 +605,8 @@ export default function ResumesPage() {
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Resumes</h1>
-                    <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
-                        {resumes.length} total resources
+                    <p className="page-subtitle">
+                        {resumes.length} total resource{resumes.length !== 1 ? 's' : ''}
                     </p>
                 </div>
                 <button onClick={() => refetch()} className="btn-secondary">
@@ -612,25 +619,22 @@ export default function ResumesPage() {
                 {/* Card header */}
                 <div style={{
                     padding: '16px 20px', borderBottom: '1px solid var(--border)',
-                    background: 'var(--bg-tertiary)',
+                    background: 'var(--bg-secondary)',
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         <div style={{
-                            width: 32, height: 32, borderRadius: 9,
-                            background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                            width: 34, height: 34, borderRadius: 9,
+                            background: 'var(--brand-soft)',
+                            border: '1px solid var(--brand-border)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 4px 12px rgba(6,182,212,0.35)',
                         }}>
-                            <UploadCloud size={15} color="white" />
+                            <UploadCloud size={16} strokeWidth={1.75} style={{ color: 'var(--brand)' }} />
                         </div>
                         <div>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>Upload Resumes</div>
-                            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>PDF or DOCX · Up to 10MB each</div>
+                            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>Upload resumes</div>
+                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>PDF or DOCX · Up to 10MB each</div>
                         </div>
-                    </div>
-                    <div style={{ width: 80, height: 60 }}>
-                        <FuturisticRobot3D mood={uploading ? 'scanning' : uploadResults ? 'success' : 'idle'} active={uploading} height={60} />
                     </div>
                 </div>
 
@@ -699,35 +703,29 @@ export default function ResumesPage() {
                     <div
                         {...getRootProps()}
                         style={{
-                            border: `2px dashed ${isDragActive ? '#06b6d4' : selectedJobId ? 'rgba(6,182,212,0.4)' : 'var(--border)'}`,
-                            borderRadius: 14, padding: '36px 24px', textAlign: 'center',
+                            border: `2px dashed ${isDragActive ? 'var(--brand)' : selectedJobId ? 'var(--brand-border)' : 'var(--border-strong)'}`,
+                            borderRadius: 14, padding: '34px 24px', textAlign: 'center',
                             cursor: uploading ? 'not-allowed' : selectedJobId ? 'pointer' : 'not-allowed',
                             background: isDragActive
-                                ? 'rgba(6,182,212,0.04)'
+                                ? 'var(--brand-soft)'
                                 : selectedJobId
-                                    ? 'var(--bg-secondary)'
-                                    : 'var(--bg-tertiary)',
-                            opacity: selectedJobId ? 1 : 0.5,
-                            transition: 'all 0.25s',
+                                    ? 'var(--brand-soft)'
+                                    : 'var(--bg-secondary)',
+                            opacity: selectedJobId ? 1 : 0.65,
+                            transition: 'all 0.2s ease',
                             position: 'relative', overflow: 'hidden',
                         }}
                     >
                         <input {...getInputProps()} />
-                        {isDragActive && (
-                            <div style={{
-                                position: 'absolute', inset: 0,
-                                background: 'linear-gradient(135deg, rgba(6,182,212,0.06), transparent)',
-                                borderRadius: 12, pointerEvents: 'none',
-                            }} />
-                        )}
                         <div style={{
                             width: 52, height: 52, borderRadius: 14, margin: '0 auto 14px',
-                            background: isDragActive ? 'rgba(6,182,212,0.15)' : 'var(--bg-tertiary)',
-                            border: `1px solid ${isDragActive ? 'rgba(6,182,212,0.3)' : 'var(--border)'}`,
+                            background: selectedJobId ? 'var(--bg-primary)' : 'var(--bg-tertiary)',
+                            border: `1px solid ${selectedJobId ? 'var(--brand-border)' : 'var(--border)'}`,
+                            boxShadow: selectedJobId ? 'var(--shadow-sm)' : 'none',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             transition: 'all 0.2s',
                         }}>
-                            <UploadCloud size={22} style={{ color: isDragActive ? '#06b6d4' : 'var(--text-muted)' }} />
+                            <UploadCloud size={24} style={{ color: selectedJobId ? 'var(--brand)' : 'var(--text-muted)' }} />
                         </div>
                         <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 5 }}>
                             {isDragActive
@@ -738,7 +736,7 @@ export default function ResumesPage() {
                         </p>
                         {selectedJobId && (
                             <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                                Will be AI-screened against: <strong style={{ color: '#06b6d4' }}>{selectedJob?.title}</strong>
+                                Will be AI-screened against: <strong style={{ color: '#2563eb' }}>{selectedJob?.title}</strong>
                             </p>
                         )}
                     </div>
@@ -758,8 +756,8 @@ export default function ResumesPage() {
                                     animate={{ width: `${progress}%` }}
                                     style={{
                                         height: '100%', borderRadius: 99,
-                                        background: 'linear-gradient(90deg, #06b6d4, #0891b2)',
-                                        boxShadow: '0 0 8px rgba(6,182,212,0.4)',
+                                        background: 'linear-gradient(90deg, #2563eb, #1d4ed8)',
+                                        boxShadow: '0 0 8px rgba(37,99,235,0.4)',
                                     }}
                                 />
                             </div>
@@ -823,9 +821,9 @@ export default function ResumesPage() {
                                 style={{
                                     padding: '5px 12px', borderRadius: 8, fontSize: 11, fontWeight: 600,
                                     cursor: 'pointer', transition: 'all 0.15s',
-                                    border: `1px solid ${isActive ? (cfg?.border || 'rgba(6,182,212,0.3)') : 'var(--border)'}`,
-                                    background: isActive ? (cfg?.bg || 'rgba(6,182,212,0.08)') : 'var(--bg-primary)',
-                                    color: isActive ? (cfg?.color || '#06b6d4') : 'var(--text-muted)',
+                                    border: `1px solid ${isActive ? (cfg?.border || 'rgba(37,99,235,0.3)') : 'var(--border)'}`,
+                                    background: isActive ? (cfg?.bg || 'rgba(37,99,235,0.08)') : 'var(--bg-primary)',
+                                    color: isActive ? (cfg?.color || '#2563eb') : 'var(--text-muted)',
                                 }}
                             >
                                 {s === 'ALL' ? 'All' : STATUS_CONFIG[s]?.label || s}
@@ -847,7 +845,7 @@ export default function ResumesPage() {
                         color: showArchived ? '#ef4444' : 'var(--text-muted)',
                     }}
                 >
-                    📦 {showArchived ? 'Show Active' : 'Show Archived'}
+                    {showArchived ? 'Show active' : 'Show archived'}
                 </button>
             </div>
 
@@ -869,22 +867,20 @@ export default function ResumesPage() {
                             ))}
                         </div>
                     ) : filtered.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '52px 0' }}>
-                            <div style={{
-                                width: 56, height: 56, borderRadius: 16, margin: '0 auto 16px',
-                                background: 'var(--bg-tertiary)', border: '1px solid var(--border)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
-                                <FileText size={24} style={{ color: 'var(--text-faint)' }} />
+                        <div className="card">
+                            <div className="empty-state">
+                                <div className="empty-state-icon">
+                                    <FileText size={24} style={{ color: 'var(--brand)' }} />
+                                </div>
+                                <h3 className="empty-state-title">
+                                    {search || selectedStatus !== 'ALL' ? 'No matching resumes' : 'No resumes uploaded yet'}
+                                </h3>
+                                <p className="empty-state-desc" style={{ marginBottom: 0 }}>
+                                    {search || selectedStatus !== 'ALL'
+                                        ? 'Try adjusting your filters'
+                                        : 'Select a job above, then upload resumes to start AI screening.'}
+                                </p>
                             </div>
-                            <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                                {search || selectedStatus !== 'ALL' ? 'No matching resumes' : 'No resumes uploaded yet'}
-                            </h3>
-                            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                                {search || selectedStatus !== 'ALL'
-                                    ? 'Try adjusting your filters'
-                                    : 'Select a job above, then upload resumes to start AI screening.'}
-                            </p>
                         </div>
                     ) : (
                         <div className="card" style={{ 
@@ -899,11 +895,11 @@ export default function ResumesPage() {
                                 padding: '10px 16px', borderBottom: '1px solid var(--border)',
                                 background: 'var(--bg-tertiary)',
                             }}>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Resource & Skills</span>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Position & Type</span>
-                                <span className="hide-on-mobile" style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Experience</span>
-                                <span className="hide-on-mobile" style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Availability</span>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</span>
+                                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Resource &amp; skills</span>
+                                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Position &amp; type</span>
+                                <span className="hide-on-mobile" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Experience</span>
+                                <span className="hide-on-mobile" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Availability</span>
+                                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Status</span>
                             </div>
 
                             {filtered.slice((page - 1) * pageSize, page * pageSize).map((r, idx) => {
@@ -923,14 +919,14 @@ export default function ResumesPage() {
                                             borderBottom: idx < pageSize - 1 ? '1px solid var(--border)' : 'none',
                                             alignItems: 'center', transition: 'background 0.12s',
                                             cursor: 'pointer',
-                                            background: isSel ? 'rgba(6,182,212,0.06)' : 'transparent',
+                                            background: isSel ? 'var(--brand-soft)' : 'transparent',
                                         }}
-                                        onMouseEnter={e => { if (!isSel) e.currentTarget.style.background = 'var(--bg-tertiary)' }}
+                                        onMouseEnter={e => { if (!isSel) e.currentTarget.style.background = 'var(--bg-secondary)' }}
                                         onMouseLeave={e => { if (!isSel) e.currentTarget.style.background = 'transparent' }}
                                     >
                                         {/* Candidate & Skills */}
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                                            <CandidateAvatar name={r.candidateName} size={34} />
+                                            <CandidateAvatar name={r.candidateName} size={34} idx={idx} />
                                             <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                                                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                     {r.candidateName && r.candidateName !== 'Unknown'
@@ -942,9 +938,11 @@ export default function ResumesPage() {
                                                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                                                         {metrics.skills.slice(0, 2).map((s, idx2) => (
                                                              <span key={idx2} style={{
-                                                                fontSize: 9, padding: '1px 5px', borderRadius: 4,
-                                                                background: 'var(--bg-tertiary)', border: '1px solid var(--border)',
-                                                                color: 'var(--text-secondary)', fontWeight: 500
+                                                                fontSize: 9.5, padding: '1px 6px', borderRadius: 4,
+                                                                background: idx2 % 2 === 0 ? 'var(--brand-soft)' : 'var(--violet-soft)',
+                                                                border: `1px solid ${idx2 % 2 === 0 ? 'var(--brand-border)' : 'var(--violet-border)'}`,
+                                                                color: idx2 % 2 === 0 ? 'var(--brand)' : 'var(--violet)',
+                                                                fontWeight: 600
                                                             }}>
                                                                 {s}
                                                             </span>
@@ -960,7 +958,7 @@ export default function ResumesPage() {
                                                 fontSize: 12, fontWeight: 700, color: 'var(--text-primary)',
                                                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                                             }} title={matchedJob?.title || 'General Pool'}>
-                                                <Briefcase size={11} style={{ display: 'inline', marginRight: 4, color: '#06b6d4' }} />
+                                                <Briefcase size={11} style={{ display: 'inline', marginRight: 4, color: '#2563eb' }} />
                                                 {matchedJob?.title || 'General Pool'}
                                             </div>
                                             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -977,8 +975,8 @@ export default function ResumesPage() {
                                                 {matchedJob?.workMode && (
                                                     <span style={{
                                                         fontSize: 9, padding: '1px 5px', borderRadius: 4, fontWeight: 600,
-                                                        background: 'rgba(6,182,212,0.08)', color: '#06b6d4',
-                                                        border: '1px solid rgba(6,182,212,0.2)',
+                                                        background: 'rgba(37,99,235,0.08)', color: '#2563eb',
+                                                        border: '1px solid rgba(37,99,235,0.2)',
                                                     }}>
                                                         {matchedJob.workMode}
                                                     </span>
@@ -1049,7 +1047,7 @@ export default function ResumesPage() {
                                             return (
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
                                                     <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--brand)' }}>
-                                                        💼 {job.title}
+                                                        {job.title}
                                                     </span>
                                                     {job.employmentType && (
                                                         <span style={{
@@ -1064,8 +1062,8 @@ export default function ResumesPage() {
                                                     {job.workMode && (
                                                         <span style={{
                                                             fontSize: 9.5, padding: '1px 6px', borderRadius: 4, fontWeight: 600,
-                                                            background: 'rgba(6,182,212,0.08)', color: '#06b6d4',
-                                                            border: '1px solid rgba(6,182,212,0.2)',
+                                                            background: 'rgba(37,99,235,0.08)', color: '#2563eb',
+                                                            border: '1px solid rgba(37,99,235,0.2)',
                                                         }}>
                                                             {job.workMode}
                                                         </span>
@@ -1074,7 +1072,7 @@ export default function ResumesPage() {
                                             )
                                         })()}
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                                            <span style={{ fontSize: 10, color: '#06b6d4', fontFamily: 'monospace', fontWeight: 600 }}>
+                                            <span style={{ fontSize: 10, color: '#2563eb', fontFamily: 'monospace', fontWeight: 600 }}>
                                                 ID: {selectedResume.id}
                                             </span>
                                             <button
@@ -1084,7 +1082,7 @@ export default function ResumesPage() {
                                                     background: 'none', border: 'none', padding: 2, cursor: 'pointer',
                                                     color: 'var(--text-faint)', display: 'inline-flex', alignItems: 'center'
                                                 }}
-                                                onMouseEnter={e => e.currentTarget.style.color = '#06b6d4'}
+                                                onMouseEnter={e => e.currentTarget.style.color = '#2563eb'}
                                                 onMouseLeave={e => e.currentTarget.style.color = 'var(--text-faint)'}
                                             >
                                                 <Copy size={11} />
@@ -1093,7 +1091,7 @@ export default function ResumesPage() {
                                         {selectedResume.fileUrl && (
                                             <div style={{ marginTop: 6 }}>
                                                 <a 
-                                                    href={`http://localhost:8090/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
+                                                    href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
                                                     target="_blank" 
                                                     rel="noopener noreferrer" 
                                                     style={{
@@ -1104,14 +1102,14 @@ export default function ResumesPage() {
                                                         borderRadius: 4,
                                                         fontSize: 10,
                                                         fontWeight: 600,
-                                                        background: 'rgba(6,182,212,0.1)',
-                                                        border: '1px solid rgba(6,182,212,0.2)',
-                                                        color: '#06b6d4',
+                                                        background: 'rgba(37,99,235,0.1)',
+                                                        border: '1px solid rgba(37,99,235,0.2)',
+                                                        color: '#2563eb',
                                                         textDecoration: 'none',
                                                         transition: 'all 0.15s',
                                                     }}
-                                                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(6,182,212,0.18)'}
-                                                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(6,182,212,0.1)'}
+                                                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.18)'}
+                                                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(37,99,235,0.1)'}
                                                 >
                                                     <FileText size={11} /> View Original ↗
                                                 </a>
@@ -1133,7 +1131,7 @@ export default function ResumesPage() {
                                             borderRadius: 6, border: 'none', cursor: 'pointer'
                                         }}
                                     >
-                                        {selectedResume.archived ? '📤 Restore' : '📦 Archive'}
+                                        {selectedResume.archived ? 'Restore' : 'Archive'}
                                     </button>
 
                                     {/* Delete Button */}
@@ -1153,7 +1151,7 @@ export default function ResumesPage() {
                                             borderRadius: 6, border: 'none', cursor: 'pointer'
                                         }}
                                     >
-                                        🗑️ Delete
+                                        Delete
                                     </button>
 
                                     <button onClick={() => setSelectedResume(null)} className="btn-ghost" style={{ padding: 4 }}>
@@ -1211,7 +1209,7 @@ export default function ResumesPage() {
                                 {activeTab === 'report' ? (
                                     <>
                                         <div>
-                                            <span style={{ fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>Status</span>
+                                            <span style={{ fontSize: 10, color: 'var(--text-faint)', fontWeight: 700, letterSpacing: '0.05em' }}>Status</span>
                                             <div style={{ marginTop: 4 }}>
                                                 <StatusBadge status={selectedResume.status} />
                                             </div>
@@ -1261,7 +1259,7 @@ export default function ResumesPage() {
                                                                 background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                                                                 padding: 14, borderRadius: 10, display: 'flex', flexDirection: 'column', gap: 10
                                                             }}>
-                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                     <Briefcase size={12} style={{ color: 'var(--brand)' }} />
                                                                     Client Billing & Resource Profile
                                                                 </div>
@@ -1304,16 +1302,16 @@ export default function ResumesPage() {
                                                             {/* Score Ring */}
                                                             <div style={{
                                                                 display: 'flex', alignItems: 'center', gap: 14,
-                                                                background: 'rgba(6,182,212,0.04)', border: '1px solid rgba(6,182,212,0.1)',
+                                                                background: 'rgba(37,99,235,0.04)', border: '1px solid rgba(37,99,235,0.1)',
                                                                 padding: 12, borderRadius: 10
                                                             }}>
                                                                 <div style={{
                                                                     width: 48, height: 48, borderRadius: '50%',
-                                                                    background: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05))',
-                                                                    border: '2px solid #06b6d4',
+                                                                    background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05))',
+                                                                    border: '2px solid #2563eb',
                                                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                                    fontWeight: 800, fontSize: 13, color: '#06b6d4',
-                                                                    boxShadow: '0 0 8px rgba(6,182,212,0.2)'
+                                                                    fontWeight: 800, fontSize: 13, color: '#2563eb',
+                                                                    boxShadow: '0 0 8px rgba(37,99,235,0.2)'
                                                                 }}>
                                                                     {Math.round(activeReport.matchScore)}%
                                                                 </div>
@@ -1352,7 +1350,7 @@ export default function ResumesPage() {
                                                                     <>
                                                                         {/* Matched Skills */}
                                                                         <div>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                                 <Brain size={12} style={{ color: '#10b981' }} />
                                                                                 Matched Skills ({matchedSkills.length})
                                                                             </div>
@@ -1371,7 +1369,7 @@ export default function ResumesPage() {
 
                                                                         {/* Missing Skills */}
                                                                         <div>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                                 <HelpCircle size={12} style={{ color: '#f59e0b' }} />
                                                                                 Missing Skills / Gaps ({missingSkills.length})
                                                                             </div>
@@ -1384,14 +1382,14 @@ export default function ResumesPage() {
                                                                                     }}>
                                                                                         <span style={{ fontSize: 9 }}>✗</span> {s}
                                                                                     </span>
-                                                                                )) : <span style={{ fontSize: 11, color: '#10b981', fontStyle: 'italic' }}>All skills matched! 🎉</span>}
+                                                                                )) : <span style={{ fontSize: 11, color: '#10b981', fontStyle: 'italic' }}>All skills matched!</span>}
                                                                             </div>
                                                                         </div>
 
                                                                         {/* Extra / Bonus Skills */}
                                                                         {extraSkills.length > 0 && (
                                                                             <div>
-                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                                     <Sparkles size={12} style={{ color: '#a78bfa' }} />
                                                                                     Extra / Bonus Skills ({extraSkills.length})
                                                                                 </div>
@@ -1414,7 +1412,7 @@ export default function ResumesPage() {
 
                                                             {/* Requirements Checklist */}
                                                             <div style={{ marginTop: 16 }}>
-                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                     <CheckCircle2 size={12} style={{ color: 'var(--brand)' }} />
                                                                     Requirements Match Checklist
                                                                 </div>
@@ -1451,42 +1449,48 @@ export default function ResumesPage() {
                                                                         const missing = checklist.filter(item => item.status !== 'Matched');
 
                                                                         return (
-                                                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+                                                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, width: '100%' }}>
                                                                                 {/* Matched column */}
-                                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                                                                    <div style={{ fontSize: 10, fontWeight: 700, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
+                                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                                                                                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--emerald)', marginBottom: 4 }}>
                                                                                         Matched ({matched.length})
                                                                                     </div>
                                                                                     {matched.map((item, idx) => (
                                                                                         <div key={idx} style={{
-                                                                                            display: 'flex', alignItems: 'center', gap: 6,
-                                                                                            padding: '6px 10px', borderRadius: 6,
-                                                                                            background: 'rgba(16,185,129,0.04)',
-                                                                                            border: '1px solid rgba(16,185,129,0.12)',
-                                                                                            fontSize: 11, color: 'var(--text-primary)'
+                                                                                            display: 'flex', alignItems: 'flex-start', gap: 7,
+                                                                                            padding: '7px 10px', borderRadius: 7,
+                                                                                            background: 'var(--emerald-soft)',
+                                                                                            border: '1px solid var(--emerald-border)',
+                                                                                            fontSize: 12, color: 'var(--text-primary)',
+                                                                                            minWidth: 0,
                                                                                         }}>
-                                                                                            <span style={{ color: '#10b981', fontWeight: 'bold' }}>✓</span>
-                                                                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.requirement}>{item.requirement}</span>
+                                                                                            <span style={{ color: 'var(--emerald)', fontWeight: 700, flexShrink: 0 }}>✓</span>
+                                                                                            <span style={{ wordBreak: 'break-word', lineHeight: 1.4 }} title={item.requirement}>{item.requirement}</span>
                                                                                         </div>
                                                                                     ))}
                                                                                 </div>
                                                                                 {/* Missing column */}
-                                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                                                                    <div style={{ fontSize: 10, fontWeight: 700, color: '#f43f5e', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
+                                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                                                                                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--rose)', marginBottom: 4 }}>
                                                                                         Missing ({missing.length})
                                                                                     </div>
-                                                                                    {missing.map((item, idx) => (
-                                                                                        <div key={idx} style={{
-                                                                                            display: 'flex', alignItems: 'center', gap: 6,
-                                                                                            padding: '6px 10px', borderRadius: 6,
-                                                                                            background: 'rgba(244,63,94,0.03)',
-                                                                                            border: '1px solid rgba(244,63,94,0.1)',
-                                                                                            fontSize: 11, color: 'var(--text-primary)'
-                                                                                        }}>
-                                                                                            <span style={{ color: '#f43f5e', fontWeight: 'bold' }}>✗</span>
-                                                                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.requirement}>{item.requirement}</span>
-                                                                                        </div>
-                                                                                    ))}
+                                                                                    {missing.length === 0 ? (
+                                                                                        <div style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>No missing requirements detected.</div>
+                                                                                    ) : (
+                                                                                        missing.map((item, idx) => (
+                                                                                            <div key={idx} style={{
+                                                                                                display: 'flex', alignItems: 'flex-start', gap: 7,
+                                                                                                padding: '7px 10px', borderRadius: 7,
+                                                                                                background: 'var(--rose-soft)',
+                                                                                                border: '1px solid var(--rose-border)',
+                                                                                                fontSize: 12, color: 'var(--text-primary)',
+                                                                                                minWidth: 0,
+                                                                                            }}>
+                                                                                                <span style={{ color: 'var(--rose)', fontWeight: 700, flexShrink: 0 }}>✗</span>
+                                                                                                <span style={{ wordBreak: 'break-word', lineHeight: 1.4 }} title={item.requirement}>{item.requirement}</span>
+                                                                                            </div>
+                                                                                        ))
+                                                                                    )}
                                                                                 </div>
                                                                             </div>
                                                                         );
@@ -1496,7 +1500,7 @@ export default function ResumesPage() {
 
                                                             {/* Summary */}
                                                             <div>
-                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                     <Sparkles size={12} style={{ color: 'var(--brand)' }} />
                                                                     Screening Summary
                                                                 </div>
@@ -1551,17 +1555,14 @@ export default function ResumesPage() {
                                 ) : activeTab === 'chat' ? (
                                     /* Chatbot Tab */
                                     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-                                        {/* Auto-speech toggle & 3D Robot row */}
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 10 }}>
-                                            <div style={{ width: 100, height: 70 }}>
-                                                <FuturisticRobot3D mood={chatLoading ? 'thinking' : 'idle'} height={70} />
-                                            </div>
+                                        {/* Auto-speech toggle row */}
+                                        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: 8 }}>
                                             <button
                                                 type="button"
                                                 onClick={() => {
                                                     setSpeechEnabled(!speechEnabled);
                                                     if (!speechEnabled) {
-                                                        toast.success('Text-to-speech enabled 🔊');
+                                                        toast.success('Text-to-speech enabled');
                                                     } else {
                                                         window.speechSynthesis.cancel();
                                                         toast.success('Text-to-speech disabled 🔇');
@@ -1604,7 +1605,7 @@ export default function ResumesPage() {
                                                                     color: 'var(--text-muted)', borderRadius: 4,
                                                                     fontSize: 9,
                                                                 }}
-                                                                onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; e.currentTarget.style.background = 'rgba(6,182,212,0.1)' }}
+                                                                onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; e.currentTarget.style.background = 'rgba(37,99,235,0.1)' }}
                                                                 onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}
                                                             >
                                                                 <RotateCcw size={10} />
@@ -1692,11 +1693,11 @@ export default function ResumesPage() {
                                             if (!eduText && !extraText && !achieveText && !hasHackathon && !hasParticipation) return null;
                                             return (
                                                 <div style={{
-                                                    background: 'rgba(6,182,212,0.04)', border: '1px solid rgba(6,182,212,0.12)',
+                                                    background: 'rgba(37,99,235,0.04)', border: '1px solid rgba(37,99,235,0.12)',
                                                     borderRadius: 8, padding: 10, marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8
                                                 }}>
-                                                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                                        📋 Candidate Profile Highlights
+                                                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)',  }}>
+                                                        Candidate profile highlights
                                                     </div>
                                                     {eduText && (
                                                         <div>
@@ -1766,12 +1767,12 @@ export default function ResumesPage() {
                                     /* Original Document Viewer Tab */
                                     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', minHeight: 0 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                                            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                 Original Resume File
                                             </span>
                                             {selectedResume.fileUrl && (
                                                 <a 
-                                                    href={`http://localhost:8090/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
+                                                    href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
                                                     target="_blank" 
                                                     rel="noopener noreferrer"
                                                     className="btn-secondary"
@@ -1783,7 +1784,7 @@ export default function ResumesPage() {
                                         </div>
                                         {selectedResume.fileUrl && selectedResume.fileUrl.toLowerCase().endsWith('.pdf') ? (
                                             <iframe
-                                                src={`http://localhost:8090/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`}
+                                                src={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`}
                                                 style={{ width: '100%', flex: 1, border: '1px solid var(--border)', borderRadius: 8, background: 'white', minHeight: 300 }}
                                                 title="Resume Document"
                                             />
@@ -1799,7 +1800,7 @@ export default function ResumesPage() {
                                                 </p>
                                                 {selectedResume.fileUrl ? (
                                                     <a 
-                                                        href={`http://localhost:8090/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
+                                                        href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
                                                         className="btn-primary" 
                                                         style={{ padding: '8px 16px', fontSize: 12, textDecoration: 'none' }}
                                                     >
@@ -1820,47 +1821,42 @@ export default function ResumesPage() {
                             {/* Panel Header */}
                             <div style={{
                                 padding: '16px 20px',
-                                borderBottom: '1px solid var(--border)',
+                                borderBottom: '1px solid var(--violet-border)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
-                                background: 'var(--bg-tertiary)',
+                                background: 'var(--violet-soft)',
                                 borderRadius: '12px 12px 0 0'
                             }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                     <div style={{
-                                        width: 32, height: 32, borderRadius: 9,
-                                        background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                                        width: 34, height: 34, borderRadius: 9,
+                                        background: 'var(--bg-primary)',
+                                        border: '1px solid var(--violet-border)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        boxShadow: '0 4px 12px rgba(6,182,212,0.35)',
                                     }}>
-                                        <Bot size={15} color="white" />
+                                        <Bot size={17} strokeWidth={1.75} style={{ color: 'var(--violet)' }} />
                                     </div>
                                     <div>
-                                        <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>Pipeline Copilot</div>
-                                        <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Query all resumes & jobs</div>
+                                        <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>Pipeline copilot</div>
+                                        <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>AI-powered resume & role search</div>
                                     </div>
                                 </div>
                                 <span style={{
-                                    fontSize: 9, padding: '2px 6px', borderRadius: 20, fontWeight: 700,
-                                    background: 'rgba(6,182,212,0.1)', color: '#06b6d4',
-                                    border: '1px solid rgba(6,182,212,0.2)',
-                                    letterSpacing: '0.04em',
-                                }}>GLOBAL</span>
+                                    fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 9999,
+                                    background: 'var(--bg-primary)', color: 'var(--violet)', border: '1px solid var(--violet-border)',
+                                }}>All roles</span>
                             </div>
 
                             {/* Panel Content (Pipeline Chat) */}
                             <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16, flex: 1, minHeight: 0 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                                    <div style={{ width: 100, height: 75 }}>
-                                        <FuturisticRobot3D mood={pipelineLoading ? 'thinking' : 'idle'} height={75} />
-                                    </div>
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setSpeechEnabled(!speechEnabled);
                                             if (!speechEnabled) {
-                                                toast.success('Text-to-speech enabled 🔊');
+                                                toast.success('Text-to-speech enabled');
                                             } else {
                                                 window.speechSynthesis.cancel();
                                                 toast.success('Text-to-speech disabled 🔇');
@@ -1902,7 +1898,7 @@ export default function ResumesPage() {
                                                             color: 'var(--text-muted)', borderRadius: 4,
                                                             fontSize: 9,
                                                         }}
-                                                        onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; e.currentTarget.style.background = 'rgba(6,182,212,0.1)' }}
+                                                        onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; e.currentTarget.style.background = 'rgba(37,99,235,0.1)' }}
                                                         onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}
                                                     >
                                                         <RotateCcw size={10} />

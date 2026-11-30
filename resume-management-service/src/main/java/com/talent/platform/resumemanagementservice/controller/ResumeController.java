@@ -158,6 +158,29 @@ public class ResumeController {
         return ResponseEntity.ok(resumeRepository.findByRecruiterIdAndArchived(recruiterId, archived));
     }
 
+    @GetMapping("/job/{jobId}")
+    public ResponseEntity<Map<String, Object>> getByJob(
+            @PathVariable UUID jobId,
+            @RequestParam(value = "archived", defaultValue = "false") boolean archived) {
+        List<CandidateResume> resumes = resumeRepository.findByJobIdAndArchivedOrderByCreatedAtDesc(jobId, archived);
+        return ResponseEntity.ok(Map.of(
+                "jobId", jobId,
+                "totalCount", resumes.size(),
+                "resumes", resumes
+        ));
+    }
+
+    @GetMapping("/recruiter/{recruiterId}/job-counts")
+    public ResponseEntity<Map<UUID, Long>> getJobCountsByRecruiter(@PathVariable UUID recruiterId) {
+        Map<UUID, Long> counts = new java.util.HashMap<>();
+        for (Object[] row : resumeRepository.countActiveResumesByJobForRecruiter(recruiterId)) {
+            if (row[0] != null && row[1] != null) {
+                counts.put((UUID) row[0], ((Number) row[1]).longValue());
+            }
+        }
+        return ResponseEntity.ok(counts);
+    }
+
     @PutMapping("/{id}/archive")
     public ResponseEntity<?> archiveResume(
             @PathVariable UUID id,

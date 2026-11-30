@@ -23,10 +23,12 @@ export const endpoints = {
 
     // Resume Management Service
     resumes: {
-        upload:      '/api/v1/resumes/upload',
-        uploadBulk:  '/api/v1/resumes/upload-bulk',
-        byId:        (id)  => `/api/v1/resumes/${id}`,
-        byRecruiter: (rid) => `/api/v1/resumes/recruiter/${rid}`,
+        upload:               '/api/v1/resumes/upload',
+        uploadBulk:           '/api/v1/resumes/upload-bulk',
+        byId:                 (id)    => `/api/v1/resumes/${id}`,
+        byRecruiter:          (rid)   => `/api/v1/resumes/recruiter/${rid}`,
+        byJob:                (jobId) => `/api/v1/resumes/job/${jobId}`,
+        jobCountsByRecruiter: (rid)   => `/api/v1/resumes/recruiter/${rid}/job-counts`,
     },
 
     // AI Screening

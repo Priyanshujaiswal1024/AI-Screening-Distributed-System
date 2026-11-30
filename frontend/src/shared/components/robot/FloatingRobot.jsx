@@ -19,7 +19,7 @@ function TypingDots() {
              style={{ background:'var(--bg-tertiary)', borderColor:'var(--border)', width:'fit-content' }}>
             {[0,1,2].map(i => (
                 <span key={i} style={{
-                    width:6, height:6, borderRadius:'50%', background:'#06b6d4',
+                    width:6, height:6, borderRadius:'50%', background:'#2563eb',
                     display:'inline-block',
                     animation:`typing-bounce 1.1s ease-in-out infinite`,
                     animationDelay:`${i*0.15}s`,
@@ -202,9 +202,9 @@ export default function FloatingRobot() {
                                         onClick={toggleAutoSpeak} 
                                         className="btn-ghost p-1.5" 
                                         title={autoSpeak ? "Disable auto read aloud" : "Enable auto read aloud"}
-                                        style={{ color: autoSpeak ? '#06b6d4' : '#52525b' }}
+                                        style={{ color: autoSpeak ? '#2563eb' : '#52525b' }}
                                     >
-                                        {autoSpeak ? <Volume2 size={14} style={{ color: '#06b6d4' }} /> : <VolumeX size={14} />}
+                                        {autoSpeak ? <Volume2 size={14} style={{ color: '#2563eb' }} /> : <VolumeX size={14} />}
                                     </button>
                                     <button onClick={() => { stopSpeaking(); setSpeakingIndex(null); clearMessages() }} className="btn-ghost p-1.5" title="Clear chat">
                                         <Trash2 size={14} style={{ color:'#52525b' }} />
@@ -219,9 +219,9 @@ export default function FloatingRobot() {
                             {(currentJobId || currentResumeId) && (
                                 <div style={{
                                     padding: '6px 14px',
-                                    background: 'rgba(6,182,212,.08)',
-                                    borderBottom: '1px solid rgba(6,182,212,.15)',
-                                    fontSize: 11, color:'#0891b2',
+                                    background: 'rgba(37,99,235,.08)',
+                                    borderBottom: '1px solid rgba(37,99,235,.15)',
+                                    fontSize: 11, color:'#1d4ed8',
                                     display:'flex', gap:8,
                                 }}>
                                     {currentJobId && <span>📋 Job context active</span>}
@@ -297,7 +297,7 @@ export default function FloatingRobot() {
                                                         flexShrink: 0,
                                                     }}
                                                     title="Send this prompt again"
-                                                    onMouseEnter={e => e.currentTarget.style.color = '#06b6d4'}
+                                                    onMouseEnter={e => e.currentTarget.style.color = '#2563eb'}
                                                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
                                                 >
                                                     <RotateCcw size={12} />
@@ -315,7 +315,7 @@ export default function FloatingRobot() {
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
-                                                        color: speakingIndex === i ? '#06b6d4' : '#52525b',
+                                                        color: speakingIndex === i ? '#2563eb' : '#52525b',
                                                         borderRadius: '50%',
                                                         transition: 'all 0.15s ease',
                                                         flexShrink: 0,
@@ -380,8 +380,8 @@ export default function FloatingRobot() {
                     style={{
                         width:64, height:64, borderRadius:'50%',
                         background:'#09090b',
-                        border:'2px solid rgba(6,182,212,.4)',
-                        boxShadow:'0 8px 32px rgba(0,0,0,.3), 0 0 0 4px rgba(6,182,212,.1)',
+                        border:'2px solid rgba(37,99,235,.4)',
+                        boxShadow:'0 8px 32px rgba(0,0,0,.3), 0 0 0 4px rgba(37,99,235,.1)',
                         display:'flex', alignItems:'center', justifyContent:'center',
                         cursor:'pointer', position:'relative', overflow:'visible',
                     }}
@@ -394,7 +394,7 @@ export default function FloatingRobot() {
                             style={{
                                 position:'absolute', top:-4, right:-4,
                                 width:20, height:20, borderRadius:'50%',
-                                background:'#06b6d4', color:'white',
+                                background:'#2563eb', color:'white',
                                 fontSize:11, fontWeight:700,
                                 display:'flex', alignItems:'center', justifyContent:'center',
                                 border:'2px solid var(--bg-primary)',

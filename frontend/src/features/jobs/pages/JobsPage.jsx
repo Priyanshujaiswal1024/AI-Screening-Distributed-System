@@ -5,31 +5,47 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import {
     Plus, Briefcase, Trash2, Edit2, ChevronRight, X,
-    Search, RefreshCw, Clock, Tag, FileText, TrendingUp, Eye
+    Search, RefreshCw, Clock, Tag, FileText, TrendingUp, Eye, Users, ExternalLink, Mail
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { jobsApi } from '../api/jobsApi'
+import { resumesApi } from '../../resumes/api/resumesApi'
 import { useAuthStore } from '../../../shared/store/authStore'
 import Pagination from '../../../shared/components/Pagination'
 
-/* ── Skill tag with color cycling ── */
-const SKILL_COLORS = [
-    { bg: 'rgba(6,182,212,0.1)',  color: '#06b6d4',  border: 'rgba(6,182,212,0.2)'  },
-    { bg: 'rgba(139,92,246,0.1)', color: '#8b5cf6',  border: 'rgba(139,92,246,0.2)' },
-    { bg: 'rgba(16,185,129,0.1)', color: '#10b981',  border: 'rgba(16,185,129,0.2)' },
-    { bg: 'rgba(245,158,11,0.1)', color: '#f59e0b',  border: 'rgba(245,158,11,0.2)' },
-    { bg: 'rgba(244,63,94,0.1)',  color: '#f43f5e',  border: 'rgba(244,63,94,0.2)'  },
+/* ── Semantic skill tag palette (Cobalt & Slate) ── */
+const SKILL_TONES = [
+    { bg: 'var(--brand-soft)',  color: 'var(--brand)',  border: 'var(--brand-border)' },
+    { bg: 'var(--violet-soft)', color: 'var(--violet)', border: 'var(--violet-border)' },
+    { bg: 'var(--teal-soft)',   color: 'var(--teal)',   border: 'var(--teal-border)' },
+    { bg: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: 'var(--border)' },
 ]
+
 function SkillTag({ skill, idx = 0 }) {
-    const c = SKILL_COLORS[idx % SKILL_COLORS.length]
+    const tone = SKILL_TONES[idx % SKILL_TONES.length]
     return (
         <span style={{
-            padding: '3px 9px', borderRadius: 6, fontSize: 11, fontWeight: 600,
-            background: c.bg, color: c.color, border: `1px solid ${c.border}`,
+            padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 500,
+            background: tone.bg, color: tone.color,
+            border: `1px solid ${tone.border}`,
         }}>
             {skill}
         </span>
     )
+}
+
+function getWorkModeStyle(mode = '') {
+    const m = mode.toLowerCase()
+    if (m.includes('remote')) return { bg: 'var(--brand-soft)', color: 'var(--brand)', border: 'var(--brand-border)' }
+    if (m.includes('hybrid')) return { bg: 'var(--violet-soft)', color: 'var(--violet)', border: 'var(--violet-border)' }
+    if (m.includes('on-site') || m.includes('onsite')) return { bg: 'var(--teal-soft)', color: 'var(--teal)', border: 'var(--teal-border)' }
+    return { bg: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: 'var(--border)' }
+}
+
+function getEmploymentTypeStyle(type = '') {
+    const t = type.toLowerCase()
+    if (t.includes('intern')) return { bg: 'var(--amber-soft)', color: 'var(--amber)', border: 'var(--amber-border)' }
+    return { bg: 'var(--brand-soft)', color: 'var(--brand)', border: 'var(--brand-border)' }
 }
 
 const ALL_TECH_SKILLS = [
@@ -137,7 +153,7 @@ function JobFormDialog({ open, onClose, editing }) {
 
     const createMut = useMutation({
         mutationFn: jobsApi.create,
-        onSuccess: () => { qc.invalidateQueries(['jobs']); toast.success('Job posted 🎉'); onClose() },
+        onSuccess: () => { qc.invalidateQueries(['jobs']); toast.success('Job posted'); onClose() },
         onError: (err) => toast.error(err.response?.data?.message || 'Failed to create job'),
     })
     const updateMut = useMutation({
@@ -198,7 +214,7 @@ function JobFormDialog({ open, onClose, editing }) {
                             width: 32, height: 32, borderRadius: 9,
                             background: editing
                                 ? 'linear-gradient(135deg, #8b5cf6, #6d28d9)'
-                                : 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                                : 'linear-gradient(135deg, #2563eb, #1d4ed8)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                         }}>
                             {editing ? <Edit2 size={14} color="white" /> : <Plus size={14} color="white" />}
@@ -301,7 +317,7 @@ function JobFormDialog({ open, onClose, editing }) {
                                 overflowY: 'auto',
                                 padding: 4,
                             }}>
-                                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', padding: '4px 8px', letterSpacing: '0.04em' }}>
+                                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', padding: '4px 8px', letterSpacing: '0.04em' }}>
                                     Matching Skills ({matchingSkills.length})
                                 </div>
                                 {matchingSkills.map((skillItem, idx) => (
@@ -406,44 +422,50 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                 <div style={{
                     padding: '20px 24px', borderBottom: '1px solid var(--border)',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-                    background: 'var(--bg-tertiary)',
+                    background: 'var(--bg-secondary)',
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         <div style={{
                             width: 44, height: 44, borderRadius: 12,
-                            background: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+                            background: 'var(--brand)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 4px 12px rgba(6,182,212,0.3)',
+                            boxShadow: '0 4px 12px rgba(37,99,235,0.25)',
                         }}>
                             <Briefcase size={20} color="white" />
                         </div>
                         <div>
-                            <h2 style={{ fontWeight: 800, fontSize: 17, color: 'var(--text-primary)', margin: 0 }}>
+                            <h2 style={{ fontWeight: 700, fontSize: 17, color: 'var(--text-primary)', margin: 0 }}>
                                 {job.title}
                             </h2>
-                            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4, flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
+                                <span style={{
+                                    fontSize: 11, padding: '2px 8px', borderRadius: 6, fontWeight: 500,
+                                    background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border)',
+                                }}>
                                     {job.minExperienceYears === 0 ? 'Fresher (0 - 1y exp)' : `${job.minExperienceYears}y+ Experience`}
                                 </span>
-                                {job.employmentType && (
-                                    <span style={{
-                                        fontSize: 10, padding: '2px 7px', borderRadius: 4, fontWeight: 700,
-                                        background: job.employmentType.toLowerCase().includes('intern') ? 'rgba(245,158,11,0.1)' : 'rgba(139,92,246,0.1)',
-                                        color: job.employmentType.toLowerCase().includes('intern') ? '#f59e0b' : '#8b5cf6',
-                                        border: job.employmentType.toLowerCase().includes('intern') ? '1px solid rgba(245,158,11,0.25)' : '1px solid rgba(139,92,246,0.25)',
-                                    }}>
-                                        {job.employmentType}
-                                    </span>
-                                )}
-                                {job.workMode && (
-                                    <span style={{
-                                        fontSize: 10, padding: '2px 7px', borderRadius: 4, fontWeight: 600,
-                                        background: 'rgba(6,182,212,0.08)', color: '#06b6d4',
-                                        border: '1px solid rgba(6,182,212,0.2)',
-                                    }}>
-                                        {job.workMode}
-                                    </span>
-                                )}
+                                {job.employmentType && (() => {
+                                    const s = getEmploymentTypeStyle(job.employmentType)
+                                    return (
+                                        <span style={{
+                                            fontSize: 11, padding: '2px 8px', borderRadius: 6, fontWeight: 600,
+                                            background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+                                        }}>
+                                            {job.employmentType}
+                                        </span>
+                                    )
+                                })()}
+                                {job.workMode && (() => {
+                                    const s = getWorkModeStyle(job.workMode)
+                                    return (
+                                        <span style={{
+                                            fontSize: 11, padding: '2px 8px', borderRadius: 6, fontWeight: 600,
+                                            background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+                                        }}>
+                                            {job.workMode}
+                                        </span>
+                                    )
+                                })()}
                             </div>
                         </div>
                     </div>
@@ -454,7 +476,7 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                 <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
                     {/* Key skills required */}
                     <div>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  marginBottom: 8 }}>
                             Key Required Skills ({job.keySkills?.length || 0})
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -464,7 +486,7 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
 
                     {/* Full Job Description */}
                     <div>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  marginBottom: 8 }}>
                             Job Description & Requirements
                         </div>
                         <div style={{
@@ -516,6 +538,203 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
     )
 }
 
+/* ── Job Resumes Modal ── */
+const STATUS_BADGE = {
+    SCREENED: { bg: 'rgba(16,185,129,0.12)', color: '#10b981', border: 'rgba(16,185,129,0.25)' },
+    PARSED:   { bg: 'rgba(37,99,235,0.12)',  color: '#2563eb', border: 'rgba(37,99,235,0.25)'  },
+    UPLOADED: { bg: 'rgba(245,158,11,0.12)', color: '#f59e0b', border: 'rgba(245,158,11,0.25)' },
+    FAILED:   { bg: 'rgba(244,63,94,0.12)',  color: '#f43f5e', border: 'rgba(244,63,94,0.25)'  },
+}
+
+function JobResumesDialog({ open, onClose, job, onUploadClick }) {
+    const { data, isLoading } = useQuery({
+        queryKey: ['jobResumes', job?.id],
+        queryFn: () => resumesApi.getByJob(job.id),
+        enabled: open && !!job?.id,
+    })
+
+    if (!open || !job) return null
+
+    const resumes = data?.data?.resumes || []
+    const totalCount = data?.data?.totalCount ?? resumes.length
+
+    return (
+        <div style={{
+            position: 'fixed', inset: 0, zIndex: 100,
+            background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(6px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+        }} onClick={onClose}>
+            <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                className="card"
+                style={{
+                    width: '100%', maxWidth: 680, maxHeight: '85vh',
+                    display: 'flex', flexDirection: 'column', overflow: 'hidden',
+                }}
+                onClick={e => e.stopPropagation()}
+            >
+                {/* Header */}
+                <div style={{
+                    padding: '18px 24px', borderBottom: '1px solid var(--border)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div style={{
+                            width: 38, height: 38, borderRadius: 10,
+                            background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05))',
+                            border: '1px solid rgba(37,99,235,0.2)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        }}>
+                            <Users size={17} style={{ color: '#2563eb' }} />
+                        </div>
+                        <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
+                                    Uploaded Resumes
+                                </h2>
+                                <span style={{
+                                    fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999,
+                                    background: 'rgba(37,99,235,0.12)', color: '#2563eb',
+                                    border: '1px solid rgba(37,99,235,0.25)',
+                                }}>
+                                    {totalCount} total
+                                </span>
+                            </div>
+                            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                                {job.title}
+                            </p>
+                        </div>
+                    </div>
+                    <button onClick={onClose} className="btn-ghost" style={{ padding: 6 }}>
+                        <X size={16} />
+                    </button>
+                </div>
+
+                {/* Body */}
+                <div style={{ padding: '18px 24px', overflowY: 'auto', flex: 1 }}>
+                    {isLoading ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            {[1, 2, 3].map(i => (
+                                <div key={i} className="skeleton" style={{ height: 68, borderRadius: 10 }} />
+                            ))}
+                        </div>
+                    ) : resumes.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '42px 16px' }}>
+                            <FileText size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 12px', opacity: 0.6 }} />
+                            <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+                                No resumes uploaded for this job yet
+                            </h3>
+                            <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 18 }}>
+                                Upload candidate resumes and link them to this position to start AI screening.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => { onClose(); onUploadClick(); }}
+                                className="btn-primary"
+                                style={{ fontSize: 12.5 }}
+                            >
+                                <Plus size={14} /> Go to Resumes
+                            </button>
+                        </div>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            {resumes.map((r) => {
+                                const badge = STATUS_BADGE[r.status] || STATUS_BADGE.UPLOADED
+                                const skills = (r.skills || '')
+                                    .split(',')
+                                    .map(s => s.trim())
+                                    .filter(Boolean)
+                                return (
+                                    <div
+                                        key={r.id}
+                                        style={{
+                                            padding: '12px 14px',
+                                            borderRadius: 10,
+                                            border: '1px solid var(--border)',
+                                            background: 'var(--surface-elevated, rgba(255,255,255,0.02))',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            gap: 12,
+                                        }}
+                                    >
+                                        <div style={{ minWidth: 0, flex: 1 }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                                <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)' }}>
+                                                    {r.candidateName || 'Unknown'}
+                                                </span>
+                                                <span style={{
+                                                    fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 6,
+                                                    background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`,
+                                                }}>
+                                                    {r.status || 'UPLOADED'}
+                                                </span>
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, fontSize: 11.5, color: 'var(--text-muted)', flexWrap: 'wrap' }}>
+                                                {r.candidateEmail && (
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                                        <Mail size={11} /> {r.candidateEmail}
+                                                    </span>
+                                                )}
+                                                {r.createdAt && (
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                                        <Clock size={11} /> {new Date(r.createdAt).toLocaleDateString()}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {skills.length > 0 && (
+                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+                                                    {skills.slice(0, 5).map((s, i) => (
+                                                        <SkillTag key={s} skill={s} idx={i} />
+                                                    ))}
+                                                    {skills.length > 5 && (
+                                                        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '2px 6px' }}>
+                                                            +{skills.length - 5} more
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                const toastId = toast.loading('Opening PDF...')
+                                                try {
+                                                    const res = await resumesApi.getFileBlob(r.id)
+                                                    const blob = new Blob([res.data], { type: res.headers?.['content-type'] || 'application/pdf' })
+                                                    const url = URL.createObjectURL(blob)
+                                                    const win = window.open(url, '_blank', 'noopener,noreferrer')
+                                                    if (!win) {
+                                                        const a = document.createElement('a')
+                                                        a.href = url
+                                                        a.download = `${r.candidateName || 'resume'}.pdf`
+                                                        a.click()
+                                                    }
+                                                    toast.dismiss(toastId)
+                                                    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+                                                } catch (err) {
+                                                    toast.error('Failed to open resume PDF', { id: toastId })
+                                                }
+                                            }}
+                                            className="btn-secondary"
+                                            style={{ fontSize: 11.5, padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}
+                                            title="Open resume PDF"
+                                        >
+                                            <ExternalLink size={12} /> PDF
+                                        </button>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    )}
+                </div>
+            </motion.div>
+        </div>
+    )
+}
+
 export default function JobsPage() {
     const { recruiterId } = useAuthStore()
     const qc = useQueryClient()
@@ -523,6 +742,7 @@ export default function JobsPage() {
     const [dialogOpen, setDialogOpen] = useState(false)
     const [editing, setEditing]       = useState(null)
     const [viewingJob, setViewingJob] = useState(null)
+    const [viewingResumesJob, setViewingResumesJob] = useState(null)
     const [search, setSearch]         = useState('')
     const [page, setPage]             = useState(1)
     const [pageSize, setPageSize]     = useState(6)
@@ -536,6 +756,13 @@ export default function JobsPage() {
         queryFn: () => jobsApi.getByRecruiter(recruiterId),
         enabled: !!recruiterId,
     })
+
+    const { data: countsData } = useQuery({
+        queryKey: ['jobResumeCounts', recruiterId],
+        queryFn: () => resumesApi.getJobCountsByRecruiter(recruiterId),
+        enabled: !!recruiterId,
+    })
+    const resumeCounts = countsData?.data || {}
 
     const deleteMut = useMutation({
         mutationFn: jobsApi.delete,
@@ -553,7 +780,7 @@ export default function JobsPage() {
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Jobs</h1>
-                    <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 3 }}>
+                    <p className="page-subtitle">
                         {jobs.length} active position{jobs.length !== 1 ? 's' : ''}
                     </p>
                 </div>
@@ -589,115 +816,116 @@ export default function JobsPage() {
                     ))}
                 </div>
             ) : jobs.length === 0 ? (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    style={{ textAlign: 'center', padding: '72px 0' }}>
-                    <div style={{
-                        width: 64, height: 64, borderRadius: 18, margin: '0 auto 20px',
-                        background: 'linear-gradient(135deg, rgba(6,182,212,0.1), rgba(6,182,212,0.05))',
-                        border: '1px solid rgba(6,182,212,0.2)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}>
-                        <Briefcase size={28} style={{ color: '#06b6d4' }} />
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card">
+                    <div className="empty-state">
+                        <div className="empty-state-icon">
+                            <Briefcase size={24} style={{ color: 'var(--brand)' }} />
+                        </div>
+                        <h3 className="empty-state-title">
+                            {search ? 'No matching jobs' : 'No jobs posted yet'}
+                        </h3>
+                        <p className="empty-state-desc">
+                            {search ? 'Try a different search term' : 'Create your first job description to start AI-powered candidate screening.'}
+                        </p>
+                        {!search && (
+                            <button onClick={() => { setEditing(null); setDialogOpen(true) }} className="btn-primary">
+                                <Plus size={14} /> Post first job
+                            </button>
+                        )}
                     </div>
-                    <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>
-                        {search ? 'No matching jobs' : 'No jobs posted yet'}
-                    </h3>
-                    <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 24, maxWidth: 320, margin: '0 auto 24px' }}>
-                        {search ? 'Try a different search term' : 'Create your first job description to start AI-powered candidate screening.'}
-                    </p>
-                    {!search && (
-                        <button onClick={() => { setEditing(null); setDialogOpen(true) }} className="btn-primary">
-                            <Plus size={14} /> Post first job
-                        </button>
-                    )}
                 </motion.div>
             ) : (
                 <div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
                         {jobs.slice((page - 1) * pageSize, page * pageSize).map((job, idx) => (
-                            <motion.div
+                            <div
                                 key={job.id}
-                                initial={{ opacity: 0, y: 14 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: idx * 0.05 }}
-                                className="card"
-                                style={{ padding: 20, cursor: 'pointer', position: 'relative', overflow: 'hidden' }}
+                                className="card card-hover"
+                                style={{ padding: 20, cursor: 'pointer', position: 'relative' }}
                                 onClick={() => navigate(`/ranking/${job.id}`)}
-                                whileHover={{ y: -3, boxShadow: 'var(--shadow-md)' }}
                             >
-                                {/* Background glow */}
-                                <div style={{
-                                    position: 'absolute', top: -40, right: -40, width: 120, height: 120,
-                                    borderRadius: '50%',
-                                    background: 'radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%)',
-                                    pointerEvents: 'none',
-                                }} />
-
                                 {/* Header row */}
-                                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
                                     <div style={{
-                                        width: 38, height: 38, borderRadius: 10,
-                                        background: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05))',
-                                        border: '1px solid rgba(6,182,212,0.2)',
+                                        width: 34, height: 34, borderRadius: 9,
+                                        background: 'var(--brand-soft)',
+                                        border: '1px solid var(--brand-border)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     }}>
-                                        <Briefcase size={16} style={{ color: '#06b6d4' }} />
+                                        <Briefcase size={16} strokeWidth={1.75} style={{ color: 'var(--brand)' }} />
                                     </div>
                                     <div style={{ display: 'flex', gap: 4 }} onClick={e => e.stopPropagation()}>
                                         <button
                                             onClick={() => setViewingJob(job)}
-                                            className="btn-ghost" style={{ padding: 6, color: '#06b6d4' }}
+                                            className="btn-ghost" style={{ padding: 6 }}
                                             title="View job description"
                                         >
-                                            <Eye size={14} />
+                                            <Eye size={15} strokeWidth={1.5} />
                                         </button>
                                         <button
                                             onClick={() => { setEditing(job); setDialogOpen(true) }}
                                             className="btn-ghost" style={{ padding: 6 }}
                                             title="Edit job"
                                         >
-                                            <Edit2 size={13} />
+                                            <Edit2 size={15} strokeWidth={1.5} />
                                         </button>
                                         <button
                                             onClick={() => { if (window.confirm('Delete this job?')) deleteMut.mutate(job.id) }}
                                             className="btn-ghost" style={{ padding: 6, color: 'var(--rose)' }}
                                             title="Delete job"
                                         >
-                                            <Trash2 size={13} />
+                                            <Trash2 size={15} strokeWidth={1.5} />
                                         </button>
                                     </div>
                                 </div>
 
                                 {/* Title & meta */}
-                                <h3 style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)', marginBottom: 4, lineHeight: 1.35 }}>
+                                <h3 style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.35 }}>
                                     {job.title}
                                 </h3>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-muted)' }}>
-                                        <Clock size={11} />
-                                        <span>{job.minExperienceYears === 0 ? 'Fresher (0y)' : `${job.minExperienceYears}y+ exp`}</span>
-                                    </div>
-                                    {job.workMode && (
-                                        <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 4, background: 'rgba(6,182,212,0.08)', color: '#06b6d4', border: '1px solid rgba(6,182,212,0.2)' }}>
-                                            {job.workMode}
-                                        </span>
-                                    )}
-                                    {job.employmentType && (
-                                        <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 4, background: 'rgba(139,92,246,0.08)', color: '#8b5cf6', border: '1px solid rgba(139,92,246,0.2)' }}>
-                                            {job.employmentType}
-                                        </span>
-                                    )}
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-muted)', marginLeft: 'auto' }}>
-                                        <Tag size={11} />
+                                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 14 }}>
+                                    <span style={{
+                                        display: 'inline-flex', alignItems: 'center', gap: 4,
+                                        fontSize: 11, fontWeight: 500, padding: '2px 7px', borderRadius: 5,
+                                        background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border)',
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}>
+                                        <Clock size={11} strokeWidth={1.5} />
+                                        {job.minExperienceYears === 0 ? 'Fresher (0y)' : `${job.minExperienceYears}y+ exp`}
+                                    </span>
+                                    {job.workMode && (() => {
+                                        const s = getWorkModeStyle(job.workMode)
+                                        return (
+                                            <span style={{
+                                                fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 5,
+                                                background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+                                            }}>
+                                                {job.workMode}
+                                            </span>
+                                        )
+                                    })()}
+                                    {job.employmentType && (() => {
+                                        const s = getEmploymentTypeStyle(job.employmentType)
+                                        return (
+                                            <span style={{
+                                                fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 5,
+                                                background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+                                            }}>
+                                                {job.employmentType}
+                                            </span>
+                                        )
+                                    })()}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto', fontVariantNumeric: 'tabular-nums' }}>
+                                        <Tag size={12} strokeWidth={1.5} />
                                         <span>{job.keySkills?.length || 0} skills</span>
                                     </div>
                                 </div>
 
                                 {/* Skills */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 14 }}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
                                     {job.keySkills?.slice(0, 4).map((s, i) => <SkillTag key={s} skill={s} idx={i} />)}
                                     {job.keySkills?.length > 4 && (
-                                        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '3px 6px' }}>
+                                        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '2px 6px', fontVariantNumeric: 'tabular-nums' }}>
                                             +{job.keySkills.length - 4} more
                                         </span>
                                     )}
@@ -705,36 +933,52 @@ export default function JobsPage() {
 
                                 {/* CTA Footer */}
                                 <div style={{
-                                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                                    borderTop: '1px solid var(--border)', paddingTop: 12, marginTop: 4,
+                                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                                    borderTop: '1px solid var(--border)', paddingTop: 12, marginTop: 4, flexWrap: 'wrap',
                                 }} onClick={e => e.stopPropagation()}>
-                                    <button
-                                        type="button"
-                                        onClick={() => setViewingJob(job)}
-                                        className="btn-secondary"
-                                        style={{
-                                            padding: '4px 10px', fontSize: 11.5, fontWeight: 600,
-                                            display: 'flex', alignItems: 'center', gap: 5, borderRadius: 8
-                                        }}
-                                    >
-                                        <Eye size={12} style={{ color: '#06b6d4' }} />
-                                        <span>View Job</span>
-                                    </button>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewingJob(job)}
+                                            className="btn-secondary"
+                                            style={{
+                                                height: 32, padding: '0 10px', fontSize: 12, fontWeight: 500,
+                                                display: 'flex', alignItems: 'center', gap: 6, borderRadius: 8
+                                            }}
+                                        >
+                                            <Eye size={14} strokeWidth={1.5} style={{ color: 'var(--text-muted)' }} />
+                                            <span>View job</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewingResumesJob(job)}
+                                            className="btn-secondary"
+                                            style={{
+                                                height: 32, padding: '0 10px', fontSize: 12, fontWeight: 500,
+                                                display: 'flex', alignItems: 'center', gap: 6, borderRadius: 8,
+                                                fontVariantNumeric: 'tabular-nums',
+                                            }}
+                                            title="View resumes uploaded for this job"
+                                        >
+                                            <FileText size={14} strokeWidth={1.5} style={{ color: 'var(--text-muted)' }} />
+                                            <span>Resumes ({resumeCounts[job.id] || 0})</span>
+                                        </button>
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={() => navigate(`/ranking/${job.id}`)}
                                         className="btn-ghost"
                                         style={{
-                                            padding: '4px 8px', fontSize: 12, fontWeight: 600, color: '#06b6d4',
+                                            height: 32, padding: '0 8px', fontSize: 12, fontWeight: 500, color: 'var(--text-primary)',
                                             display: 'flex', alignItems: 'center', gap: 4
                                         }}
                                     >
-                                        <TrendingUp size={12} />
-                                        <span>View rankings</span>
-                                        <ChevronRight size={12} />
+                                        <TrendingUp size={14} strokeWidth={1.5} />
+                                        <span>Rankings</span>
+                                        <ChevronRight size={14} strokeWidth={1.5} />
                                     </button>
                                 </div>
-                            </motion.div>
+                            </div>
                         ))}
                     </div>
 
@@ -762,6 +1006,14 @@ export default function JobsPage() {
                         onEdit={(j) => { setEditing(j); setDialogOpen(true) }}
                         onRankings={(id) => navigate(`/ranking/${id}`)}
                         onScreenResumes={() => navigate(`/resumes`)}
+                    />
+                )}
+                {viewingResumesJob && (
+                    <JobResumesDialog
+                        open={!!viewingResumesJob}
+                        onClose={() => setViewingResumesJob(null)}
+                        job={viewingResumesJob}
+                        onUploadClick={() => navigate('/resumes')}
                     />
                 )}
             </AnimatePresence>

@@ -70,4 +70,9 @@ public interface ResumeRepository extends JpaRepository<CandidateResume, UUID> {
     );
 
     List<CandidateResume> findByCandidateEmailAndJobIdAndStatus(String candidateEmail, UUID jobId, String status);
+
+    List<CandidateResume> findByJobIdAndArchivedOrderByCreatedAtDesc(UUID jobId, boolean archived);
+
+    @Query("SELECT r.jobId, COUNT(r) FROM CandidateResume r WHERE r.recruiterId = :recruiterId AND r.archived = false AND r.jobId IS NOT NULL GROUP BY r.jobId")
+    List<Object[]> countActiveResumesByJobForRecruiter(@Param("recruiterId") UUID recruiterId);
 }

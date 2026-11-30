@@ -5,8 +5,17 @@ export const resumesApi = {
     getByRecruiter: (recruiterId, archived = false) =>
         api.get(`${endpoints.resumes.byRecruiter(recruiterId)}?archived=${archived}`),
 
+    getByJob: (jobId, archived = false) =>
+        api.get(`${endpoints.resumes.byJob(jobId)}?archived=${archived}`),
+
+    getJobCountsByRecruiter: (recruiterId) =>
+        api.get(endpoints.resumes.jobCountsByRecruiter(recruiterId)),
+
     getById: (id) =>
         api.get(endpoints.resumes.byId(id)),
+
+    getFileBlob: (id) =>
+        api.get(`/api/v1/resumes/${id}/file`, { responseType: 'blob' }),
 
     archive: (id, archive = true) =>
         api.put(`/api/v1/resumes/${id}/archive?archive=${archive}`),

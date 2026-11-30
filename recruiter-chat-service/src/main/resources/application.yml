@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: recruiter-chat-service
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
   datasource:
     url: jdbc:postgresql://localhost:5435/chat_db
     username: postgres
@@ -18,7 +20,7 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   data:
     redis:
-      host: ${SPRING_DATA_REDIS_HOST:${SPRING_REDIS_HOST:redis}}
+      host: ${SPRING_DATA_REDIS_HOST:${SPRING_REDIS_HOST:localhost}}
       port: ${SPRING_DATA_REDIS_PORT:${SPRING_REDIS_PORT:6379}}
   ai:
     ollama:

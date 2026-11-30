@@ -6,7 +6,7 @@ import * as THREE from 'three'
 // Clean SVG Fallback in case WebGL is unavailable or fails to initialize
 function MascotFallback({ mood = 'idle', active = false }) {
     const moods = {
-        idle: { bg: 'rgba(6,182,212,0.05)', border: '#06b6d4', glow: 'rgba(6,182,212,0.25)', eye: '#06b6d4' },
+        idle: { bg: 'rgba(37,99,235,0.05)', border: '#2563eb', glow: 'rgba(37,99,235,0.25)', eye: '#2563eb' },
         thinking: { bg: 'rgba(139,92,246,0.05)', border: '#8b5cf6', glow: 'rgba(139,92,246,0.25)', eye: '#8b5cf6' },
         happy: { bg: 'rgba(16,185,129,0.05)', border: '#10b981', glow: 'rgba(16,185,129,0.25)', eye: '#10b981' },
         sad: { bg: 'rgba(244,63,94,0.05)', border: '#f43f5e', glow: 'rgba(244,63,94,0.25)', eye: '#f43f5e' },
@@ -91,7 +91,7 @@ function RobotModel({ mood = 'idle', active = false }) {
             case 'loading':
                 return '#8b5cf6' // Violet
             case 'scanning':
-                return '#06b6d4' // Cyan
+                return '#2563eb' // Cyan
             default:
                 return '#00e5ff' // Neon cyan/blue default
         }
@@ -695,7 +695,7 @@ export default function FuturisticRobot3D({ mood = 'idle', active = false, heigh
         <div 
             className="w-full relative robot-mascot-canvas-container"
             style={{
-                background: 'radial-gradient(circle at 50% 50%, rgba(6,182,212,0.03) 0%, transparent 80%)',
+                background: 'radial-gradient(circle at 50% 50%, rgba(37,99,235,0.03) 0%, transparent 80%)',
                 borderRadius: '20px',
                 overflow: 'hidden',
             }}

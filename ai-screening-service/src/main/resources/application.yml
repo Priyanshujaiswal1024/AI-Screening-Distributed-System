@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: ai-screening-service
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
 
   datasource:
     url: jdbc:postgresql://localhost:5435/screening_db
