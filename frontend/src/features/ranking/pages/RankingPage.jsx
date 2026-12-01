@@ -8,11 +8,12 @@ import {
     TrendingUp, ChevronDown, CheckCircle2, AlertCircle,
     MessageSquare, X, RefreshCw, Star, Award, Crown,
     Medal, Zap, Calendar, Send, Users, Mail,
-    Briefcase, GraduationCap, Code2, Info, FileText, Sparkles, Check, UserCheck,
+    Briefcase, GraduationCap, Code2, Info, FileText, Sparkles, Check, UserCheck, ExternalLink,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { rankingApi } from '../api/rankingApi'
 import { jobsApi } from '../../jobs/api/jobsApi'
+import { resumesApi } from '../../resumes/api/resumesApi'
 import { interviewApi } from '../../interviews/api/interviewApi'
 import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
@@ -65,12 +66,13 @@ function ScoreBar({ score }) {
     )
 }
 
-/* ── Rank badge ── */
+/* ── Rank number ── */
 function RankBadge({ rank }) {
-    if (rank === 0) return <Crown size={16} style={{ color: '#f59e0b' }} />
-    if (rank === 1) return <Medal size={16} style={{ color: '#94a3b8' }} />
-    if (rank === 2) return <Medal size={16} style={{ color: '#92400e' }} />
-    return <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>#{rank + 1}</span>
+    return (
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
+            #{rank + 1}
+        </span>
+    )
 }
 /* ── Section Icon & Formatting Helpers ── */
 const getSectionIcon = (title = '') => {
@@ -86,6 +88,13 @@ const getSectionIcon = (title = '') => {
 const formatSectionHeading = (title = '') => {
     const clean = title.trim()
     if (!clean) return 'Summary'
+    const upper = clean.toUpperCase()
+    if (upper.includes('SOFT SKILLS') && upper.includes('POR')) {
+        return 'Soft skills & positions of responsibility'
+    }
+    if (upper.includes('EXTRACURRICULAR') && upper.includes('POR')) {
+        return 'Extracurriculars & positions of responsibility'
+    }
     // Convert ALL CAPS to clean Title Case while keeping acronyms like AI/ML
     if (clean === clean.toUpperCase()) {
         return clean
@@ -96,6 +105,40 @@ const formatSectionHeading = (title = '') => {
             .replace(/\bQa\b/g, 'QA')
     }
     return clean
+}
+
+function ExpandableSkillText({ items, color = 'var(--text-primary)', emptyText = 'None' }) {
+    const [expanded, setExpanded] = useState(false)
+    if (!items || items.length === 0) {
+        return <span style={{ color: 'var(--text-muted)' }}>{emptyText}</span>
+    }
+    const visible = expanded ? items : items.slice(0, 8)
+    const remaining = items.length - 8
+    return (
+        <span style={{ color }}>
+            {visible.join(', ')}
+            {remaining > 0 && (
+                <>
+                    {' '}
+                    <button
+                        type="button"
+                        onClick={() => setExpanded((v) => !v)}
+                        style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            cursor: 'pointer',
+                            color: 'var(--brand)',
+                            fontSize: 'inherit',
+                            fontWeight: 500,
+                        }}
+                    >
+                        {expanded ? 'Show less' : `+${remaining} more`}
+                    </button>
+                </>
+            )}
+        </span>
+    )
 }
 
 /* Convert inline bullet characters (•) into proper Markdown list lines so ReactMarkdown renders clean lists */
@@ -203,16 +246,13 @@ const renderSummary = (text) => {
                             </div>
                             {conf && parseInt(conf, 10) > 0 && (
                                 <span style={{
-                                    fontSize: 11.5,
-                                    fontWeight: 600,
-                                    padding: '3px 9px',
-                                    borderRadius: 99,
-                                    background: parseInt(conf, 10) >= 85 ? 'var(--emerald-soft)' : 'var(--brand-soft)',
-                                    color: parseInt(conf, 10) >= 85 ? 'var(--emerald)' : 'var(--brand)',
-                                    border: `1px solid ${parseInt(conf, 10) >= 85 ? 'var(--emerald-border)' : 'var(--brand-border)'}`,
+                                    fontSize: 12,
+                                    fontWeight: 500,
+                                    color: 'var(--text-muted)',
                                     flexShrink: 0,
+                                    fontVariantNumeric: 'tabular-nums',
                                 }}>
-                                    {conf}% Confidence
+                                    Confidence {conf}%
                                 </span>
                             )}
                         </div>
@@ -319,10 +359,8 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: '1 1 300px' }}>
                         <div style={{
                             width: 60, height: 60, borderRadius: '50%', flexShrink: 0,
-                            background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
-                            border: '2px solid var(--brand-border)',
+                            background: 'var(--brand)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 6px 18px rgba(37, 99, 235, 0.25)',
                             fontSize: 20, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em',
                         }}>
                             {initials}
@@ -343,18 +381,16 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                 {currentCandidate.candidateEmail}
                             </div>
 
-                            {/* Assessment Status Badge + Optional Semantic Pill */}
+                            {/* Assessment Status + Optional Semantic Similarity (plain text + 7px dot) */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                                 <div style={{
                                     display: 'inline-flex', alignItems: 'center', gap: 6,
-                                    padding: '4px 10px', borderRadius: 99, fontSize: 12, fontWeight: 600,
-                                    background: isAiScreened ? 'var(--emerald-soft)' : 'var(--amber-soft)',
-                                    color:      isAiScreened ? 'var(--emerald)'      : 'var(--amber)',
-                                    border: `1px solid ${isAiScreened ? 'var(--emerald-border)' : 'var(--amber-border)'}`,
+                                    fontSize: 12.5, fontWeight: 500,
+                                    color: 'var(--text-muted)',
                                 }}>
                                     <span style={{
                                         width: 7, height: 7, borderRadius: '50%',
-                                        background: isAiScreened ? 'var(--emerald)' : 'var(--amber)',
+                                        background: isAiScreened ? '#15803D' : '#D97706',
                                         flexShrink: 0,
                                     }} />
                                     <span>{isAiScreened ? 'AI Screened' : 'Rule-Based Assessment'}</span>
@@ -375,15 +411,9 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                 </div>
 
                                 {isAiScreened && semanticPct !== null && (
-                                    <div style={{
-                                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                                        padding: '4px 10px', borderRadius: 99, fontSize: 12, fontWeight: 600,
-                                        background: 'var(--brand-soft)',
-                                        color: 'var(--brand)',
-                                        border: '1px solid var(--brand-border)',
-                                    }}>
-                                        <Zap size={11} /> Semantic Similarity: {semanticPct}%
-                                    </div>
+                                    <span style={{ fontSize: 12.5, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                                        · Semantic similarity {semanticPct}%
+                                    </span>
                                 )}
                             </div>
 
@@ -407,8 +437,28 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                         </div>
                     </div>
 
-                    {/* RIGHT: Chat About + Send Invite + Close */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                    {/* RIGHT: Open PDF + Chat About + Send Invite + Close */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, flexWrap: 'wrap' }}>
+                        <button
+                            type="button"
+                            onClick={async () => {
+                                const toastId = toast.loading('Opening PDF...')
+                                try {
+                                    const res = await resumesApi.getFileBlob(currentCandidate.resumeId)
+                                    const blob = new Blob([res.data], { type: res.headers?.['content-type'] || 'application/pdf' })
+                                    const url = URL.createObjectURL(blob)
+                                    window.open(url, '_blank', 'noopener,noreferrer')
+                                    toast.dismiss(toastId)
+                                    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+                                } catch {
+                                    toast.error('Failed to open resume PDF', { id: toastId })
+                                }
+                            }}
+                            className="btn-secondary"
+                            style={{ height: 38, padding: '0 14px', fontSize: 13.5, fontWeight: 600, background: 'var(--bg-primary)' }}
+                        >
+                            <ExternalLink size={14} /> Open PDF
+                        </button>
                         <button
                             type="button"
                             onClick={() => navigate(`/chat?jobId=${jobId}&resumeId=${currentCandidate.resumeId}`)}
@@ -417,16 +467,14 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                         >
                             <MessageSquare size={15} /> Chat about
                         </button>
-                        <motion.button
+                        <button
                             type="button"
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
                             onClick={() => setShowSingle(true)}
                             className="btn-primary"
                             style={{ height: 38, padding: '0 16px', fontSize: 13.5, fontWeight: 600 }}
                         >
                             <Mail size={15} /> Send Invite
-                        </motion.button>
+                        </button>
                         <button
                             type="button"
                             onClick={onClose}
@@ -440,7 +488,7 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                 </div>
 
                 {/* Row 2: 3 Prominent Performance Overview Cards */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
+                <div className="eval-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
                     {[
                         {
                             label: 'Match Score',
@@ -478,7 +526,7 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                             }}
                         >
                             <div style={{
-                                fontSize: 28, fontWeight: 700, color: m.color,
+                                fontSize: 'clamp(18px, 4.5vw, 28px)', fontWeight: 700, color: m.color,
                                 lineHeight: 1.1, marginBottom: 4, fontVariantNumeric: 'tabular-nums',
                                 letterSpacing: '-0.02em',
                             }}>
@@ -597,184 +645,74 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                     </div>
                                 )}
 
-                                {/* Strengths & Gaps Quick Overview */}
+                                {/* Strengths & Missing Quick Overview (<dl>, zero pills) */}
                                 {(strengths.length > 0 || gaps.length > 0) && (
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
-                                        {strengths.length > 0 && (
-                                            <div style={{
-                                                background: 'var(--bg-primary)', borderRadius: 12,
-                                                border: '1px solid var(--border)', padding: '16px 18px',
-                                            }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                                                    <CheckCircle2 size={15} style={{ color: 'var(--emerald)' }} />
-                                                    <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                                        Core Strengths ({strengths.length})
-                                                    </span>
-                                                </div>
-                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                                                    {strengths.map((s, i) => (
-                                                        <span key={i} style={{
-                                                            fontSize: 12.5, padding: '4px 10px', borderRadius: 7,
-                                                            background: 'var(--emerald-soft)', color: 'var(--emerald)',
-                                                            border: '1px solid var(--emerald-border)', fontWeight: 500,
-                                                        }}>
-                                                            {s}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        )}
-                                        {gaps.length > 0 && (
-                                            <div style={{
-                                                background: 'var(--bg-primary)', borderRadius: 12,
-                                                border: '1px solid var(--border)', padding: '16px 18px',
-                                            }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                                                    <AlertCircle size={15} style={{ color: 'var(--rose)' }} />
-                                                    <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                                        Important Skill Gaps ({gaps.length})
-                                                    </span>
-                                                </div>
-                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                                                    {gaps.map((g, i) => (
-                                                        <span key={i} style={{
-                                                            fontSize: 12.5, padding: '4px 10px', borderRadius: 7,
-                                                            background: 'var(--rose-soft)', color: 'var(--rose)',
-                                                            border: '1px solid var(--rose-border)', fontWeight: 500,
-                                                        }}>
-                                                            {g}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
+                                    <dl style={{
+                                        display: 'grid',
+                                        gridTemplateColumns: '120px 1fr',
+                                        gap: '10px 16px',
+                                        margin: 0,
+                                        padding: '16px 18px',
+                                        background: 'var(--bg-primary)',
+                                        border: '1px solid var(--border)',
+                                        borderRadius: 10,
+                                        fontSize: 13.5,
+                                    }}>
+                                        <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Matched ({strengths.length})</dt>
+                                        <dd style={{ margin: 0, lineHeight: 1.55 }}>
+                                            <ExpandableSkillText items={strengths} emptyText="None recorded" />
+                                        </dd>
+                                        <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Missing ({gaps.length})</dt>
+                                        <dd style={{ margin: 0, lineHeight: 1.55 }}>
+                                            <ExpandableSkillText items={gaps} color="#B91C1C" emptyText="None — all required skills matched" />
+                                        </dd>
+                                    </dl>
                                 )}
                             </div>
                         )}
 
-                        {/* 2. SKILLS TAB */}
+                        {/* 2. SKILLS TAB (Plain text <dl>, zero pills or progress bar candy) */}
                         {tab === 'skills' && (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                                {/* Overall Match Progress Bar */}
-                                <div style={{
-                                    background: 'var(--bg-secondary)', borderRadius: 12,
-                                    border: '1px solid var(--border)', padding: '16px 18px',
-                                }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                                        <span style={{ fontSize: 14, color: 'var(--text-primary)', fontWeight: 600 }}>Overall Role Skill Match</span>
-                                        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--emerald)', fontVariantNumeric: 'tabular-nums' }}>
-                                            {score.toFixed(1)}%
-                                        </span>
-                                    </div>
-                                    <div style={{ height: 8, background: 'var(--bg-tertiary)', borderRadius: 99, overflow: 'hidden' }}>
-                                        <motion.div
-                                            initial={{ width: 0 }}
-                                            animate={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-                                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                                            style={{ height: '100%', background: 'var(--emerald)', borderRadius: 99 }}
-                                        />
-                                    </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                                <div style={{ fontSize: 13, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                                    Match score{' '}
+                                    <strong style={{ color: score >= 70 ? '#15803D' : score < 40 ? '#B91C1C' : 'var(--text-primary)' }}>
+                                        {score.toFixed(1)}%
+                                    </strong>
+                                    {' · '}Matched {strengths.length}
+                                    {' · '}Missing {gaps.length}
                                 </div>
 
-                                {/* Matched Skills */}
-                                <div style={{
-                                    background: 'var(--bg-primary)', borderRadius: 12,
-                                    border: '1px solid var(--border)', padding: '18px 20px',
+                                <dl style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: '125px 1fr',
+                                    gap: '14px 18px',
+                                    margin: 0,
+                                    padding: '18px 20px',
+                                    background: 'var(--bg-primary)',
+                                    border: '1px solid var(--border)',
+                                    borderRadius: 10,
+                                    fontSize: 13.5,
                                 }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                        <CheckCircle2 size={16} style={{ color: 'var(--emerald)' }} />
-                                        <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                            Matched Skills ({strengths.length})
-                                        </h3>
-                                    </div>
-                                    {strengths.length === 0 ? (
-                                        <p style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>No matched skills recorded.</p>
-                                    ) : (
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                                            {strengths.map((s, i) => (
-                                                <motion.span
-                                                    key={i}
-                                                    whileHover={{ y: -1 }}
-                                                    style={{
-                                                        display: 'inline-flex', alignItems: 'center',
-                                                        fontSize: 12.5, padding: '5px 12px', borderRadius: 999,
-                                                        background: 'var(--emerald-soft)', color: 'var(--emerald)',
-                                                        border: '1px solid var(--emerald-border)', fontWeight: 600,
-                                                    }}
-                                                >
-                                                    {s}
-                                                </motion.span>
-                                            ))}
-                                        </div>
+                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Matched ({strengths.length})</dt>
+                                    <dd style={{ margin: 0, lineHeight: 1.6 }}>
+                                        <ExpandableSkillText items={strengths} emptyText="No matched skills recorded." />
+                                    </dd>
+
+                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Missing ({gaps.length})</dt>
+                                    <dd style={{ margin: 0, lineHeight: 1.6 }}>
+                                        <ExpandableSkillText items={gaps} color="#B91C1C" emptyText="None — all required skills matched." />
+                                    </dd>
+
+                                    {bonusSkills.length > 0 && (
+                                        <>
+                                            <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Also has ({bonusSkills.length})</dt>
+                                            <dd style={{ margin: 0, lineHeight: 1.6 }}>
+                                                <ExpandableSkillText items={bonusSkills} color="var(--text-secondary)" />
+                                            </dd>
+                                        </>
                                     )}
-                                </div>
-
-                                {/* Missing Skills / Gaps */}
-                                <div style={{
-                                    background: 'var(--bg-primary)', borderRadius: 12,
-                                    border: '1px solid var(--border)', padding: '18px 20px',
-                                }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                        <AlertCircle size={16} style={{ color: 'var(--rose)' }} />
-                                        <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                            Missing Skills / Gaps ({gaps.length})
-                                        </h3>
-                                    </div>
-                                    {gaps.length === 0 ? (
-                                        <p style={{ fontSize: 13.5, color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                                            No missing skills detected for this role.
-                                        </p>
-                                    ) : (
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                                            {gaps.map((g, i) => (
-                                                <motion.span
-                                                    key={i}
-                                                    whileHover={{ y: -1 }}
-                                                    style={{
-                                                        display: 'inline-flex', alignItems: 'center',
-                                                        fontSize: 12.5, padding: '5px 12px', borderRadius: 999,
-                                                        background: 'var(--amber-soft)', color: 'var(--amber)',
-                                                        border: '1px solid var(--amber-border)', fontWeight: 600,
-                                                    }}
-                                                >
-                                                    {g}
-                                                </motion.span>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Additional / Bonus Skills (shown when actual data exists) */}
-                                {bonusSkills.length > 0 && (
-                                    <div style={{
-                                        background: 'var(--bg-primary)', borderRadius: 12,
-                                        border: '1px solid var(--border)', padding: '18px 20px',
-                                    }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                            <Sparkles size={16} style={{ color: 'var(--violet)' }} />
-                                            <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                                Additional / Bonus Skills ({bonusSkills.length})
-                                            </h3>
-                                        </div>
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                                            {bonusSkills.map((b, i) => (
-                                                <motion.span
-                                                    key={i}
-                                                    whileHover={{ y: -1 }}
-                                                    style={{
-                                                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                                                        fontSize: 12.5, padding: '5px 11px', borderRadius: 8,
-                                                        background: 'var(--violet-soft)', color: 'var(--violet)',
-                                                        border: '1px solid var(--violet-border)', fontWeight: 600,
-                                                    }}
-                                                >
-                                                    {b}
-                                                </motion.span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
+                                </dl>
                             </div>
                         )}
 
@@ -866,14 +804,19 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                                             </span>
                                                             <span style={{
                                                                 flexShrink: 0,
-                                                                padding: '4px 13px',
-                                                                borderRadius: 999,
-                                                                fontSize: 12,
-                                                                fontWeight: 600,
-                                                                background: isMatched ? 'var(--emerald-soft)' : 'var(--amber-soft)',
-                                                                color: isMatched ? 'var(--emerald)' : 'var(--amber)',
-                                                                border: `1px solid ${isMatched ? 'var(--emerald-border)' : 'var(--amber-border)'}`,
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                gap: 6,
+                                                                fontSize: 12.5,
+                                                                fontWeight: 500,
+                                                                color: isMatched ? '#15803D' : '#B91C1C',
                                                             }}>
+                                                                <span style={{
+                                                                    width: 7,
+                                                                    height: 7,
+                                                                    borderRadius: '50%',
+                                                                    background: isMatched ? '#15803D' : '#B91C1C',
+                                                                }} />
                                                                 {isMatched ? 'Matched' : 'Missing'}
                                                             </span>
                                                         </div>
@@ -1556,42 +1499,22 @@ export default function RankingPage() {
                             {ranked.length} candidate{ranked.length !== 1 ? 's' : ''} ranked for{' '}
                             <strong style={{ color: 'var(--text-primary)' }}>{selectedJob?.title || '...'}</strong>
                         </span>
-                        {selectedJob?.employmentType && (
-                            <span style={{
-                                fontSize: 10, padding: '2px 8px', borderRadius: 4, fontWeight: 700,
-                                background: selectedJob.employmentType.toLowerCase().includes('intern') ? 'rgba(245,158,11,0.1)' : 'rgba(139,92,246,0.1)',
-                                color: selectedJob.employmentType.toLowerCase().includes('intern') ? '#f59e0b' : '#8b5cf6',
-                                border: selectedJob.employmentType.toLowerCase().includes('intern') ? '1px solid rgba(245,158,11,0.25)' : '1px solid rgba(139,92,246,0.25)',
-                            }}>
-                                {selectedJob.employmentType}
-                            </span>
-                        )}
-                        {selectedJob?.workMode && (
-                            <span style={{
-                                fontSize: 10, padding: '2px 8px', borderRadius: 4, fontWeight: 600,
-                                background: 'rgba(37,99,235,0.08)', color: '#2563eb',
-                                border: '1px solid rgba(37,99,235,0.2)',
-                            }}>
-                                {selectedJob.workMode}
+                        {(selectedJob?.employmentType || selectedJob?.workMode) && (
+                            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                                · {[selectedJob?.employmentType, selectedJob?.workMode].filter(Boolean).join(' · ')}
                             </span>
                         )}
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
                     {ranked.length > 0 && (
-                        <motion.button
-                            whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                        <button
+                            type="button"
                             onClick={() => setShowInviteModal(true)}
-                            style={{
-                                display: 'flex', alignItems: 'center', gap: 8,
-                                padding: '9px 18px', borderRadius: 10, fontSize: 13, fontWeight: 700,
-                                border: 'none', cursor: 'pointer',
-                                background: 'var(--brand)',
-                                color: 'white', boxShadow: '0 4px 14px rgba(99,102,241,0.4)',
-                            }}
+                            className="btn-primary"
                         >
                             <Mail size={15} /> Schedule Interview Invites
-                        </motion.button>
+                        </button>
                     )}
                     <button onClick={() => refetch()} className="btn-secondary">
                         <RefreshCw size={14} /> Refresh
@@ -1618,58 +1541,6 @@ export default function RankingPage() {
                     }} />
                 </div>
             </div>
-
-            {/* Top 3 podium — only if 3+ candidates */}
-            {ranked.length >= 3 && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 24 }}>
-                    {[1, 0, 2].map(pos => {
-                        const c     = ranked[pos]
-                        const score = c?.matchScore || 0
-                        const isTop = pos === 0
-                        const podium = pos === 0
-                            ? { color: 'var(--amber)', bg: 'var(--amber-soft)', border: 'var(--amber-border)', label: '🥇 1ST' }
-                            : pos === 1
-                                ? { color: 'var(--text-secondary)', bg: 'var(--bg-secondary)', border: 'var(--border-strong)', label: '🥈 2ND' }
-                                : { color: '#c2410c', bg: 'rgba(234,88,12,0.08)', border: 'rgba(234,88,12,0.28)', label: '🥉 3RD' }
-                        const avatarTone = AVATAR_TONES[pos % AVATAR_TONES.length]
-                        return (
-                            <motion.div
-                                key={pos}
-                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: pos === 0 ? 0.1 : pos === 1 ? 0 : 0.15 }}
-                                className="card"
-                                style={{
-                                    padding: '20px 16px', textAlign: 'center', cursor: 'pointer',
-                                    border: `1px solid ${podium.border}`,
-                                    borderTop: isTop ? '3px solid var(--amber)' : `1px solid ${podium.border}`,
-                                    background: podium.bg,
-                                    marginTop: isTop ? 0 : 12,
-                                }}
-                                onClick={() => setSelected(c === selectedCandidate ? null : c)}
-                                whileHover={{ y: -4, boxShadow: 'var(--shadow-md)' }}
-                            >
-                                <div style={{ fontSize: 11, fontWeight: 700, color: podium.color, marginBottom: 10, letterSpacing: '0.05em' }}>
-                                    {podium.label}
-                                </div>
-                                <div style={{
-                                    width: 44, height: 44, borderRadius: '50%', margin: '0 auto 10px',
-                                    background: avatarTone.bg, border: `1px solid ${avatarTone.border}`,
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    fontSize: 15, fontWeight: 700, color: avatarTone.color,
-                                }}>
-                                    {(c?.candidateName || '?').slice(0, 2).toUpperCase()}
-                                </div>
-                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                    {c?.candidateName || 'Unknown'}
-                                </div>
-                                <div style={{ fontSize: 17, fontWeight: 800, color: podium.color, fontVariantNumeric: 'tabular-nums' }}>
-                                    {score.toFixed(1)}%
-                                </div>
-                            </motion.div>
-                        )
-                    })}
-                </div>
-            )}
 
             {/* State: no job selected */}
             {!selectedJobId ? (
@@ -1709,7 +1580,8 @@ export default function RankingPage() {
                     </div>
                 </div>
             ) : (
-                <div className="card" style={{ overflow: 'hidden' }}>
+                <div className="card" style={{ overflowX: 'auto' }}>
+                    <div style={{ minWidth: 580 }}>
                     {/* Table header */}
                     <div style={{
                         display: 'grid', gridTemplateColumns: '48px 2fr 2fr 160px 80px',
@@ -1745,34 +1617,23 @@ export default function RankingPage() {
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     <RankBadge rank={globalIdx} />
                                 </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    <div style={{
-                                        width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-                                        background: avatarTone.bg, border: `1px solid ${avatarTone.border}`,
-                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        fontSize: 12, fontWeight: 700, color: avatarTone.color,
-                                    }}>
-                                        {(c.candidateName || '?').slice(0, 2).toUpperCase()}
-                                    </div>
-                                    <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                        {c.candidateName || 'Unknown'}
-                                    </span>
-                                </div>
+                                <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)' }}>
+                                    {c.candidateName || 'Unknown'}
+                                </span>
                                 <span style={{ fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {c.candidateEmail || '—'}
                                 </span>
                                 <ScoreBar score={score} />
                                 <span style={{
-                                    fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 20, textAlign: 'center',
-                                    background: isSelected ? 'rgba(37,99,235,0.12)' : 'var(--bg-tertiary)',
-                                    color: isSelected ? '#2563eb' : 'var(--text-muted)',
-                                    border: isSelected ? '1px solid rgba(37,99,235,0.2)' : '1px solid var(--border)',
+                                    fontSize: 12.5, fontWeight: 600, textAlign: 'right',
+                                    color: 'var(--brand)',
                                 }}>
                                     {isSelected ? 'Open ↗' : 'Details'}
                                 </span>
                             </motion.div>
                         )
                     })}
+                    </div>
                 </div>
             )}
 

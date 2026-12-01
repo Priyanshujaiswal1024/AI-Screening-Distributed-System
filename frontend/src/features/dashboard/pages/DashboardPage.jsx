@@ -214,7 +214,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Main 2-column section */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(260px, 1fr)', gap: 24, alignItems: 'start' }}>
+            <div className="dashboard-main-grid">
 
                 {/* Recent Jobs */}
                 <div className="card" style={{ padding: 20 }}>

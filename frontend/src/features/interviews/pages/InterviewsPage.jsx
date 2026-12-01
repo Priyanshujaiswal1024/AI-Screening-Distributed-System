@@ -165,7 +165,7 @@ export default function InterviewsPage() {
                                 return (
                                     <div
                                         key={inv.id}
-                                        className="card"
+                                        className="card interview-row-card"
                                         style={{
                                             padding: '16px 20px',
                                             display: 'flex', alignItems: 'center', gap: 16,
@@ -183,8 +183,8 @@ export default function InterviewsPage() {
                                         </div>
 
                                         {/* Info */}
-                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
+                                        <div className="interview-row-info" style={{ flex: 1, minWidth: 0 }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4, flexWrap: 'wrap' }}>
                                                 <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-primary)' }}>
                                                     {inv.candidateName}
                                                 </span>
@@ -196,14 +196,14 @@ export default function InterviewsPage() {
                                                     {style.label}
                                                 </span>
                                             </div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 12, color: 'var(--text-muted)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: 'var(--text-muted)', flexWrap: 'wrap' }}>
                                                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Briefcase size={13} strokeWidth={1.5}/> {inv.jobTitle}</span>
-                                                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Mail size={13} strokeWidth={1.5}/> {inv.candidateEmail}</span>
+                                                <span style={{ display: 'flex', alignItems: 'center', gap: 4, wordBreak: 'break-all' }}><Mail size={13} strokeWidth={1.5}/> {inv.candidateEmail}</span>
                                             </div>
                                         </div>
 
                                         {/* Schedule */}
-                                        <div style={{ textAlign: 'right', minWidth: 160, fontVariantNumeric: 'tabular-nums' }}>
+                                        <div className="interview-row-schedule" style={{ textAlign: 'right', minWidth: 160, fontVariantNumeric: 'tabular-nums' }}>
                                             <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', marginBottom: 2 }}>
                                                 {inv.interviewDate}
                                             </div>
@@ -216,7 +216,7 @@ export default function InterviewsPage() {
                                         </div>
 
                                         {/* Actions */}
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 12, borderLeft: '1px solid var(--border)' }}>
+                                        <div className="interview-row-actions" style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 12, borderLeft: '1px solid var(--border)' }}>
                                             {inv.status === 'NO_RESPONSE' && (
                                                 <button
                                                     onClick={() => {

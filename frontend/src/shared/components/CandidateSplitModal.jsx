@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import toast from 'react-hot-toast'
-import { X, Copy, ExternalLink, MessageSquare, Send, RefreshCw } from 'lucide-react'
+import { X, Copy, ExternalLink, MessageSquare, Send, RefreshCw, Archive, Trash2 } from 'lucide-react'
 import { resumesApi } from '../../features/resumes/api/resumesApi'
 import { rankingApi } from '../../features/ranking/api/rankingApi'
 
@@ -111,6 +111,40 @@ const MD_COMPONENTS = {
     strong: ({ children }) => <strong style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{children}</strong>,
 }
 
+function ExpandableSkillLine({ items, color = 'var(--text-primary)', emptyText = 'None' }) {
+    const [expanded, setExpanded] = useState(false)
+    if (!items || items.length === 0) {
+        return <span style={{ color: 'var(--text-muted)' }}>{emptyText}</span>
+    }
+    const visible = expanded ? items : items.slice(0, 8)
+    const remaining = items.length - 8
+    return (
+        <span style={{ color }}>
+            {visible.join(', ')}
+            {remaining > 0 && (
+                <>
+                    {' '}
+                    <button
+                        type="button"
+                        onClick={() => setExpanded((v) => !v)}
+                        style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            cursor: 'pointer',
+                            color: 'var(--brand)',
+                            fontSize: 'inherit',
+                            fontWeight: 500,
+                        }}
+                    >
+                        {expanded ? 'Show less' : `+${remaining} more`}
+                    </button>
+                </>
+            )}
+        </span>
+    )
+}
+
 export default function CandidateSplitModal({
     open,
     onClose,
@@ -122,6 +156,8 @@ export default function CandidateSplitModal({
     onSendInvite,
     onRescreen,
     rescreening = false,
+    onArchive,
+    onDelete,
 }) {
     const navigate = useNavigate()
     const resolvedResumeId = propResumeId || initialResume?.id || initialCandidate?.resumeId
@@ -358,6 +394,28 @@ export default function CandidateSplitModal({
                         >
                             <Send size={14} /> Send invite
                         </button>
+                        {onArchive && (
+                            <button
+                                type="button"
+                                onClick={() => onArchive(resume || { id: resolvedResumeId })}
+                                className="btn-secondary"
+                                style={{ fontSize: 13, padding: '7px 12px' }}
+                                title={resume?.archived ? 'Restore resume' : 'Archive resume'}
+                            >
+                                <Archive size={14} /> {resume?.archived ? 'Restore' : 'Archive'}
+                            </button>
+                        )}
+                        {onDelete && (
+                            <button
+                                type="button"
+                                onClick={() => onDelete(resume || { id: resolvedResumeId, candidateName })}
+                                className="btn-secondary"
+                                style={{ fontSize: 13, padding: '7px 12px', color: '#B91C1C' }}
+                                title="Delete resume permanently"
+                            >
+                                <Trash2 size={14} /> Delete
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={onClose}
@@ -477,12 +535,9 @@ export default function CandidateSplitModal({
                             )}
                             {resumeSkills.length > 0 && (
                                 <>
-                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Skills</dt>
-                                    <dd style={{ margin: 0, color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                                        {resumeSkills.slice(0, 12).join(', ')}
-                                        {resumeSkills.length > 12 && (
-                                            <span style={{ color: 'var(--text-muted)' }}> +{resumeSkills.length - 12}</span>
-                                        )}
+                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Skills ({resumeSkills.length})</dt>
+                                    <dd style={{ margin: 0, lineHeight: 1.5 }}>
+                                        <ExpandableSkillLine items={resumeSkills} />
                                     </dd>
                                 </>
                             )}
@@ -661,24 +716,21 @@ export default function CandidateSplitModal({
                                     borderRadius: 8,
                                     fontSize: 13.5,
                                 }}>
-                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Strengths</dt>
-                                    <dd style={{ margin: 0, color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                                        {strengths.length > 0 ? strengths.join(', ') : 'None recorded'}
+                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Matched ({strengths.length})</dt>
+                                    <dd style={{ margin: 0, lineHeight: 1.5 }}>
+                                        <ExpandableSkillLine items={strengths} emptyText="None recorded" />
                                     </dd>
 
-                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Missing</dt>
-                                    <dd style={{ margin: 0, color: missingSkills.length > 0 ? 'var(--text-primary)' : 'var(--text-muted)', lineHeight: 1.5 }}>
-                                        {missingSkills.length > 0 ? missingSkills.join(', ') : 'None'}
+                                    <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Missing ({missingSkills.length})</dt>
+                                    <dd style={{ margin: 0, lineHeight: 1.5 }}>
+                                        <ExpandableSkillLine items={missingSkills} color="#B91C1C" emptyText="None" />
                                     </dd>
 
                                     {bonusSkills.length > 0 && (
                                         <>
-                                            <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Bonus</dt>
-                                            <dd style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                                                {bonusSkills.slice(0, 10).join(', ')}
-                                                {bonusSkills.length > 10 && (
-                                                    <span style={{ color: 'var(--text-muted)' }}> +{bonusSkills.length - 10}</span>
-                                                )}
+                                            <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Also has ({bonusSkills.length})</dt>
+                                            <dd style={{ margin: 0, lineHeight: 1.5 }}>
+                                                <ExpandableSkillLine items={bonusSkills} color="var(--text-secondary)" />
                                             </dd>
                                         </>
                                     )}
@@ -749,14 +801,19 @@ export default function CandidateSplitModal({
                                                         </span>
                                                         <span style={{
                                                             flexShrink: 0,
-                                                            padding: '2px 10px',
-                                                            borderRadius: 999,
-                                                            fontSize: 11.5,
-                                                            fontWeight: 600,
-                                                            background: isMatched ? 'var(--emerald-soft)' : 'var(--amber-soft)',
-                                                            color: isMatched ? 'var(--emerald)' : 'var(--amber)',
-                                                            border: `1px solid ${isMatched ? 'var(--emerald-border)' : 'var(--amber-border)'}`,
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            gap: 6,
+                                                            fontSize: 12.5,
+                                                            fontWeight: 500,
+                                                            color: isMatched ? '#15803D' : '#B91C1C',
                                                         }}>
+                                                            <span style={{
+                                                                width: 7,
+                                                                height: 7,
+                                                                borderRadius: '50%',
+                                                                background: isMatched ? '#15803D' : '#B91C1C',
+                                                            }} />
                                                             {isMatched ? 'Matched' : 'Missing'}
                                                         </span>
                                                     </div>

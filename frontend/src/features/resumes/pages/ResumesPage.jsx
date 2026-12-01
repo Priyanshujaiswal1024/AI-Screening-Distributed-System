@@ -18,7 +18,6 @@ import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
 import Pagination from '../../../shared/components/Pagination'
 import AiRateLimitCountdown from '../../../shared/components/AiRateLimitCountdown'
-import CandidateSplitModal from '../../../shared/components/CandidateSplitModal'
 
 // Helper to format experience into clean human-readable "X Years Y Months" (e.g. 2.83 -> "2 Years 10 Months")
 export const formatExperience = (exp) => {
@@ -291,15 +290,48 @@ const AVATAR_TONES = [
     { bg: 'var(--emerald-soft)', color: 'var(--emerald)', border: 'var(--emerald-border)' },
 ]
 
+function ExpandableSkillText({ items, color = 'var(--text-primary)', emptyText = 'None' }) {
+    const [expanded, setExpanded] = useState(false)
+    if (!items || items.length === 0) {
+        return <span style={{ color: 'var(--text-muted)' }}>{emptyText}</span>
+    }
+    const visible = expanded ? items : items.slice(0, 8)
+    const remaining = items.length - 8
+    return (
+        <span style={{ color }}>
+            {visible.join(', ')}
+            {remaining > 0 && (
+                <>
+                    {' '}
+                    <button
+                        type="button"
+                        onClick={() => setExpanded((v) => !v)}
+                        style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            cursor: 'pointer',
+                            color: 'var(--brand)',
+                            fontSize: 'inherit',
+                            fontWeight: 600,
+                        }}
+                    >
+                        {expanded ? 'Show less' : `+${remaining} more`}
+                    </button>
+                </>
+            )}
+        </span>
+    )
+}
+
 function StatusBadge({ status }) {
-    const cfg = STATUS_CONFIG[status] || { color: 'var(--text-muted)', bg: 'var(--bg-tertiary)', border: 'var(--border)', label: status, dot: 'var(--text-muted)' }
+    const cfg = STATUS_CONFIG[status] || { color: 'var(--text-muted)', label: status, dot: 'var(--text-muted)' }
     return (
         <span style={{
-            display: 'inline-flex', alignItems: 'center', gap: 5,
-            padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-            background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            fontSize: 12.5, fontWeight: 500, color: 'var(--text-primary)',
         }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: cfg.dot, flexShrink: 0 }} />
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: cfg.dot, flexShrink: 0 }} />
             {cfg.label}
         </span>
     )
@@ -757,8 +789,7 @@ export default function ResumesPage() {
                                     animate={{ width: `${progress}%` }}
                                     style={{
                                         height: '100%', borderRadius: 99,
-                                        background: 'linear-gradient(90deg, #2563eb, #1d4ed8)',
-                                        boxShadow: '0 0 8px rgba(37,99,235,0.4)',
+                                        background: 'var(--brand)',
                                     }}
                                 />
                             </div>
@@ -811,20 +842,19 @@ export default function ResumesPage() {
                         style={{ paddingLeft: 32 }}
                     />
                 </div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
                     {['ALL', 'UPLOADED', 'PARSED', 'SCREENED', 'FAILED'].map(s => {
-                        const cfg = STATUS_CONFIG[s]
                         const isActive = selectedStatus === s
                         return (
                             <button
                                 key={s}
                                 onClick={() => setSelectedStatus(s)}
                                 style={{
-                                    padding: '5px 12px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-                                    cursor: 'pointer', transition: 'all 0.15s',
-                                    border: `1px solid ${isActive ? (cfg?.border || 'rgba(37,99,235,0.3)') : 'var(--border)'}`,
-                                    background: isActive ? (cfg?.bg || 'rgba(37,99,235,0.08)') : 'var(--bg-primary)',
-                                    color: isActive ? (cfg?.color || '#2563eb') : 'var(--text-muted)',
+                                    padding: '6px 2px', fontSize: 13, fontWeight: isActive ? 600 : 500,
+                                    cursor: 'pointer', transition: 'color 0.15s',
+                                    background: 'none', border: 'none',
+                                    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
+                                    color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
                                 }}
                             >
                                 {s === 'ALL' ? 'All' : STATUS_CONFIG[s]?.label || s}
@@ -839,11 +869,11 @@ export default function ResumesPage() {
                     }}
                     style={{
                         display: 'inline-flex', alignItems: 'center', gap: 6,
-                        padding: '5px 12px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-                        cursor: 'pointer', transition: 'all 0.15s',
-                        border: `1px solid ${showArchived ? 'rgba(239, 68, 68, 0.4)' : 'var(--border)'}`,
-                        background: showArchived ? 'rgba(239, 68, 68, 0.08)' : 'var(--bg-primary)',
-                        color: showArchived ? '#ef4444' : 'var(--text-muted)',
+                        padding: '6px 2px', fontSize: 13, fontWeight: showArchived ? 600 : 500,
+                        cursor: 'pointer', transition: 'color 0.15s',
+                        background: 'none', border: 'none',
+                        borderBottom: showArchived ? '2px solid #B91C1C' : '2px solid transparent',
+                        color: showArchived ? '#B91C1C' : 'var(--text-muted)',
                     }}
                 >
                     {showArchived ? 'Show active' : 'Show archived'}
@@ -935,19 +965,10 @@ export default function ResumesPage() {
                                                         : <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>Parsing...</span>
                                                     }
                                                 </div>
-                                                {r.status === 'SCREENED' && (
-                                                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                                                        {metrics.skills.slice(0, 2).map((s, idx2) => (
-                                                             <span key={idx2} style={{
-                                                                fontSize: 9.5, padding: '1px 6px', borderRadius: 4,
-                                                                background: idx2 % 2 === 0 ? 'var(--brand-soft)' : 'var(--violet-soft)',
-                                                                border: `1px solid ${idx2 % 2 === 0 ? 'var(--brand-border)' : 'var(--violet-border)'}`,
-                                                                color: idx2 % 2 === 0 ? 'var(--brand)' : 'var(--violet)',
-                                                                fontWeight: 600
-                                                            }}>
-                                                                {s}
-                                                            </span>
-                                                        ))}
+                                                {r.status === 'SCREENED' && metrics.skills.length > 0 && (
+                                                    <div style={{ fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                        {metrics.skills.slice(0, 3).join(', ')}
+                                                        {metrics.skills.length > 3 ? ` +${metrics.skills.length - 3}` : ''}
                                                     </div>
                                                 )}
                                             </div>
@@ -962,27 +983,11 @@ export default function ResumesPage() {
                                                 <Briefcase size={11} style={{ display: 'inline', marginRight: 4, color: '#2563eb' }} />
                                                 {matchedJob?.title || 'General Pool'}
                                             </div>
-                                            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                                                {matchedJob?.employmentType && (
-                                                    <span style={{
-                                                        fontSize: 9, padding: '1px 5px', borderRadius: 4, fontWeight: 700,
-                                                        background: matchedJob.employmentType.toLowerCase().includes('intern') ? 'rgba(245,158,11,0.1)' : 'rgba(139,92,246,0.1)',
-                                                        color: matchedJob.employmentType.toLowerCase().includes('intern') ? '#f59e0b' : '#8b5cf6',
-                                                        border: matchedJob.employmentType.toLowerCase().includes('intern') ? '1px solid rgba(245,158,11,0.25)' : '1px solid rgba(139,92,246,0.25)',
-                                                    }}>
-                                                        {matchedJob.employmentType}
-                                                    </span>
-                                                )}
-                                                {matchedJob?.workMode && (
-                                                    <span style={{
-                                                        fontSize: 9, padding: '1px 5px', borderRadius: 4, fontWeight: 600,
-                                                        background: 'rgba(37,99,235,0.08)', color: '#2563eb',
-                                                        border: '1px solid rgba(37,99,235,0.2)',
-                                                    }}>
-                                                        {matchedJob.workMode}
-                                                    </span>
-                                                )}
-                                            </div>
+                                            {(matchedJob?.employmentType || matchedJob?.workMode) && (
+                                                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                                                    {[matchedJob?.employmentType, matchedJob?.workMode].filter(Boolean).join(' · ')}
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Experience */}
@@ -1047,26 +1052,12 @@ export default function ResumesPage() {
                                             if (!job) return null
                                             return (
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
-                                                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--brand)' }}>
+                                                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--brand)' }}>
                                                         {job.title}
                                                     </span>
-                                                    {job.employmentType && (
-                                                        <span style={{
-                                                            fontSize: 9.5, padding: '1px 6px', borderRadius: 4, fontWeight: 700,
-                                                            background: job.employmentType.toLowerCase().includes('intern') ? 'rgba(245,158,11,0.1)' : 'rgba(139,92,246,0.1)',
-                                                            color: job.employmentType.toLowerCase().includes('intern') ? '#f59e0b' : '#8b5cf6',
-                                                            border: job.employmentType.toLowerCase().includes('intern') ? '1px solid rgba(245,158,11,0.25)' : '1px solid rgba(139,92,246,0.25)',
-                                                        }}>
-                                                            {job.employmentType}
-                                                        </span>
-                                                    )}
-                                                    {job.workMode && (
-                                                        <span style={{
-                                                            fontSize: 9.5, padding: '1px 6px', borderRadius: 4, fontWeight: 600,
-                                                            background: 'rgba(37,99,235,0.08)', color: '#2563eb',
-                                                            border: '1px solid rgba(37,99,235,0.2)',
-                                                        }}>
-                                                            {job.workMode}
+                                                    {(job.employmentType || job.workMode) && (
+                                                        <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                                                            · {[job.employmentType, job.workMode].filter(Boolean).join(' · ')}
                                                         </span>
                                                     )}
                                                 </div>
@@ -1098,21 +1089,14 @@ export default function ResumesPage() {
                                                     style={{
                                                         display: 'inline-flex',
                                                         alignItems: 'center',
-                                                        gap: 6,
-                                                        padding: '3px 8px',
-                                                        borderRadius: 4,
-                                                        fontSize: 10,
+                                                        gap: 5,
+                                                        fontSize: 12,
                                                         fontWeight: 600,
-                                                        background: 'rgba(37,99,235,0.1)',
-                                                        border: '1px solid rgba(37,99,235,0.2)',
-                                                        color: '#2563eb',
+                                                        color: 'var(--brand)',
                                                         textDecoration: 'none',
-                                                        transition: 'all 0.15s',
                                                     }}
-                                                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.18)'}
-                                                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(37,99,235,0.1)'}
                                                 >
-                                                    <FileText size={11} /> View Original ↗
+                                                    <FileText size={12} /> View Original ↗
                                                 </a>
                                             </div>
                                         )}
@@ -1123,14 +1107,8 @@ export default function ResumesPage() {
                                     <button
                                         onClick={() => archiveMut.mutate({ id: selectedResume.id, archive: !selectedResume.archived })}
                                         title={selectedResume.archived ? "Restore Candidate" : "Archive Candidate"}
-                                        className="btn-ghost"
-                                        style={{ 
-                                            padding: '4px 8px', fontSize: 10, fontWeight: 600,
-                                            display: 'inline-flex', alignItems: 'center', gap: 4,
-                                            background: selectedResume.archived ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)',
-                                            color: selectedResume.archived ? '#10b981' : '#f59e0b',
-                                            borderRadius: 6, border: 'none', cursor: 'pointer'
-                                        }}
+                                        className="btn-secondary"
+                                        style={{ padding: '0 10px', height: 28, fontSize: 11.5 }}
                                     >
                                         {selectedResume.archived ? 'Restore' : 'Archive'}
                                     </button>
@@ -1144,13 +1122,7 @@ export default function ResumesPage() {
                                         }}
                                         title="Delete Permanently"
                                         className="btn-ghost"
-                                        style={{ 
-                                            padding: '4px 8px', fontSize: 10, fontWeight: 600,
-                                            display: 'inline-flex', alignItems: 'center', gap: 4,
-                                            background: 'rgba(244,63,94,0.1)',
-                                            color: '#f43f5e',
-                                            borderRadius: 6, border: 'none', cursor: 'pointer'
-                                        }}
+                                        style={{ padding: '4px 8px', fontSize: 11.5, fontWeight: 500, color: '#B91C1C' }}
                                     >
                                         Delete
                                     </button>
@@ -1288,40 +1260,34 @@ export default function ResumesPage() {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setPitchDialogOpen(true)}
-                                                                            style={{
-                                                                                marginTop: 2, padding: '2px 8px', borderRadius: 4, fontSize: 10,
-                                                                                background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)',
-                                                                                color: '#10b981', cursor: 'pointer', display: 'block', fontWeight: 600
-                                                                            }}
+                                                                            className="btn-secondary"
+                                                                            style={{ marginTop: 4, height: 28, padding: '0 10px', fontSize: 11.5 }}
                                                                         >
-                                                                            Pitch Client 📋
+                                                                            Pitch Client
                                                                         </button>
                                                                     </div>
                                                                 </div>
                                                             </div>
 
-                                                            {/* Score Ring */}
+                                                            {/* Match Score Summary (plain tabular text, no glowing ring) */}
                                                             <div style={{
-                                                                display: 'flex', alignItems: 'center', gap: 14,
-                                                                background: 'rgba(37,99,235,0.04)', border: '1px solid rgba(37,99,235,0.1)',
-                                                                padding: 12, borderRadius: 10
+                                                                display: 'flex', alignItems: 'baseline', gap: 12,
+                                                                padding: '10px 0', borderBottom: '1px solid var(--border)',
                                                             }}>
-                                                                <div style={{
-                                                                    width: 48, height: 48, borderRadius: '50%',
-                                                                    background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05))',
-                                                                    border: '2px solid #2563eb',
-                                                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                                    fontWeight: 800, fontSize: 13, color: '#2563eb',
-                                                                    boxShadow: '0 0 8px rgba(37,99,235,0.2)'
+                                                                <span style={{
+                                                                    fontSize: 28,
+                                                                    fontWeight: 700,
+                                                                    fontVariantNumeric: 'tabular-nums',
+                                                                    color: activeReport.matchScore >= 70 ? '#15803D' : activeReport.matchScore < 40 ? '#B91C1C' : 'var(--text-primary)',
                                                                 }}>
                                                                     {Math.round(activeReport.matchScore)}%
-                                                                </div>
+                                                                </span>
                                                                 <div style={{ minWidth: 0 }}>
-                                                                    <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                                    <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                                         {jobs.find(j => j.id === activeReport.jobDescriptionId)?.title || 'Job Match'}
                                                                     </div>
-                                                                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
-                                                                        Match score · Confidence: {Math.round(activeReport.confidenceScore * 100)}%
+                                                                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                                                                        Match score · Confidence {Math.round(activeReport.confidenceScore * 100)}%
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1348,66 +1314,36 @@ export default function ResumesPage() {
                                                                 const allRequiredLower = checklist.map(i => (i.requirement || '').toLowerCase());
                                                                 const extraSkills = candidateSkills.filter(s => !allRequiredLower.includes(s.toLowerCase()));
                                                                 return (
-                                                                    <>
-                                                                         {/* Matched Skills */}
-                                                                        <div>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
-                                                                                <Brain size={12} style={{ color: 'var(--emerald)' }} />
-                                                                                Matched Skills ({matchedSkills.length})
-                                                                            </div>
-                                                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                                                                                {matchedSkills.length > 0 ? matchedSkills.map((s, i) => (
-                                                                                    <span key={i} style={{
-                                                                                        padding: '4px 11px', borderRadius: 20, fontSize: 11.5, fontWeight: 600,
-                                                                                        background: 'var(--emerald-soft)', border: '1px solid var(--emerald-border)',
-                                                                                        color: 'var(--emerald)', display: 'inline-flex', alignItems: 'center'
-                                                                                    }}>
-                                                                                        {s}
-                                                                                    </span>
-                                                                                )) : <span style={{ fontSize: 11, color: 'var(--text-faint)', fontStyle: 'italic' }}>None matched</span>}
-                                                                            </div>
-                                                                        </div>
+                                                                    <dl style={{
+                                                                        display: 'grid',
+                                                                        gridTemplateColumns: '105px 1fr',
+                                                                        gap: '10px 12px',
+                                                                        margin: 0,
+                                                                        padding: '12px 14px',
+                                                                        background: 'var(--bg-secondary)',
+                                                                        border: '1px solid var(--border)',
+                                                                        borderRadius: 8,
+                                                                        fontSize: 12.5,
+                                                                    }}>
+                                                                        <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Matched ({matchedSkills.length})</dt>
+                                                                        <dd style={{ margin: 0, lineHeight: 1.5 }}>
+                                                                            <ExpandableSkillText items={matchedSkills} emptyText="None matched" />
+                                                                        </dd>
 
-                                                                        {/* Missing Skills */}
-                                                                        <div>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
-                                                                                <HelpCircle size={12} style={{ color: 'var(--amber)' }} />
-                                                                                Missing Skills / Gaps ({missingSkills.length})
-                                                                            </div>
-                                                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                                                                                {missingSkills.length > 0 ? missingSkills.map((s, i) => (
-                                                                                    <span key={i} style={{
-                                                                                        padding: '4px 11px', borderRadius: 20, fontSize: 11.5, fontWeight: 600,
-                                                                                        background: 'var(--amber-soft)', border: '1px solid var(--amber-border)',
-                                                                                        color: 'var(--amber)', display: 'inline-flex', alignItems: 'center'
-                                                                                    }}>
-                                                                                        {s}
-                                                                                    </span>
-                                                                                )) : <span style={{ fontSize: 11, color: 'var(--emerald)', fontStyle: 'italic' }}>All skills matched!</span>}
-                                                                            </div>
-                                                                        </div>
+                                                                        <dt style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Missing ({missingSkills.length})</dt>
+                                                                        <dd style={{ margin: 0, lineHeight: 1.5 }}>
+                                                                            <ExpandableSkillText items={missingSkills} color="#B91C1C" emptyText="None — all skills matched" />
+                                                                        </dd>
 
-                                                                        {/* Extra / Bonus Skills */}
                                                                         {extraSkills.length > 0 && (
-                                                                            <div>
-                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
-                                                                                    <Sparkles size={12} style={{ color: 'var(--violet)' }} />
-                                                                                    Extra / Bonus Skills ({extraSkills.length})
-                                                                                </div>
-                                                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                                                                                    {extraSkills.map((s, i) => (
-                                                                                        <span key={i} style={{
-                                                                                            padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                                                                                            background: 'var(--violet-soft)', border: '1px solid var(--violet-border)',
-                                                                                            color: 'var(--violet)'
-                                                                                        }}>
-                                                                                            {s}
-                                                                                        </span>
-                                                                                    ))}
-                                                                                </div>
-                                                                            </div>
+                                                                            <>
+                                                                                <dt style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Also has ({extraSkills.length})</dt>
+                                                                                <dd style={{ margin: 0, fontWeight: 500, lineHeight: 1.5 }}>
+                                                                                    <ExpandableSkillText items={extraSkills} color="var(--text-primary)" />
+                                                                                </dd>
+                                                                            </>
                                                                         )}
-                                                                    </>
+                                                                    </dl>
                                                                 );
                                                             })()}
 
@@ -1497,14 +1433,19 @@ export default function ResumesPage() {
                                                                                                 </span>
                                                                                                 <span style={{
                                                                                                     flexShrink: 0,
-                                                                                                    padding: '3px 12px',
-                                                                                                    borderRadius: 999,
-                                                                                                    fontSize: 11.5,
-                                                                                                    fontWeight: 600,
-                                                                                                    background: isMatched ? 'var(--emerald-soft)' : 'var(--amber-soft)',
-                                                                                                    color: isMatched ? 'var(--emerald)' : 'var(--amber)',
-                                                                                                    border: `1px solid ${isMatched ? 'var(--emerald-border)' : 'var(--amber-border)'}`,
+                                                                                                    display: 'inline-flex',
+                                                                                                    alignItems: 'center',
+                                                                                                    gap: 6,
+                                                                                                    fontSize: 12,
+                                                                                                    fontWeight: 500,
+                                                                                                    color: isMatched ? '#15803D' : '#B91C1C',
                                                                                                 }}>
+                                                                                                    <span style={{
+                                                                                                        width: 7,
+                                                                                                        height: 7,
+                                                                                                        borderRadius: '50%',
+                                                                                                        background: isMatched ? '#15803D' : '#B91C1C',
+                                                                                                    }} />
                                                                                                     {isMatched ? 'Matched' : 'Missing'}
                                                                                                 </span>
                                                                                             </div>
@@ -1861,10 +1802,7 @@ export default function ResumesPage() {
                                         <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>AI-powered resume & role search</div>
                                     </div>
                                 </div>
-                                <span style={{
-                                    fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 9999,
-                                    background: 'var(--bg-primary)', color: 'var(--violet)', border: '1px solid var(--violet-border)',
-                                }}>All roles</span>
+                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>All roles</span>
                             </div>
 
                             {/* Panel Content (Pipeline Chat) */}
@@ -2029,14 +1967,6 @@ export default function ResumesPage() {
                     )}
                 </div>
             </div>
-
-            <CandidateSplitModal
-                open={!!selectedResume}
-                onClose={() => setSelectedResume(null)}
-                resume={selectedResume}
-                jobId={selectedResume?.jobId || ''}
-                jobs={jobs}
-            />
 
             <AnimatePresence>
                 {pitchDialogOpen && (

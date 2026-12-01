@@ -172,14 +172,8 @@ export default function SettingsPage() {
                                     {initials}
                                 </div>
                                 <div>
-                                    <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 4 }}>{email}</div>
-                                    <span style={{
-                                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                                        fontSize: 11, fontWeight: 600, color: 'var(--brand)',
-                                        background: 'var(--brand-soft)', border: '1px solid var(--brand-border)',
-                                        padding: '2px 8px', borderRadius: 20,
-                                    }}>
-                                        <Zap size={10} fill="currentColor" />
+                                    <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 2 }}>{email}</div>
+                                    <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
                                         {role || 'Recruiter'}
                                     </span>
                                 </div>
@@ -347,12 +341,8 @@ export default function SettingsPage() {
                                                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{desc}</div>
                                             </div>
                                             {isActive && (
-                                                <span style={{
-                                                    fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
-                                                    background: 'rgba(37,99,235,0.12)', color: '#2563eb',
-                                                    border: '1px solid rgba(37,99,235,0.2)',
-                                                }}>
-                                                    ✓ Active
+                                                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--brand)' }}>
+                                                    Active
                                                 </span>
                                             )}
                                         </motion.button>

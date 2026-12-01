@@ -13,41 +13,6 @@ import { resumesApi } from '../../resumes/api/resumesApi'
 import { useAuthStore } from '../../../shared/store/authStore'
 import Pagination from '../../../shared/components/Pagination'
 
-/* ── Semantic skill tag palette (Cobalt & Slate) ── */
-const SKILL_TONES = [
-    { bg: 'var(--brand-soft)',  color: 'var(--brand)',  border: 'var(--brand-border)' },
-    { bg: 'var(--violet-soft)', color: 'var(--violet)', border: 'var(--violet-border)' },
-    { bg: 'var(--teal-soft)',   color: 'var(--teal)',   border: 'var(--teal-border)' },
-    { bg: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: 'var(--border)' },
-]
-
-function SkillTag({ skill, idx = 0 }) {
-    const tone = SKILL_TONES[idx % SKILL_TONES.length]
-    return (
-        <span style={{
-            padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 500,
-            background: tone.bg, color: tone.color,
-            border: `1px solid ${tone.border}`,
-        }}>
-            {skill}
-        </span>
-    )
-}
-
-function getWorkModeStyle(mode = '') {
-    const m = mode.toLowerCase()
-    if (m.includes('remote')) return { bg: 'var(--brand-soft)', color: 'var(--brand)', border: 'var(--brand-border)' }
-    if (m.includes('hybrid')) return { bg: 'var(--violet-soft)', color: 'var(--violet)', border: 'var(--violet-border)' }
-    if (m.includes('on-site') || m.includes('onsite')) return { bg: 'var(--teal-soft)', color: 'var(--teal)', border: 'var(--teal-border)' }
-    return { bg: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: 'var(--border)' }
-}
-
-function getEmploymentTypeStyle(type = '') {
-    const t = type.toLowerCase()
-    if (t.includes('intern')) return { bg: 'var(--amber-soft)', color: 'var(--amber)', border: 'var(--amber-border)' }
-    return { bg: 'var(--brand-soft)', color: 'var(--brand)', border: 'var(--brand-border)' }
-}
-
 const ALL_TECH_SKILLS = [
     { name: 'Java', category: 'Language' },
     { name: 'JavaScript', category: 'Language' },
@@ -212,9 +177,7 @@ function JobFormDialog({ open, onClose, editing }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div style={{
                             width: 32, height: 32, borderRadius: 9,
-                            background: editing
-                                ? 'linear-gradient(135deg, #8b5cf6, #6d28d9)'
-                                : 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+                            background: editing ? 'var(--violet)' : 'var(--brand)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                         }}>
                             {editing ? <Edit2 size={14} color="white" /> : <Plus size={14} color="white" />}
@@ -429,7 +392,6 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                             width: 44, height: 44, borderRadius: 12,
                             background: 'var(--brand)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 4px 12px rgba(37,99,235,0.25)',
                         }}>
                             <Briefcase size={20} color="white" />
                         </div>
@@ -437,35 +399,12 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                             <h2 style={{ fontWeight: 700, fontSize: 17, color: 'var(--text-primary)', margin: 0 }}>
                                 {job.title}
                             </h2>
-                            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
-                                <span style={{
-                                    fontSize: 11, padding: '2px 8px', borderRadius: 6, fontWeight: 500,
-                                    background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border)',
-                                }}>
-                                    {job.minExperienceYears === 0 ? 'Fresher (0 - 1y exp)' : `${job.minExperienceYears}y+ Experience`}
-                                </span>
-                                {job.employmentType && (() => {
-                                    const s = getEmploymentTypeStyle(job.employmentType)
-                                    return (
-                                        <span style={{
-                                            fontSize: 11, padding: '2px 8px', borderRadius: 6, fontWeight: 600,
-                                            background: s.bg, color: s.color, border: `1px solid ${s.border}`,
-                                        }}>
-                                            {job.employmentType}
-                                        </span>
-                                    )
-                                })()}
-                                {job.workMode && (() => {
-                                    const s = getWorkModeStyle(job.workMode)
-                                    return (
-                                        <span style={{
-                                            fontSize: 11, padding: '2px 8px', borderRadius: 6, fontWeight: 600,
-                                            background: s.bg, color: s.color, border: `1px solid ${s.border}`,
-                                        }}>
-                                            {job.workMode}
-                                        </span>
-                                    )
-                                })()}
+                            <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+                                {[
+                                    job.minExperienceYears === 0 ? 'Fresher (0 - 1y exp)' : `${job.minExperienceYears}y+ Experience`,
+                                    job.employmentType,
+                                    job.workMode,
+                                ].filter(Boolean).join(' · ')}
                             </div>
                         </div>
                     </div>
@@ -479,8 +418,8 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  marginBottom: 8 }}>
                             Key Required Skills ({job.keySkills?.length || 0})
                         </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                            {job.keySkills?.map((s, i) => <SkillTag key={s} skill={s} idx={i} />)}
+                        <div style={{ fontSize: 13.5, color: 'var(--text-primary)', lineHeight: 1.55 }}>
+                            {job.keySkills?.length > 0 ? job.keySkills.join(', ') : 'None specified'}
                         </div>
                     </div>
 
@@ -539,11 +478,11 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
 }
 
 /* ── Job Resumes Modal ── */
-const STATUS_BADGE = {
-    SCREENED: { bg: 'var(--emerald-soft)', color: 'var(--emerald)',    border: 'var(--emerald-border)' },
-    PARSED:   { bg: 'var(--brand-soft)',   color: 'var(--brand-dark)', border: 'var(--brand-border)'   },
-    UPLOADED: { bg: 'var(--amber-soft)',   color: 'var(--amber)',      border: 'var(--amber-border)'   },
-    FAILED:   { bg: 'var(--rose-soft)',    color: 'var(--rose)',       border: 'var(--rose-border)'    },
+const STATUS_DOT = {
+    SCREENED: { label: 'Screened', dot: '#15803D' },
+    PARSED:   { label: 'Parsed',   dot: 'var(--brand)' },
+    UPLOADED: { label: 'Uploaded', dot: 'var(--amber)' },
+    FAILED:   { label: 'Failed',   dot: '#B91C1C' },
 }
 
 function JobResumesDialog({ open, onClose, job, onUploadClick }) {
@@ -581,29 +520,12 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{
-                            width: 38, height: 38, borderRadius: 10,
-                            background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05))',
-                            border: '1px solid rgba(37,99,235,0.2)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        }}>
-                            <Users size={17} style={{ color: '#2563eb' }} />
-                        </div>
                         <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
-                                    Uploaded Resumes
-                                </h2>
-                                <span style={{
-                                    fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999,
-                                    background: 'rgba(37,99,235,0.12)', color: '#2563eb',
-                                    border: '1px solid rgba(37,99,235,0.25)',
-                                }}>
-                                    {totalCount} total
-                                </span>
-                            </div>
-                            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                                {job.title}
+                            <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                                Uploaded Resumes
+                            </h2>
+                            <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
+                                {job.title} · {totalCount} total
                             </p>
                         </div>
                     </div>
@@ -641,7 +563,7 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                             {resumes.map((r) => {
-                                const badge = STATUS_BADGE[r.status] || STATUS_BADGE.UPLOADED
+                                const statusInfo = STATUS_DOT[r.status] || { label: r.status || 'Uploaded', dot: 'var(--text-muted)' }
                                 const skills = (r.skills || '')
                                     .split(',')
                                     .map(s => s.trim())
@@ -653,7 +575,7 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                                             padding: '12px 14px',
                                             borderRadius: 10,
                                             border: '1px solid var(--border)',
-                                            background: 'var(--surface-elevated, rgba(255,255,255,0.02))',
+                                            background: 'var(--bg-primary)',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
@@ -661,15 +583,13 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                                         }}
                                     >
                                         <div style={{ minWidth: 0, flex: 1 }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                                <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                                                <span style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-primary)' }}>
                                                     {r.candidateName || 'Unknown'}
                                                 </span>
-                                                <span style={{
-                                                    fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 6,
-                                                    background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`,
-                                                }}>
-                                                    {r.status || 'UPLOADED'}
+                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text-muted)' }}>
+                                                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: statusInfo.dot }} />
+                                                    {statusInfo.label}
                                                 </span>
                                             </div>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, fontSize: 11.5, color: 'var(--text-muted)', flexWrap: 'wrap' }}>
@@ -685,14 +605,10 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                                                 )}
                                             </div>
                                             {skills.length > 0 && (
-                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-                                                    {skills.slice(0, 5).map((s, i) => (
-                                                        <SkillTag key={s} skill={s} idx={i} />
-                                                    ))}
+                                                <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+                                                    {skills.slice(0, 5).join(', ')}
                                                     {skills.length > 5 && (
-                                                        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '2px 6px' }}>
-                                                            +{skills.length - 5} more
-                                                        </span>
+                                                        <span style={{ color: 'var(--text-muted)' }}> +{skills.length - 5}</span>
                                                     )}
                                                 </div>
                                             )}
@@ -880,54 +796,31 @@ export default function JobsPage() {
                                 </div>
 
                                 {/* Title & meta */}
-                                <h3 style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.35 }}>
+                                <h3 style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 6, lineHeight: 1.35 }}>
                                     {job.title}
                                 </h3>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 14 }}>
-                                    <span style={{
-                                        display: 'inline-flex', alignItems: 'center', gap: 4,
-                                        fontSize: 11, fontWeight: 500, padding: '2px 7px', borderRadius: 5,
-                                        background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border)',
-                                        fontVariantNumeric: 'tabular-nums',
-                                    }}>
-                                        <Clock size={11} strokeWidth={1.5} />
-                                        {job.minExperienceYears === 0 ? 'Fresher (0y)' : `${job.minExperienceYears}y+ exp`}
-                                    </span>
-                                    {job.workMode && (() => {
-                                        const s = getWorkModeStyle(job.workMode)
-                                        return (
-                                            <span style={{
-                                                fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 5,
-                                                background: s.bg, color: s.color, border: `1px solid ${s.border}`,
-                                            }}>
-                                                {job.workMode}
-                                            </span>
-                                        )
-                                    })()}
-                                    {job.employmentType && (() => {
-                                        const s = getEmploymentTypeStyle(job.employmentType)
-                                        return (
-                                            <span style={{
-                                                fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 5,
-                                                background: s.bg, color: s.color, border: `1px solid ${s.border}`,
-                                            }}>
-                                                {job.employmentType}
-                                            </span>
-                                        )
-                                    })()}
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto', fontVariantNumeric: 'tabular-nums' }}>
-                                        <Tag size={12} strokeWidth={1.5} />
-                                        <span>{job.keySkills?.length || 0} skills</span>
-                                    </div>
+                                <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 10, fontVariantNumeric: 'tabular-nums' }}>
+                                    {[
+                                        job.minExperienceYears === 0 ? 'Fresher' : `${job.minExperienceYears}+ yrs`,
+                                        job.workMode,
+                                        job.employmentType,
+                                        `${job.keySkills?.length || 0} skills`,
+                                    ].filter(Boolean).join(' · ')}
                                 </div>
 
-                                {/* Skills */}
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-                                    {job.keySkills?.slice(0, 4).map((s, i) => <SkillTag key={s} skill={s} idx={i} />)}
-                                    {job.keySkills?.length > 4 && (
-                                        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '2px 6px', fontVariantNumeric: 'tabular-nums' }}>
-                                            +{job.keySkills.length - 4} more
-                                        </span>
+                                {/* Skills (single comma-separated line) */}
+                                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.45 }}>
+                                    {job.keySkills?.length > 0 ? (
+                                        <>
+                                            {job.keySkills.slice(0, 4).join(', ')}
+                                            {job.keySkills.length > 4 && (
+                                                <span style={{ color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                                                    {' '}+{job.keySkills.length - 4}
+                                                </span>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <span style={{ color: 'var(--text-muted)' }}>No skills specified</span>
                                     )}
                                 </div>
 

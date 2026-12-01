@@ -22,8 +22,8 @@ function TypingDots() {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <div style={{
                 width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
-                background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05))',
-                border: '1px solid rgba(37,99,235,0.2)',
+                background: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
                 <Bot size={13} style={{ color: '#2563eb' }} />
@@ -311,7 +311,7 @@ export default function ChatPage() {
 
                 {/* Chat header */}
                 <div style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10,
                     padding: '12px 16px',
                     background: 'var(--bg-primary)', borderRadius: '12px 12px 0 0',
                     border: '1px solid var(--border)', borderBottom: 'none',
@@ -331,14 +331,11 @@ export default function ChatPage() {
                         </div>
                         <span style={{
                             display: 'inline-flex', alignItems: 'center', gap: 6,
-                            padding: '2px 9px', borderRadius: 9999,
-                            background: loading ? 'var(--amber-soft)' : 'var(--emerald-soft)',
-                            border: `1px solid ${loading ? 'var(--amber-border)' : 'var(--emerald-border)'}`,
-                            fontSize: 11, fontWeight: 600,
-                            color: loading ? 'var(--amber)' : 'var(--emerald)',
+                            fontSize: 12, fontWeight: 500,
+                            color: 'var(--text-muted)',
                             marginLeft: 4,
                         }}>
-                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: loading ? 'var(--amber)' : 'var(--emerald)' }} />
+                            <span style={{ width: 7, height: 7, borderRadius: '50%', background: loading ? '#D97706' : '#15803D' }} />
                             {loading ? 'Thinking' : 'Ready'}
                         </span>
                     </div>
@@ -377,12 +374,11 @@ export default function ChatPage() {
                 }}>
                     {messages.length === 0 && !loading && (
                         <div style={{
-                            flex: 1,
+                            margin: 'auto 0',
                             display: 'flex',
                             flexDirection: 'column',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '24px 16px',
+                            padding: '16px 8px',
                             textAlign: 'center',
                         }}>
                             <h2 style={{
@@ -426,18 +422,15 @@ export default function ChatPage() {
                                             fontWeight: 500,
                                             color: 'var(--text-primary)',
                                             lineHeight: 1.4,
-                                            boxShadow: 'var(--shadow-sm)',
-                                            transition: 'border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease',
+                                            transition: 'background-color 150ms ease, border-color 150ms ease',
                                         }}
                                         onMouseEnter={e => {
+                                            e.currentTarget.style.background = 'var(--bg-secondary)'
                                             e.currentTarget.style.borderColor = 'var(--border-strong)'
-                                            e.currentTarget.style.boxShadow = 'var(--shadow-md)'
-                                            e.currentTarget.style.transform = 'translateY(-1px)'
                                         }}
                                         onMouseLeave={e => {
+                                            e.currentTarget.style.background = 'var(--bg-primary)'
                                             e.currentTarget.style.borderColor = 'var(--border)'
-                                            e.currentTarget.style.boxShadow = 'var(--shadow-sm)'
-                                            e.currentTarget.style.transform = 'none'
                                         }}
                                     >
                                         {s.text}
@@ -529,7 +522,7 @@ export default function ChatPage() {
                                     <span style={{ fontSize: 10, color: 'var(--text-faint)', fontWeight: 600 }}>You</span>
                                     <div style={{
                                         width: 22, height: 22, borderRadius: '50%',
-                                        background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+                                        background: 'var(--brand)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     }}>
                                         <User size={11} color="white" />

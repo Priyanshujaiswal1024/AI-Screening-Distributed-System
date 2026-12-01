@@ -74,7 +74,6 @@ function Sidebar({ collapsed, setCollapsed }) {
                             background: 'var(--brand)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             flexShrink: 0,
-                            boxShadow: '0 2px 8px rgba(37,99,235,0.3)',
                         }}>
                             <Zap size={16} strokeWidth={2} color="#ffffff" fill="#ffffff" />
                         </div>
@@ -87,7 +86,6 @@ function Sidebar({ collapsed, setCollapsed }) {
                         width: 30, height: 30, borderRadius: 9,
                         background: 'var(--brand)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        boxShadow: '0 2px 8px rgba(37,99,235,0.3)',
                     }}>
                         <Zap size={16} strokeWidth={2} color="#ffffff" fill="#ffffff" />
                     </div>

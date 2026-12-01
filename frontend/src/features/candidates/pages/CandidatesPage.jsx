@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
-import { useQuery, useQueries } from '@tanstack/react-query'
-import { Users, Search } from 'lucide-react'
+import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Users, Search, Archive, Trash2 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { useAuthStore } from '../../../shared/store/authStore'
 import { jobsApi } from '../../jobs/api/jobsApi'
 import { resumesApi } from '../../resumes/api/resumesApi'
@@ -40,9 +41,11 @@ function parseSkillsList(skills) {
 
 export default function CandidatesPage() {
     const { recruiterId } = useAuthStore()
+    const qc = useQueryClient()
     const [search, setSearch] = useState('')
     const [jobFilter, setJobFilter] = useState('ALL')
     const [sortBy, setSortBy] = useState('score')
+    const [showArchived, setShowArchived] = useState(false)
     const [page, setPage] = useState(1)
     const [selectedGroup, setSelectedGroup] = useState(null)
     const pageSize = 12
@@ -54,10 +57,51 @@ export default function CandidatesPage() {
     })
 
     const { data: resumesRes, isLoading: resumesLoading } = useQuery({
-        queryKey: ['resumes', recruiterId],
-        queryFn: () => resumesApi.getByRecruiter(recruiterId),
+        queryKey: ['resumes', recruiterId, showArchived],
+        queryFn: () => resumesApi.getByRecruiter(recruiterId, showArchived),
         enabled: !!recruiterId,
     })
+
+    const archiveGroupMut = useMutation({
+        mutationFn: async ({ resumesToUpdate, archive }) => {
+            await Promise.all(resumesToUpdate.map((r) => resumesApi.archive(r.id, archive)))
+        },
+        onSuccess: (_, vars) => {
+            qc.invalidateQueries({ queryKey: ['resumes'] })
+            toast.success(vars.archive ? 'Candidate archived' : 'Candidate restored')
+            setSelectedGroup(null)
+        },
+        onError: () => toast.error('Failed to update archive status'),
+    })
+
+    const deleteGroupMut = useMutation({
+        mutationFn: async (resumesToDelete) => {
+            await Promise.all(resumesToDelete.map((r) => resumesApi.delete(r.id)))
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: ['resumes'] })
+            qc.invalidateQueries({ queryKey: ['ranking'] })
+            toast.success('Candidate resume(s) deleted')
+            setSelectedGroup(null)
+        },
+        onError: () => toast.error('Failed to delete resume(s)'),
+    })
+
+    const handleArchiveCandidate = (group, e) => {
+        e?.stopPropagation()
+        archiveGroupMut.mutate({ resumesToUpdate: group.resumes, archive: !showArchived })
+    }
+
+    const handleDeleteCandidate = (group, e) => {
+        e?.stopPropagation()
+        const count = group.resumes.length
+        const msg = count > 1
+            ? `Permanently delete ${group.name} and all ${count} grouped resumes? This cannot be undone.`
+            : `Permanently delete ${group.name}'s resume? This cannot be undone.`
+        if (window.confirm(msg)) {
+            deleteGroupMut.mutate(group.resumes)
+        }
+    }
 
     const jobs = jobsRes?.data || []
     const resumes = resumesRes?.data || []
@@ -247,6 +291,20 @@ export default function CandidatesPage() {
                     <option value="recent">Sort: Most recent</option>
                     <option value="name">Sort: Name (A–Z)</option>
                 </select>
+
+                <button
+                    type="button"
+                    onClick={() => { setShowArchived((v) => !v); setPage(1); setSelectedGroup(null) }}
+                    className="btn-secondary"
+                    style={{
+                        height: 38,
+                        fontSize: 13,
+                        color: showArchived ? '#B91C1C' : 'var(--text-secondary)',
+                        borderColor: showArchived ? 'var(--rose-border)' : 'var(--border)',
+                    }}
+                >
+                    <Archive size={14} /> {showArchived ? 'Showing archived' : 'Show archived'}
+                </button>
             </div>
 
             {/* Candidates Table */}
@@ -281,6 +339,7 @@ export default function CandidatesPage() {
                                 <th style={{ textAlign: 'left', padding: '11px 18px', fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Applied for</th>
                                 <th style={{ textAlign: 'left', padding: '11px 18px', fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Experience</th>
                                 <th style={{ textAlign: 'right', padding: '11px 18px', fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Match</th>
+                                <th style={{ textAlign: 'right', padding: '11px 18px', fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -358,6 +417,46 @@ export default function CandidatesPage() {
                                     }}>
                                         {c.score !== null ? `${c.score.toFixed(1)}%` : '—'}
                                     </td>
+                                    <td
+                                        style={{ padding: '14px 18px', textAlign: 'right', whiteSpace: 'nowrap' }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => handleArchiveCandidate(c, e)}
+                                                style={{
+                                                    background: 'none',
+                                                    border: 'none',
+                                                    padding: '4px 6px',
+                                                    cursor: 'pointer',
+                                                    fontSize: 12.5,
+                                                    fontWeight: 500,
+                                                    color: 'var(--text-muted)',
+                                                }}
+                                                title={showArchived ? 'Restore candidate' : 'Archive candidate'}
+                                            >
+                                                {showArchived ? 'Restore' : 'Archive'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => handleDeleteCandidate(c, e)}
+                                                aria-label={`Delete ${c.name}`}
+                                                title="Delete candidate permanently"
+                                                style={{
+                                                    background: 'none',
+                                                    border: 'none',
+                                                    padding: '4px 6px',
+                                                    cursor: 'pointer',
+                                                    color: '#B91C1C',
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                }}
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
@@ -423,6 +522,8 @@ export default function CandidatesPage() {
                 candidate={selectedGroup?.bestReport}
                 jobId={selectedGroup?.jobId || ''}
                 jobs={jobs}
+                onArchive={() => selectedGroup && handleArchiveCandidate(selectedGroup)}
+                onDelete={() => selectedGroup && handleDeleteCandidate(selectedGroup)}
             />
         </div>
     )
