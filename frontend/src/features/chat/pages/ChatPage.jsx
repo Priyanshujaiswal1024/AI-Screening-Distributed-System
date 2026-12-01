@@ -58,13 +58,7 @@ export default function ChatPage() {
     const { recruiterId, email } = useAuthStore()
     const { setContext }         = useRobotStore()
 
-    const [messages, setMessages] = useState([
-        {
-            role: 'ai',
-            text: "Hi! I'm your Talent Intelligence Assistant. Ask me about candidates, rankings, or job fit — I'm powered by RAG with full context of your pipeline.",
-            ts: new Date().toISOString(),
-        }
-    ])
+    const [messages, setMessages] = useState([])
     const [input, setInput]           = useState('')
     const [loading, setLoading]       = useState(false)
     const [conversationId, setConvId] = useState(null)
@@ -163,13 +157,7 @@ export default function ChatPage() {
                 ])
             }
         } else if (!selectedResumeId) {
-            setMessages([
-                {
-                    role: 'ai',
-                    text: "Hi! I'm your Talent Intelligence Assistant. Ask me about candidates, rankings, or job fit — I'm powered by RAG with full context of your pipeline.",
-                    ts: new Date().toISOString(),
-                }
-            ])
+            setMessages([])
         }
     }, [selectedResumeId, selectedJobId, resumes, jobs, activeReport])
 
@@ -241,7 +229,7 @@ export default function ChatPage() {
     const clearChat = () => {
         stopSpeaking()
         setSpeakingIndex(null)
-        setMessages([{ role: 'ai', text: 'Chat cleared. What would you like to know?', ts: new Date().toISOString() }])
+        setMessages([])
         setConvId(null)
     }
 
@@ -316,31 +304,6 @@ export default function ChatPage() {
                         </div>
                     )}
                 </div>
-
-                {/* Suggestions */}
-                <div className="card" style={{ padding: 16 }}>
-                    <div className="section-heading" style={{ fontSize: 13.5, marginBottom: 10 }}>
-                        Try asking
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {SUGGESTIONS.map((s, i) => (
-                            <button
-                                key={i}
-                                onClick={() => sendSuggestion(s.text)}
-                                style={{
-                                    display: 'flex', alignItems: 'center', gap: 8,
-                                    padding: '8px 10px', borderRadius: 8, width: '100%', textAlign: 'left',
-                                    background: 'none', border: '1px solid transparent',
-                                    cursor: 'pointer', transition: 'background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)',
-                                }}
-                                onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-tertiary)'; e.currentTarget.style.borderColor = 'var(--border)' }}
-                                onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.borderColor = 'transparent' }}
-                            >
-                                <span style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.4 }}>{s.text}</span>
-                            </button>
-                        ))}
-                    </div>
-                </div>
             </div>
 
             {/* ── Chat main area ── */}
@@ -412,6 +375,77 @@ export default function ChatPage() {
                     border: '1px solid var(--border)',
                     minHeight: 0,
                 }}>
+                    {messages.length === 0 && !loading && (
+                        <div style={{
+                            flex: 1,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '24px 16px',
+                            textAlign: 'center',
+                        }}>
+                            <h2 style={{
+                                fontSize: 22,
+                                fontWeight: 700,
+                                color: 'var(--text-primary)',
+                                letterSpacing: '-0.02em',
+                                marginBottom: 8,
+                            }}>
+                                Ask TalentIQ
+                            </h2>
+                            <p style={{
+                                fontSize: 13.5,
+                                color: 'var(--text-muted)',
+                                lineHeight: 1.55,
+                                maxWidth: 460,
+                                marginBottom: 24,
+                            }}>
+                                Questions about candidates, rankings or job fit. Answers use the resumes and scores already in your pipeline.
+                            </p>
+                            <div style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                                gap: 12,
+                                width: '100%',
+                                maxWidth: 560,
+                            }}>
+                                {SUGGESTIONS.map((s, i) => (
+                                    <button
+                                        key={i}
+                                        type="button"
+                                        onClick={() => send(null, s.text)}
+                                        style={{
+                                            padding: '15px 18px',
+                                            borderRadius: 10,
+                                            background: 'var(--bg-primary)',
+                                            border: '1px solid var(--border)',
+                                            textAlign: 'left',
+                                            cursor: 'pointer',
+                                            fontSize: 13,
+                                            fontWeight: 500,
+                                            color: 'var(--text-primary)',
+                                            lineHeight: 1.4,
+                                            boxShadow: 'var(--shadow-sm)',
+                                            transition: 'border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease',
+                                        }}
+                                        onMouseEnter={e => {
+                                            e.currentTarget.style.borderColor = 'var(--border-strong)'
+                                            e.currentTarget.style.boxShadow = 'var(--shadow-md)'
+                                            e.currentTarget.style.transform = 'translateY(-1px)'
+                                        }}
+                                        onMouseLeave={e => {
+                                            e.currentTarget.style.borderColor = 'var(--border)'
+                                            e.currentTarget.style.boxShadow = 'var(--shadow-sm)'
+                                            e.currentTarget.style.transform = 'none'
+                                        }}
+                                    >
+                                        {s.text}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                     {messages.map((msg, i) => (
                         <motion.div
                             key={i}

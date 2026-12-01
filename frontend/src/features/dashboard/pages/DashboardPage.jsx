@@ -1,14 +1,30 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueries } from '@tanstack/react-query'
 import {
     Briefcase, ArrowRight, Plus, UploadCloud, TrendingUp, Clock, FileText, Sparkles,
 } from 'lucide-react'
 import { useAuthStore } from '../../../shared/store/authStore'
 import { jobsApi } from '../../jobs/api/jobsApi'
 import { resumesApi } from '../../resumes/api/resumesApi'
+import { rankingApi } from '../../ranking/api/rankingApi'
 import { settingsApi } from '../../settings/api/settngsApi'
+import CandidateSplitModal from '../../../shared/components/CandidateSplitModal'
+
+function toTitleCase(str) {
+    if (!str) return 'Unknown'
+    return String(str)
+        .trim()
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
+function getScoreColor(score) {
+    if (score >= 70) return '#15803D'
+    if (score < 40) return '#B91C1C'
+    return 'var(--text-primary)'
+}
 
 function getTimeGreeting(date) {
     const h = date.getHours()
@@ -126,6 +142,34 @@ export default function DashboardPage() {
     const resumes       = resumesRes?.data || []
     const screenedCount = resumes.filter(r => r.status === 'SCREENED').length
     const parsedCount   = resumes.filter(r => ['PARSED', 'SCREENED'].includes(r.status)).length
+
+    const [selectedResume, setSelectedResume] = useState(null)
+
+    const rankingQueries = useQueries({
+        queries: jobs.slice(0, 10).map((j) => ({
+            queryKey: ['ranking', j.id],
+            queryFn: () => rankingApi.getRanked(j.id),
+            enabled: !!j.id,
+            staleTime: 60_000,
+        })),
+    })
+
+    const bestMatchByResumeId = useMemo(() => {
+        const map = new Map()
+        for (const q of rankingQueries) {
+            const raw = q.data?.data
+            const list = Array.isArray(raw) ? raw : (raw?.rankings || [])
+            for (const c of list) {
+                if (!c?.resumeId) continue
+                const existing = map.get(c.resumeId)
+                const score = Number(c.matchScore ?? 0)
+                if (!existing || score > Number(existing.matchScore ?? 0)) {
+                    map.set(c.resumeId, c)
+                }
+            }
+        }
+        return map
+    }, [rankingQueries])
 
     const STATS = [
         { label: 'Active positions', value: jobs.length,    note: 'Open job descriptions',      icon: Briefcase, accent: 'var(--brand)',   iconBg: 'var(--brand-soft)' },
@@ -272,16 +316,31 @@ export default function DashboardPage() {
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
                         {resumes.slice(0, 8).map((r, idx) => {
-                            const status = STATUS_DOT[r.status] || { label: r.status || 'Uploaded', color: 'var(--text-muted)', bg: 'var(--bg-secondary)' }
+                            const bestMatch = bestMatchByResumeId.get(r.id)
+                            const score = bestMatch?.matchScore != null
+                                ? Number(bestMatch.matchScore)
+                                : (r.matchScore != null ? Number(r.matchScore) : null)
                             const tone = AVATAR_TONES[idx % AVATAR_TONES.length]
                             const initials = (r.candidateName || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
                             return (
-                                <div
+                                <button
                                     key={r.id}
+                                    type="button"
+                                    onClick={() => setSelectedResume(r)}
                                     style={{
                                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                                         padding: '10px 12px', borderRadius: 10,
                                         background: 'var(--bg-tertiary)', border: '1px solid var(--border)',
+                                        width: '100%', textAlign: 'left', cursor: 'pointer',
+                                        transition: 'background-color 150ms ease, border-color 150ms ease',
+                                    }}
+                                    onMouseEnter={e => {
+                                        e.currentTarget.style.background = 'var(--bg-secondary)'
+                                        e.currentTarget.style.borderColor = 'var(--border-strong)'
+                                    }}
+                                    onMouseLeave={e => {
+                                        e.currentTarget.style.background = 'var(--bg-tertiary)'
+                                        e.currentTarget.style.borderColor = 'var(--border)'
                                     }}
                                 >
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -295,10 +354,10 @@ export default function DashboardPage() {
                                         </div>
                                         <div style={{ minWidth: 0 }}>
                                             <div style={{
-                                                fontSize: 13, fontWeight: 500, color: 'var(--text-primary)',
+                                                fontSize: 13, fontWeight: 600, color: 'var(--text-primary)',
                                                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                                             }}>
-                                                {r.candidateName || 'Unknown'}
+                                                {toTitleCase(r.candidateName)}
                                             </div>
                                             <div style={{ fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                 {r.candidateEmail || 'No email'}
@@ -306,20 +365,29 @@ export default function DashboardPage() {
                                         </div>
                                     </div>
                                     <span style={{
-                                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                                        padding: '2px 8px', borderRadius: 9999,
-                                        background: status.bg, color: status.color,
-                                        fontSize: 11, fontWeight: 600, flexShrink: 0,
+                                        fontSize: 13,
+                                        fontWeight: 700,
+                                        fontVariantNumeric: 'tabular-nums',
+                                        color: score !== null ? getScoreColor(score) : 'var(--text-muted)',
+                                        flexShrink: 0,
                                     }}>
-                                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: status.color }} />
-                                        {status.label}
+                                        {score !== null ? `${score.toFixed(1)}%` : '—'}
                                     </span>
-                                </div>
+                                </button>
                             )
                         })}
                     </div>
                 </div>
             )}
+
+            <CandidateSplitModal
+                open={!!selectedResume}
+                onClose={() => setSelectedResume(null)}
+                resume={selectedResume}
+                candidate={selectedResume ? bestMatchByResumeId.get(selectedResume.id) : null}
+                jobId={selectedResume ? bestMatchByResumeId.get(selectedResume.id)?.jobDescriptionId : ''}
+                jobs={jobs}
+            />
         </motion.div>
     )
 }

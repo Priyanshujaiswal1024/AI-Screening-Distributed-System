@@ -54,21 +54,14 @@ const AVATAR_TONES = [
     { bg: 'var(--teal-soft)',   color: 'var(--teal)',   border: 'var(--teal-border)' },
 ]
 
-/* ── Linear score bar ── */
+/* ── Direct Percentage Score ── */
 function ScoreBar({ score }) {
-    const color = score >= 75 ? 'var(--emerald)' : score >= 45 ? 'var(--amber)' : 'var(--rose)'
+    const num = Number(score || 0)
+    const color = num >= 70 ? '#15803D' : num < 40 ? '#B91C1C' : 'var(--text-primary)'
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 84, height: 6, background: 'var(--bg-tertiary)', borderRadius: 99, overflow: 'hidden' }}>
-                <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-                    transition={{ duration: 0.7, ease: 'easeOut' }}
-                    style={{ height: '100%', background: color, borderRadius: 99 }}
-                />
-            </div>
-            <span style={{ fontSize: 12, fontWeight: 700, color, minWidth: 40, fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}%</span>
-        </div>
+        <span style={{ fontSize: 13.5, fontWeight: 700, color, fontVariantNumeric: 'tabular-nums' }}>
+            {num.toFixed(1)}%
+        </span>
     )
 }
 

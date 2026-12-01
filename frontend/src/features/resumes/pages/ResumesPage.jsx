@@ -18,6 +18,7 @@ import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
 import Pagination from '../../../shared/components/Pagination'
 import AiRateLimitCountdown from '../../../shared/components/AiRateLimitCountdown'
+import CandidateSplitModal from '../../../shared/components/CandidateSplitModal'
 
 // Helper to format experience into clean human-readable "X Years Y Months" (e.g. 2.83 -> "2 Years 10 Months")
 export const formatExperience = (exp) => {
@@ -2028,6 +2029,14 @@ export default function ResumesPage() {
                     )}
                 </div>
             </div>
+
+            <CandidateSplitModal
+                open={!!selectedResume}
+                onClose={() => setSelectedResume(null)}
+                resume={selectedResume}
+                jobId={selectedResume?.jobId || ''}
+                jobs={jobs}
+            />
 
             <AnimatePresence>
                 {pitchDialogOpen && (
