@@ -779,21 +779,6 @@ export default function AuthPage() {
 
                 {/* ── Hero Section ── */}
                 <section id="top" style={{ maxWidth: 1280, margin: '0 auto', padding: '68px 36px 60px', textAlign: 'center' }}>
-                    <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, ease: EASE_OUT }}
-                        style={{
-                            display: 'inline-flex', alignItems: 'center', gap: 7,
-                            fontSize: 12, fontWeight: 600, color: '#2563eb',
-                            background: '#eff6ff', border: '1px solid #bfdbfe',
-                            padding: '5px 13px', borderRadius: 999, marginBottom: 22,
-                        }}
-                    >
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#2563eb' }} />
-                        AI recruiting software for your next hire
-                    </motion.div>
-
                     <motion.h1
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
