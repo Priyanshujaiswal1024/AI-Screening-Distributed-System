@@ -540,10 +540,10 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
 
 /* ── Job Resumes Modal ── */
 const STATUS_BADGE = {
-    SCREENED: { bg: 'rgba(16,185,129,0.12)', color: '#10b981', border: 'rgba(16,185,129,0.25)' },
-    PARSED:   { bg: 'rgba(37,99,235,0.12)',  color: '#2563eb', border: 'rgba(37,99,235,0.25)'  },
-    UPLOADED: { bg: 'rgba(245,158,11,0.12)', color: '#f59e0b', border: 'rgba(245,158,11,0.25)' },
-    FAILED:   { bg: 'rgba(244,63,94,0.12)',  color: '#f43f5e', border: 'rgba(244,63,94,0.25)'  },
+    SCREENED: { bg: 'var(--emerald-soft)', color: 'var(--emerald)',    border: 'var(--emerald-border)' },
+    PARSED:   { bg: 'var(--brand-soft)',   color: 'var(--brand-dark)', border: 'var(--brand-border)'   },
+    UPLOADED: { bg: 'var(--amber-soft)',   color: 'var(--amber)',      border: 'var(--amber-border)'   },
+    FAILED:   { bg: 'var(--rose-soft)',    color: 'var(--rose)',       border: 'var(--rose-border)'    },
 }
 
 function JobResumesDialog({ open, onClose, job, onUploadClick }) {

@@ -1351,15 +1351,15 @@ export default function ResumesPage() {
                                                                         {/* Matched Skills */}
                                                                         <div>
                                                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
-                                                                                <Brain size={12} style={{ color: '#10b981' }} />
+                                                                                <Brain size={12} style={{ color: 'var(--emerald)' }} />
                                                                                 Matched Skills ({matchedSkills.length})
                                                                             </div>
                                                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                                                                                 {matchedSkills.length > 0 ? matchedSkills.map((s, i) => (
                                                                                     <span key={i} style={{
                                                                                         padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                                                                                        background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)',
-                                                                                        color: '#10b981', display: 'inline-flex', alignItems: 'center', gap: 4
+                                                                                        background: 'var(--emerald-soft)', border: '1px solid var(--emerald-border)',
+                                                                                        color: 'var(--emerald)', display: 'inline-flex', alignItems: 'center', gap: 4
                                                                                     }}>
                                                                                         <span style={{ fontSize: 9 }}>✓</span> {s}
                                                                                     </span>
@@ -1370,19 +1370,19 @@ export default function ResumesPage() {
                                                                         {/* Missing Skills */}
                                                                         <div>
                                                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
-                                                                                <HelpCircle size={12} style={{ color: '#f59e0b' }} />
+                                                                                <HelpCircle size={12} style={{ color: 'var(--amber)' }} />
                                                                                 Missing Skills / Gaps ({missingSkills.length})
                                                                             </div>
                                                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                                                                                 {missingSkills.length > 0 ? missingSkills.map((s, i) => (
                                                                                     <span key={i} style={{
                                                                                         padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                                                                                        background: 'rgba(244,63,94,0.08)', border: '1px solid rgba(244,63,94,0.2)',
-                                                                                        color: '#f43f5e', display: 'inline-flex', alignItems: 'center', gap: 4
+                                                                                        background: 'var(--rose-soft)', border: '1px solid var(--rose-border)',
+                                                                                        color: 'var(--rose)', display: 'inline-flex', alignItems: 'center', gap: 4
                                                                                     }}>
                                                                                         <span style={{ fontSize: 9 }}>✗</span> {s}
                                                                                     </span>
-                                                                                )) : <span style={{ fontSize: 11, color: '#10b981', fontStyle: 'italic' }}>All skills matched!</span>}
+                                                                                )) : <span style={{ fontSize: 11, color: 'var(--emerald)', fontStyle: 'italic' }}>All skills matched!</span>}
                                                                             </div>
                                                                         </div>
 
@@ -1390,15 +1390,15 @@ export default function ResumesPage() {
                                                                         {extraSkills.length > 0 && (
                                                                             <div>
                                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
-                                                                                    <Sparkles size={12} style={{ color: '#a78bfa' }} />
+                                                                                    <Sparkles size={12} style={{ color: 'var(--violet)' }} />
                                                                                     Extra / Bonus Skills ({extraSkills.length})
                                                                                 </div>
                                                                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                                                                                     {extraSkills.map((s, i) => (
                                                                                         <span key={i} style={{
                                                                                             padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                                                                                            background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.25)',
-                                                                                            color: '#a78bfa'
+                                                                                            background: 'var(--violet-soft)', border: '1px solid var(--violet-border)',
+                                                                                            color: 'var(--violet)'
                                                                                         }}>
                                                                                             {s}
                                                                                         </span>

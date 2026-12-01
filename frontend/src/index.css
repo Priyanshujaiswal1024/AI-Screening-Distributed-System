@@ -32,32 +32,32 @@
   --brand-dark:    #1d4ed8;
   --brand-light:   #3b82f6;
   --brand-soft:    #eff6ff;
-  --brand-border:  #bfdbfe;
-  --brand-glow:    rgba(37,99,235,0.14);
+  --brand-border:  #d0e0f7;
+  --brand-glow:    rgba(37,99,235,0.06);
 
-  /* Controlled Semantic Accents */
-  --emerald:        #059669;
-  --emerald-soft:   #ecfdf5;
-  --emerald-border: #a7f3d0;
-  --violet:         #8b5cf6;
-  --violet-soft:    #f5f3ff;
-  --violet-border:  #ddd6fe;
-  --amber:          #d97706;
-  --amber-soft:     #fffbeb;
-  --amber-border:   #fde68a;
-  --teal:           #0d9488;
+  /* Controlled Semantic Accents — Matte Enterprise Palette */
+  --emerald:        #15803d;
+  --emerald-soft:   #f0f9f4;
+  --emerald-border: #cde8d8;
+  --violet:         #5b4b8a;
+  --violet-soft:    #f6f5fb;
+  --violet-border:  #e0dcf0;
+  --amber:          #92400e;
+  --amber-soft:     #fdf8ee;
+  --amber-border:   #ead9b5;
+  --teal:           #0f766e;
   --teal-soft:      #f0fdfa;
-  --teal-border:    #99f6e4;
-  --rose:           #dc2626;
-  --rose-soft:      #fef2f2;
-  --rose-border:    #fecaca;
+  --teal-border:    #ccfbf1;
+  --rose:           #991b1b;
+  --rose-soft:      #fdf2f2;
+  --rose-border:    #f3d2d2;
 
   /* Shadows */
   --shadow-sm:    0 1px 2px rgba(15,23,42,0.05);
   --shadow-md:    0 4px 12px rgba(15,23,42,0.06);
   --shadow-lg:    0 8px 24px rgba(15,23,42,0.08);
   --shadow-xl:    0 12px 32px rgba(15,23,42,0.10);
-  --shadow-brand: 0 2px 8px rgba(37,99,235,0.22);
+  --shadow-brand: 0 1px 2px rgba(15,23,42,0.08);
   --shadow-glow:  none;
 }
 
@@ -350,11 +350,11 @@ body {
     font-weight: 500;
   }
 
-  .badge-cyan   { background: rgba(37,99,235,0.1);   color: #2563eb;  border: 1px solid rgba(37,99,235,0.2);  padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-  .badge-violet { background: rgba(139,92,246,0.1);  color: #8b5cf6;  border: 1px solid rgba(139,92,246,0.2); padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-  .badge-green  { background: rgba(16,185,129,0.1);  color: #10b981;  border: 1px solid rgba(16,185,129,0.2); padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-  .badge-amber  { background: rgba(245,158,11,0.1);  color: #f59e0b;  border: 1px solid rgba(245,158,11,0.2); padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-  .badge-rose   { background: rgba(244,63,94,0.1);   color: #f43f5e;  border: 1px solid rgba(244,63,94,0.2);  padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-cyan   { background: var(--brand-soft);   color: var(--brand-dark); border: 1px solid var(--brand-border);   padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-violet { background: var(--violet-soft);  color: var(--violet);     border: 1px solid var(--violet-border);  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green  { background: var(--emerald-soft); color: var(--emerald);    border: 1px solid var(--emerald-border); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-amber  { background: var(--amber-soft);   color: var(--amber);      border: 1px solid var(--amber-border);   padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-rose   { background: var(--rose-soft);    color: var(--rose);       border: 1px solid var(--rose-border);    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
 
   /* ── Score / Progress bars ── */
   .score-bar {
@@ -607,11 +607,11 @@ body {
 }
 
 /* ═══════════════════════════════════════
-   GLOW EFFECTS
+   GLOW EFFECTS (Subtle Matte Elevation)
 ═══════════════════════════════════════ */
-.glow-brand  { box-shadow: 0 0 20px rgba(37,99,235,0.2),  0 0 60px rgba(37,99,235,0.05); }
-.glow-violet { box-shadow: 0 0 20px rgba(139,92,246,0.2), 0 0 60px rgba(139,92,246,0.05); }
-.glow-emerald{ box-shadow: 0 0 20px rgba(16,185,129,0.2), 0 0 60px rgba(16,185,129,0.05); }
+.glow-brand  { box-shadow: var(--shadow-sm); }
+.glow-violet { box-shadow: var(--shadow-sm); }
+.glow-emerald{ box-shadow: var(--shadow-sm); }
 
 /* ═══════════════════════════════════════
    DARK-MODE SELECT OVERRIDE
