@@ -13,6 +13,7 @@ import AppShell from '../shared/components/layout/AppShell'
 import AuthPage       from '../features/auth/pages/AuthPage'
 import DashboardPage  from '../features/dashboard/pages/DashboardPage'
 import JobsPage       from '../features/jobs/pages/JobsPage'
+import CandidatesPage from '../features/candidates/pages/CandidatesPage'
 import ResumesPage    from '../features/resumes/pages/ResumesPage'
 import RankingPage    from '../features/ranking/pages/RankingPage'
 import InterviewsPage from '../features/interviews/pages/InterviewsPage'
@@ -61,6 +62,7 @@ export default function App() {
                         <Route index element={<Navigate to="/dashboard" replace />} />
                         <Route path="dashboard"   element={<DashboardPage />} />
                         <Route path="jobs"        element={<JobsPage />} />
+                        <Route path="candidates"  element={<CandidatesPage />} />
                         <Route path="resumes"     element={<ResumesPage />} />
                         <Route path="ranking"     element={<RankingPage />} />
                         <Route path="ranking/:jobId" element={<RankingPage />} />

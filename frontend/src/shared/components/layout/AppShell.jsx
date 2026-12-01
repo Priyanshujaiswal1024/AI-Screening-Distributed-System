@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
     LayoutDashboard, Briefcase, FileText, BarChart3,
     MessageSquare, Settings, LogOut, Sun, Moon,
-    ChevronLeft, ChevronRight, Zap, TrendingUp, Menu, X, Calendar
+    ChevronLeft, ChevronRight, Zap, TrendingUp, Menu, X, Calendar, Users
 } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { useThemeStore } from '../../store/themeStore'
@@ -13,6 +13,7 @@ import { cn } from '../../utils/cn'
 const NAV = [
     { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
     { to: '/jobs',       icon: Briefcase,       label: 'Jobs' },
+    { to: '/candidates', icon: Users,           label: 'Candidates' },
     { to: '/resumes',    icon: FileText,        label: 'Resumes' },
     { to: '/ranking',    icon: TrendingUp,      label: 'Rankings' },
     { to: '/interviews', icon: Calendar,        label: 'Interviews' },
