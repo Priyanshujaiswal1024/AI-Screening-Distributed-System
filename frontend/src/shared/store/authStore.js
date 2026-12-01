@@ -24,24 +24,17 @@ export const useAuthStore = create(
             userId:          null,
             recruiterId:     null,
             email:           null,
+            fullName:        null,
             role:            null,
             isAuthenticated: false,
 
-            /**
-             * Call after successful login OR verify-otp.
-             *
-             * @param {string} accessToken  - JWT from backend
-             * @param {string} userId       - UUID from LoginResponseDto
-             * @param {string} role         - "RECRUITER" | "ADMIN"
-             * @param {string} email        - from form (not in LoginResponseDto)
-             * @param {string} recruiterId  - pass userId here (recruiterId === userId)
-             */
-            login: ({ accessToken, userId, role, email, recruiterId }) => {
+            login: ({ accessToken, userId, role, email, fullName, recruiterId }) => {
                 set({
                     token:           accessToken,
                     userId:          userId,
                     recruiterId:     recruiterId ?? userId,
                     email:           email,
+                    fullName:        fullName || null,
                     role:            role,
                     isAuthenticated: true,
                 })
@@ -52,11 +45,13 @@ export const useAuthStore = create(
                 userId:          null,
                 recruiterId:     null,
                 email:           null,
+                fullName:        null,
                 role:            null,
                 isAuthenticated: false,
             }),
 
             updateEmail: (email) => set({ email }),
+            setFullName: (fullName) => set({ fullName }),
         }),
         {
             name: 'tip-auth',

@@ -70,6 +70,7 @@ export default function AuthPage() {
     const [step, setStep]                 = useState('login')
     const [signupStage, setSignupStage]   = useState(1)
     const [pendingEmail, setPending]      = useState('')
+    const [pendingFullName, setPendingFullName] = useState('')
     const [showBanner, setShowBanner]     = useState(true)
     const [mobileMenuOpen, setMobileMenu] = useState(false)
     const [scrolled, setScrolled]         = useState(false)
@@ -116,6 +117,7 @@ export default function AuthPage() {
         mutationFn: authApi.sendSignupOtp,
         onSuccess: (_, vars) => {
             setPending(vars.email)
+            setPendingFullName(vars.fullName || '')
             setStep('verify')
             toast.success(`Verification code sent to ${vars.email}`)
         },
@@ -133,6 +135,7 @@ export default function AuthPage() {
                 recruiterId: res.data.userId,
                 role:        res.data.role,
                 email:       pendingEmail,
+                fullName:    pendingFullName,
             })
             toast.success('Account verified')
             navigate('/dashboard')

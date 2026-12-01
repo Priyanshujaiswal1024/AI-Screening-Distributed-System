@@ -57,44 +57,62 @@ const TABS = [
 ]
 
 export default function SettingsPage() {
-    const { userId, email, role } = useAuthStore()
+    const { userId, email, role, fullName, setFullName } = useAuthStore()
     const { isDark, toggle }      = useThemeStore()
     const [activeTab, setTab]     = useState('profile')
 
     const queryClient = useQueryClient()
 
     const { data: profileRes, isLoading: isProfileLoading } = useQuery({
-        queryKey: ['profile', userId],
-        queryFn: () => settingsApi.getProfile(userId),
-        enabled: !!userId,
+        queryKey: ['profile', userId, email],
+        queryFn: () => settingsApi.getProfileWithFallback(userId, email),
+        enabled: !!(userId || email),
+        retry: false,
     })
 
     /* ── Profile form ── */
     const { register: regP, handleSubmit: submitP, reset: resetP } = useForm({
-        defaultValues: { email: email || '', fullName: '', companyName: '', phone: '' },
+        defaultValues: { email: email || '', fullName: fullName || '', companyName: '', phone: '' },
     })
 
     useEffect(() => {
         if (profileRes?.data) {
             resetP({
                 email: profileRes.data.email || email || '',
-                fullName: profileRes.data.fullName || '',
+                fullName: profileRes.data.fullName || fullName || '',
                 companyName: profileRes.data.companyName || '',
                 phone: profileRes.data.phone || '',
             })
+            if (profileRes.data.fullName) setFullName(profileRes.data.fullName)
         }
-    }, [profileRes, resetP, email])
+    }, [profileRes, resetP, email, fullName, setFullName])
 
     const profileMut = useMutation({
-        mutationFn: (data) => settingsApi.updateProfile(userId, {
-            email: data.email,
-            companyName: data.companyName,
-            fullName: data.fullName,
-            phone: data.phone
-        }),
-        onSuccess: () => {
+        mutationFn: async (data) => {
+            const payload = {
+                email: data.email || email,
+                companyName: data.companyName?.trim() || 'Default Company',
+                fullName: data.fullName?.trim() || '',
+                phone: data.phone?.trim() || '',
+            }
+            const targetId = profileRes?.data?.id
+            if (targetId) {
+                return settingsApi.updateProfile(targetId, payload)
+            }
+            try {
+                return await settingsApi.updateProfile(userId, payload)
+            } catch (err) {
+                if (err.response?.status === 404) {
+                    return settingsApi.createProfile(payload)
+                }
+                throw err
+            }
+        },
+        onSuccess: (res, vars) => {
+            const savedName = res?.data?.fullName || vars.fullName
+            if (savedName) setFullName(savedName)
             toast.success('Profile updated ✓')
-            queryClient.invalidateQueries({ queryKey: ['profile', userId] })
+            queryClient.invalidateQueries({ queryKey: ['profile'] })
         },
         onError: (err) => toast.error(err.response?.data?.message || 'Update failed'),
     })

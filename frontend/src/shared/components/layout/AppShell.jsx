@@ -38,7 +38,7 @@ function UserAvatar({ email, size = 32 }) {
 }
 
 function Sidebar({ collapsed, setCollapsed }) {
-    const { logout, email } = useAuthStore()
+    const { logout, email, fullName } = useAuthStore()
     const { isDark, toggle } = useThemeStore()
     const navigate = useNavigate()
 
@@ -199,7 +199,7 @@ function Sidebar({ collapsed, setCollapsed }) {
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             fontSize: 11, fontWeight: 700, color: 'var(--brand)',
                         }}>
-                            {(email || '?').slice(0, 2).toUpperCase()}
+                            {(fullName || email || '?').slice(0, 2).toUpperCase()}
                         </div>
                         <div style={{ minWidth: 0 }}>
                             <div style={{
@@ -207,7 +207,7 @@ function Sidebar({ collapsed, setCollapsed }) {
                                 color: 'var(--text-primary)',
                                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                             }}>
-                                {email?.split('@')[0]}
+                                {fullName?.trim() || email?.split('@')[0]}
                             </div>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Recruiter</div>
                         </div>

@@ -108,7 +108,7 @@ function QuickAction({ icon: Icon, label, desc, to, accent = 'var(--brand)', ico
 }
 
 export default function DashboardPage() {
-    const { recruiterId, userId, email } = useAuthStore()
+    const { recruiterId, userId, email, fullName } = useAuthStore()
     const navigate = useNavigate()
     const [now, setNow] = useState(() => new Date())
 
@@ -118,12 +118,13 @@ export default function DashboardPage() {
     }, [])
 
     const { data: profileRes } = useQuery({
-        queryKey: ['profile', userId],
-        queryFn: () => settingsApi.getProfile(userId),
-        enabled: !!userId,
+        queryKey: ['profile', userId, email],
+        queryFn: () => settingsApi.getProfileWithFallback(userId, email),
+        enabled: !!(userId || email),
+        retry: false,
     })
 
-    const recruiterName = profileRes?.data?.fullName?.trim() || email?.split('@')[0] || 'Recruiter'
+    const recruiterName = profileRes?.data?.fullName?.trim() || fullName?.trim() || email?.split('@')[0] || 'Recruiter'
     const greeting = getTimeGreeting(now)
     const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
