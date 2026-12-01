@@ -704,13 +704,13 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                                     key={i}
                                                     whileHover={{ y: -1 }}
                                                     style={{
-                                                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                                                        fontSize: 12.5, padding: '5px 11px', borderRadius: 8,
+                                                        display: 'inline-flex', alignItems: 'center',
+                                                        fontSize: 12.5, padding: '5px 12px', borderRadius: 999,
                                                         background: 'var(--emerald-soft)', color: 'var(--emerald)',
                                                         border: '1px solid var(--emerald-border)', fontWeight: 600,
                                                     }}
                                                 >
-                                                    <Check size={12} strokeWidth={2.5} /> {s}
+                                                    {s}
                                                 </motion.span>
                                             ))}
                                         </div>
@@ -739,13 +739,13 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                                     key={i}
                                                     whileHover={{ y: -1 }}
                                                     style={{
-                                                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                                                        fontSize: 12.5, padding: '5px 11px', borderRadius: 8,
-                                                        background: 'var(--rose-soft)', color: 'var(--rose)',
-                                                        border: '1px solid var(--rose-border)', fontWeight: 600,
+                                                        display: 'inline-flex', alignItems: 'center',
+                                                        fontSize: 12.5, padding: '5px 12px', borderRadius: 999,
+                                                        background: 'var(--amber-soft)', color: 'var(--amber)',
+                                                        border: '1px solid var(--amber-border)', fontWeight: 600,
                                                     }}
                                                 >
-                                                    <X size={12} strokeWidth={2.5} /> {g}
+                                                    {g}
                                                 </motion.span>
                                             ))}
                                         </div>
@@ -819,102 +819,73 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                             </div>
                                         )
                                     }
-                                    const matched = checklist.filter(item => item.status === 'Matched')
-                                    const missing = checklist.filter(item => item.status !== 'Matched')
+                                    const orderedChecklist = [
+                                        ...checklist.filter(item => item.status === 'Matched'),
+                                        ...checklist.filter(item => item.status !== 'Matched'),
+                                    ]
 
                                     return (
                                         <div style={{
-                                            display: 'grid',
-                                            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                                            gap: 20,
+                                            background: 'var(--bg-primary)',
+                                            border: '1px solid var(--border)',
+                                            borderRadius: 12,
+                                            overflow: 'hidden',
                                             width: '100%',
                                         }}>
-                                            {/* LEFT: Matched Requirements */}
                                             <div style={{
-                                                background: 'var(--bg-secondary)', borderRadius: 12,
-                                                border: '1px solid var(--border)', padding: 16,
-                                                display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                padding: '12px 20px',
+                                                borderBottom: '1px solid var(--border)',
+                                                fontSize: 11.5,
+                                                fontWeight: 600,
+                                                letterSpacing: '0.06em',
+                                                textTransform: 'uppercase',
+                                                color: 'var(--text-muted)',
                                             }}>
-                                                <div style={{
-                                                    display: 'flex', alignItems: 'center', gap: 7,
-                                                    fontSize: 13.5, fontWeight: 600, color: 'var(--emerald)', marginBottom: 4,
-                                                }}>
-                                                    <CheckCircle2 size={16} /> Matched Requirements ({matched.length})
-                                                </div>
-                                                {matched.length === 0 ? (
-                                                    <p style={{ fontSize: 13, color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                                                        No matched requirements found.
-                                                    </p>
-                                                ) : (
-                                                    matched.map((item, idx) => (
-                                                        <div
-                                                            key={idx}
-                                                            style={{
-                                                                padding: '10px 14px',
-                                                                borderRadius: 10,
-                                                                background: 'var(--emerald-soft)',
-                                                                border: '1px solid var(--emerald-border)',
-                                                                fontSize: 13.5,
-                                                                color: 'var(--text-primary)',
-                                                                display: 'flex',
-                                                                alignItems: 'flex-start',
-                                                                gap: 10,
-                                                                minWidth: 0,
-                                                            }}
-                                                        >
-                                                            <Check size={15} strokeWidth={2.5} style={{ color: 'var(--emerald)', marginTop: 2, flexShrink: 0 }} />
-                                                            <span style={{ fontWeight: 500, lineHeight: 1.45, wordBreak: 'break-word' }}>
-                                                                {item.requirement}
-                                                            </span>
-                                                        </div>
-                                                    ))
-                                                )}
+                                                <span>Required Skill</span>
+                                                <span>Status</span>
                                             </div>
-
-                                            {/* RIGHT: Missing / Gaps */}
-                                            <div style={{
-                                                background: 'var(--bg-secondary)', borderRadius: 12,
-                                                border: '1px solid var(--border)', padding: 16,
-                                                display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0,
-                                            }}>
-                                                <div style={{
-                                                    display: 'flex', alignItems: 'center', gap: 7,
-                                                    fontSize: 13.5, fontWeight: 600, color: 'var(--rose)', marginBottom: 4,
-                                                }}>
-                                                    <X size={16} strokeWidth={2.5} /> Missing / Gaps ({missing.length})
-                                                </div>
-                                                {missing.length === 0 ? (
-                                                    <div style={{
-                                                        padding: '24px 16px', borderRadius: 10,
-                                                        background: 'var(--bg-primary)', border: '1px dashed var(--border)',
-                                                        textAlign: 'center', fontSize: 13.5, color: 'var(--text-muted)',
-                                                    }}>
-                                                        No missing requirements detected.
-                                                    </div>
-                                                ) : (
-                                                    missing.map((item, idx) => (
+                                            <div>
+                                                {orderedChecklist.map((item, idx) => {
+                                                    const isMatched = item.status === 'Matched'
+                                                    return (
                                                         <div
                                                             key={idx}
                                                             style={{
-                                                                padding: '10px 14px',
-                                                                borderRadius: 10,
-                                                                background: 'var(--rose-soft)',
-                                                                border: '1px solid var(--rose-border)',
-                                                                fontSize: 13.5,
-                                                                color: 'var(--text-primary)',
                                                                 display: 'flex',
-                                                                alignItems: 'flex-start',
-                                                                gap: 10,
-                                                                minWidth: 0,
+                                                                alignItems: 'center',
+                                                                justifyContent: 'space-between',
+                                                                gap: 16,
+                                                                padding: '14px 20px',
+                                                                borderBottom: idx < orderedChecklist.length - 1 ? '1px solid var(--border)' : 'none',
                                                             }}
                                                         >
-                                                            <X size={15} strokeWidth={2.5} style={{ color: 'var(--rose)', marginTop: 2, flexShrink: 0 }} />
-                                                            <span style={{ fontWeight: 500, lineHeight: 1.45, wordBreak: 'break-word' }}>
+                                                            <span style={{
+                                                                fontSize: 14,
+                                                                fontWeight: 600,
+                                                                color: 'var(--text-primary)',
+                                                                lineHeight: 1.45,
+                                                                wordBreak: 'break-word',
+                                                            }}>
                                                                 {item.requirement}
                                                             </span>
+                                                            <span style={{
+                                                                flexShrink: 0,
+                                                                padding: '4px 13px',
+                                                                borderRadius: 999,
+                                                                fontSize: 12,
+                                                                fontWeight: 600,
+                                                                background: isMatched ? 'var(--emerald-soft)' : 'var(--amber-soft)',
+                                                                color: isMatched ? 'var(--emerald)' : 'var(--amber)',
+                                                                border: `1px solid ${isMatched ? 'var(--emerald-border)' : 'var(--amber-border)'}`,
+                                                            }}>
+                                                                {isMatched ? 'Matched' : 'Missing'}
+                                                            </span>
                                                         </div>
-                                                    ))
-                                                )}
+                                                    )
+                                                })}
                                             </div>
                                         </div>
                                     )

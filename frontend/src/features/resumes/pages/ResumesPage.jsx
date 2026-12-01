@@ -1348,20 +1348,20 @@ export default function ResumesPage() {
                                                                 const extraSkills = candidateSkills.filter(s => !allRequiredLower.includes(s.toLowerCase()));
                                                                 return (
                                                                     <>
-                                                                        {/* Matched Skills */}
+                                                                         {/* Matched Skills */}
                                                                         <div>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
                                                                                 <Brain size={12} style={{ color: 'var(--emerald)' }} />
                                                                                 Matched Skills ({matchedSkills.length})
                                                                             </div>
                                                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                                                                                 {matchedSkills.length > 0 ? matchedSkills.map((s, i) => (
                                                                                     <span key={i} style={{
-                                                                                        padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
+                                                                                        padding: '4px 11px', borderRadius: 20, fontSize: 11.5, fontWeight: 600,
                                                                                         background: 'var(--emerald-soft)', border: '1px solid var(--emerald-border)',
-                                                                                        color: 'var(--emerald)', display: 'inline-flex', alignItems: 'center', gap: 4
+                                                                                        color: 'var(--emerald)', display: 'inline-flex', alignItems: 'center'
                                                                                     }}>
-                                                                                        <span style={{ fontSize: 9 }}>✓</span> {s}
+                                                                                        {s}
                                                                                     </span>
                                                                                 )) : <span style={{ fontSize: 11, color: 'var(--text-faint)', fontStyle: 'italic' }}>None matched</span>}
                                                                             </div>
@@ -1369,18 +1369,18 @@ export default function ResumesPage() {
 
                                                                         {/* Missing Skills */}
                                                                         <div>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
                                                                                 <HelpCircle size={12} style={{ color: 'var(--amber)' }} />
                                                                                 Missing Skills / Gaps ({missingSkills.length})
                                                                             </div>
                                                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                                                                                 {missingSkills.length > 0 ? missingSkills.map((s, i) => (
                                                                                     <span key={i} style={{
-                                                                                        padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                                                                                        background: 'var(--rose-soft)', border: '1px solid var(--rose-border)',
-                                                                                        color: 'var(--rose)', display: 'inline-flex', alignItems: 'center', gap: 4
+                                                                                        padding: '4px 11px', borderRadius: 20, fontSize: 11.5, fontWeight: 600,
+                                                                                        background: 'var(--amber-soft)', border: '1px solid var(--amber-border)',
+                                                                                        color: 'var(--amber)', display: 'inline-flex', alignItems: 'center'
                                                                                     }}>
-                                                                                        <span style={{ fontSize: 9 }}>✗</span> {s}
+                                                                                        {s}
                                                                                     </span>
                                                                                 )) : <span style={{ fontSize: 11, color: 'var(--emerald)', fontStyle: 'italic' }}>All skills matched!</span>}
                                                                             </div>
@@ -1445,52 +1445,70 @@ export default function ResumesPage() {
                                                                             return <div style={{ fontSize: 12, color: 'var(--text-faint)', fontStyle: 'italic' }}>No checklist comparison available.</div>;
                                                                         }
                                                                         
-                                                                        const matched = checklist.filter(item => item.status === 'Matched');
-                                                                        const missing = checklist.filter(item => item.status !== 'Matched');
+                                                                        const orderedChecklist = [
+                                                                            ...checklist.filter(item => item.status === 'Matched'),
+                                                                            ...checklist.filter(item => item.status !== 'Matched'),
+                                                                        ];
 
                                                                         return (
-                                                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, width: '100%' }}>
-                                                                                {/* Matched column */}
-                                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-                                                                                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--emerald)', marginBottom: 4 }}>
-                                                                                        Matched ({matched.length})
-                                                                                    </div>
-                                                                                    {matched.map((item, idx) => (
-                                                                                        <div key={idx} style={{
-                                                                                            display: 'flex', alignItems: 'flex-start', gap: 7,
-                                                                                            padding: '7px 10px', borderRadius: 7,
-                                                                                            background: 'var(--emerald-soft)',
-                                                                                            border: '1px solid var(--emerald-border)',
-                                                                                            fontSize: 12, color: 'var(--text-primary)',
-                                                                                            minWidth: 0,
-                                                                                        }}>
-                                                                                            <span style={{ color: 'var(--emerald)', fontWeight: 700, flexShrink: 0 }}>✓</span>
-                                                                                            <span style={{ wordBreak: 'break-word', lineHeight: 1.4 }} title={item.requirement}>{item.requirement}</span>
-                                                                                        </div>
-                                                                                    ))}
+                                                                            <div style={{
+                                                                                background: 'var(--bg-primary)',
+                                                                                border: '1px solid var(--border)',
+                                                                                borderRadius: 12,
+                                                                                overflow: 'hidden',
+                                                                                width: '100%',
+                                                                            }}>
+                                                                                <div style={{
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'space-between',
+                                                                                    padding: '10px 16px',
+                                                                                    borderBottom: '1px solid var(--border)',
+                                                                                    fontSize: 11,
+                                                                                    fontWeight: 600,
+                                                                                    letterSpacing: '0.06em',
+                                                                                    textTransform: 'uppercase',
+                                                                                    color: 'var(--text-muted)',
+                                                                                }}>
+                                                                                    <span>Required Skill</span>
+                                                                                    <span>Status</span>
                                                                                 </div>
-                                                                                {/* Missing column */}
-                                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-                                                                                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--rose)', marginBottom: 4 }}>
-                                                                                        Missing ({missing.length})
-                                                                                    </div>
-                                                                                    {missing.length === 0 ? (
-                                                                                        <div style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>No missing requirements detected.</div>
-                                                                                    ) : (
-                                                                                        missing.map((item, idx) => (
+                                                                                <div>
+                                                                                    {orderedChecklist.map((item, idx) => {
+                                                                                        const isMatched = item.status === 'Matched';
+                                                                                        return (
                                                                                             <div key={idx} style={{
-                                                                                                display: 'flex', alignItems: 'flex-start', gap: 7,
-                                                                                                padding: '7px 10px', borderRadius: 7,
-                                                                                                background: 'var(--rose-soft)',
-                                                                                                border: '1px solid var(--rose-border)',
-                                                                                                fontSize: 12, color: 'var(--text-primary)',
-                                                                                                minWidth: 0,
+                                                                                                display: 'flex',
+                                                                                                alignItems: 'center',
+                                                                                                justifyContent: 'space-between',
+                                                                                                gap: 16,
+                                                                                                padding: '12px 16px',
+                                                                                                borderBottom: idx < orderedChecklist.length - 1 ? '1px solid var(--border)' : 'none',
                                                                                             }}>
-                                                                                                <span style={{ color: 'var(--rose)', fontWeight: 700, flexShrink: 0 }}>✗</span>
-                                                                                                <span style={{ wordBreak: 'break-word', lineHeight: 1.4 }} title={item.requirement}>{item.requirement}</span>
+                                                                                                <span style={{
+                                                                                                    fontSize: 13,
+                                                                                                    fontWeight: 600,
+                                                                                                    color: 'var(--text-primary)',
+                                                                                                    wordBreak: 'break-word',
+                                                                                                    lineHeight: 1.4,
+                                                                                                }} title={item.requirement}>
+                                                                                                    {item.requirement}
+                                                                                                </span>
+                                                                                                <span style={{
+                                                                                                    flexShrink: 0,
+                                                                                                    padding: '3px 12px',
+                                                                                                    borderRadius: 999,
+                                                                                                    fontSize: 11.5,
+                                                                                                    fontWeight: 600,
+                                                                                                    background: isMatched ? 'var(--emerald-soft)' : 'var(--amber-soft)',
+                                                                                                    color: isMatched ? 'var(--emerald)' : 'var(--amber)',
+                                                                                                    border: `1px solid ${isMatched ? 'var(--emerald-border)' : 'var(--amber-border)'}`,
+                                                                                                }}>
+                                                                                                    {isMatched ? 'Matched' : 'Missing'}
+                                                                                                </span>
                                                                                             </div>
-                                                                                        ))
-                                                                                    )}
+                                                                                        );
+                                                                                    })}
                                                                                 </div>
                                                                             </div>
                                                                         );
