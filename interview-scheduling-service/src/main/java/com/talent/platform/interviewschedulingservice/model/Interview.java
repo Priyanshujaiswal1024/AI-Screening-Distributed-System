@@ -19,35 +19,30 @@ public class Interview {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    // Candidate info
     @Column(name = "candidate_email", nullable = false)
     private String candidateEmail;
 
     @Column(name = "candidate_name", nullable = false)
     private String candidateName;
 
-    // Job info
     @Column(name = "job_title", nullable = false)
     private String jobTitle;
 
     @Column(name = "company_name")
     private String companyName;
 
-    // Recruiter info
     @Column(name = "recruiter_name")
     private String recruiterName;
 
     @Column(name = "recruiter_email")
     private String recruiterEmail;
 
-    // Resume & Job references (optional, for tracking)
     @Column(name = "resume_id")
     private UUID resumeId;
 
     @Column(name = "job_id")
     private UUID jobId;
 
-    // Schedule
     @Column(name = "interview_date", nullable = false)
     private LocalDate interviewDate;
 
@@ -64,7 +59,6 @@ public class Interview {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
-    // Status tracking
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private InterviewStatus status;
@@ -99,7 +93,7 @@ public class Interview {
         RESCHEDULE_REQUESTED,
         RESCHEDULED,
         CANCELLED,
-        NO_RESPONSE,   // Auto-set after 5 days of no candidate reply
+        NO_RESPONSE,
         COMPLETED
     }
 }

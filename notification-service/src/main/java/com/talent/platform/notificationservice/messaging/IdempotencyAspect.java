@@ -47,10 +47,9 @@ public class IdempotencyAspect {
 
         if (idempotencyService.checkAndMarkProcessed(eventId)) {
             log.warn("[Idempotency] Duplicate event detected (eventId={}). Skipping execution.", eventId);
-            return null; // Skip execution
+            return null;
         }
 
-        // Proceed with original consumer execution
         return joinPoint.proceed();
     }
 }

@@ -10,7 +10,6 @@ import {
     cardItem, imageReveal, AnimatedCounter,
 } from './motionVariants'
 
-/* ── Shared Section Eyebrow + Split Header ── */
 function SectionHeader({ eyebrow, title, subtitle, dark = false }) {
     return (
         <motion.div
@@ -46,7 +45,6 @@ function SectionHeader({ eyebrow, title, subtitle, dark = false }) {
     )
 }
 
-/* ── Part 4: Social Proof / Neutral Product Benefit Strip ── */
 export function StackTrustStrip() {
     const benefits = [
         'Automated Resume Parsing',
@@ -84,7 +82,6 @@ export function StackTrustStrip() {
     )
 }
 
-/* ── Part 5: Problem Section ("The first round eats the week.") ── */
 export function ProblemSection({ onOpenAuth }) {
     const cards = [
         {
@@ -144,7 +141,6 @@ export function ProblemSection({ onOpenAuth }) {
                     </motion.div>
                 ))}
 
-                {/* Fourth card highlighted in Royal Blue */}
                 <motion.div
                     variants={cardItem}
                     whileHover={{ y: -3, boxShadow: '0 14px 32px rgba(37,99,235,0.28)' }}
@@ -174,7 +170,6 @@ export function ProblemSection({ onOpenAuth }) {
     )
 }
 
-/* ── Part 6: How It Works ("Paste the job. Get the shortlist.") ── */
 export function HowItWorksSection() {
     return (
         <section id="how-it-works" style={{ maxWidth: 1280, margin: '0 auto', padding: '80px 36px', borderTop: '1px solid #f1f5f9' }}>
@@ -191,7 +186,7 @@ export function HowItWorksSection() {
                 viewport={VIEWPORT_ONCE}
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 20 }}
             >
-                {/* STEP 01 */}
+
                 <motion.div
                     variants={cardItem}
                     whileHover={{ y: -3 }}
@@ -226,7 +221,6 @@ export function HowItWorksSection() {
                     </div>
                 </motion.div>
 
-                {/* STEP 02 */}
                 <motion.div
                     variants={cardItem}
                     whileHover={{ y: -3 }}
@@ -262,7 +256,6 @@ export function HowItWorksSection() {
                     </div>
                 </motion.div>
 
-                {/* STEP 03 */}
                 <motion.div
                     variants={cardItem}
                     whileHover={{ y: -3 }}
@@ -310,7 +303,6 @@ export function HowItWorksSection() {
     )
 }
 
-/* ── Part 7: Built for teams that hire at volume (Real-Life Industry Photos) ── */
 export function VolumeSection({ onOpenAuth }) {
     const industries = [
         {
@@ -391,7 +383,6 @@ export function VolumeSection({ onOpenAuth }) {
     )
 }
 
-/* ── Part 8: Keep the stack you already run (Verified Capabilities) ── */
 export function IntegrationsSection({ onOpenAuth }) {
     const capabilities = [
         { name: 'PDF Resumes',       icon: FileText },
@@ -492,7 +483,6 @@ export function IntegrationsSection({ onOpenAuth }) {
     )
 }
 
-/* ── Part 9: Cinematic Black Section with Real-Life Workplace Video & Blue Highlight Card ── */
 export function CinematicBlackSection({ onOpenAuth }) {
     const videoRef = useRef(null)
     const [playing, setPlaying] = useState(true)
@@ -517,7 +507,7 @@ export function CinematicBlackSection({ onOpenAuth }) {
             overflow: 'hidden',
             padding: '88px 24px',
         }}>
-            {/* Real-life workplace footage background with fallback photographic poster */}
+
             <motion.div
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
@@ -554,7 +544,6 @@ export function CinematicBlackSection({ onOpenAuth }) {
                 }} />
             </motion.div>
 
-            {/* Foreground content */}
             <div style={{ maxWidth: 1180, margin: '0 auto', position: 'relative', zIndex: 1 }}>
                 <motion.div
                     variants={fadeUp}
@@ -604,7 +593,6 @@ export function CinematicBlackSection({ onOpenAuth }) {
                     </div>
                 </motion.div>
 
-                {/* Demonstration Preview Highlight Card (Explicitly labeled Product Preview — zero fabricated testimonials) */}
                 <motion.div
                     variants={fadeUp}
                     initial="hidden"
@@ -651,7 +639,6 @@ export function CinematicBlackSection({ onOpenAuth }) {
     )
 }
 
-/* ── Part 10: Pricing Section (4-card layout, no invented dollar prices) ── */
 export function PricingSection({ onOpenAuth }) {
     const plans = [
         {
@@ -780,7 +767,6 @@ export function PricingSection({ onOpenAuth }) {
     )
 }
 
-/* ── Part 13: Two-Column FAQ Section ── */
 export function FaqSection({ onOpenAuth }) {
     const [openIdx, setOpenIdx] = useState(0)
 
@@ -886,7 +872,6 @@ export function FaqSection({ onOpenAuth }) {
     )
 }
 
-/* ── Part 11 & 12: Full-Width Electric Blue CTA + Premium Rounded Black Footer ── */
 export function BlueCtaFooter({ onOpenAuth }) {
     const footerLinks = [
         { label: 'Product', href: '#product' },
@@ -949,7 +934,6 @@ export function BlueCtaFooter({ onOpenAuth }) {
                 </motion.div>
             </section>
 
-            {/* Black footer with rounded top corners matching reference */}
             <footer style={{
                 background: '#050505', color: '#94a3b8',
                 padding: '48px 24px 36px',

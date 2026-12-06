@@ -11,10 +11,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
-/**
- * FIX: Removed JdbcTemplate — resume_chunks is owned by ai-screening-service's DB.
- * Keyword fallback now calls ai-screening-service via Feign: GET /internal/chunks/{resumeId}
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -22,7 +18,6 @@ public class HybridRetrievalService {
 
     private final VectorStore vectorStore;
     private final AiScreeningServiceClient aiScreeningServiceClient;
-    // FIX: JdbcTemplate REMOVED — resume_chunks is not this service's table
 
     private static final int TOP_K = 10;
     private static final int MIN_VECTOR_RESULTS = 2;
@@ -62,7 +57,7 @@ public class HybridRetrievalService {
 
     private List<Document> keywordSearch(String query, String resumeId) {
         try {
-            // FIX: Feign call to ai-screening-service which OWNS resume_chunks
+
             List<AiScreeningServiceClient.ChunkDto> chunks;
             if (resumeId == null || resumeId.isBlank()) {
                 chunks = aiScreeningServiceClient.getAllChunks();

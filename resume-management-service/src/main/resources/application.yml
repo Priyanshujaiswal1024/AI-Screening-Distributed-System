@@ -33,19 +33,14 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        # ↓ THE KEY FIX — ignore type headers from producer, deserialize to Map
         spring.json.use.type.headers: false
         spring.json.trusted.packages: "*"
-        # Target type for all consumers that declare Map<String,Object>
-        # (Spring Kafka infers the type from the @KafkaListener method signature,
-        #  so this is only needed if you use a generic listener container factory)
         spring.json.value.default.type: java.util.LinkedHashMap
 
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
-        # Don't add type headers on our outgoing messages either
         spring.json.add.type.headers: false
 eureka:
   client:
@@ -71,4 +66,4 @@ aws:
     bucket: ${AWS_S3_BUCKET:talent-intelligence-resumes-2026}
     region: ${AWS_REGION:eu-north-1}
     access-key: ${AWS_ACCESS_KEY_ID:}
-    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}

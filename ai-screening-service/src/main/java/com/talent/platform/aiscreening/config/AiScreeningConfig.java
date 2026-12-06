@@ -11,14 +11,11 @@ import org.springframework.context.annotation.Primary;
 @Configuration
 public class AiScreeningConfig {
 
-    // REMOVE this — Spring AI auto-config already provides ChatClient
-    // If you need custom config (default system prompt, advisors), use:
-
     @Bean("screeningChatClient")
-    @Primary  // mark as primary if you must keep it
+    @Primary
     public ChatClient chatClient(ChatClient.Builder builder) {
         return builder
-                // .defaultSystem("...") // optional
+
                 .build();
     }
 

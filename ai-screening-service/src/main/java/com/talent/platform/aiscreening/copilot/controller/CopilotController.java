@@ -1,7 +1,5 @@
-package com.talent.platform.aiscreening.copilot.controller;//package com.talent.platform.copilot.controller;
+package com.talent.platform.aiscreening.copilot.controller;
 
-//import com.talent.platform.copilot.dto.CopilotDtos;
-//import com.talent.platform.copilot.service.CopilotService;
 import com.talent.platform.aiscreening.copilot.dto.CopilotDtos;
 import com.talent.platform.aiscreening.copilot.service.CopilotService;
 import jakarta.validation.Valid;
@@ -18,15 +16,6 @@ public class CopilotController {
 
     private final CopilotService copilotService;
 
-    /**
-     * POST /api/v1/copilot/chat
-     *
-     * Examples:
-     *   "Find top 5 Java Spring Boot candidates for job 046cf132-..."
-     *   "Who are the best Kafka developers we have screened?"
-     *   "Generate interview questions for candidate abc123 applying to job xyz456"
-     *   "What skill gaps does candidate priyanshu@gmail.com have?"
-     */
     @PostMapping("/chat")
     public ResponseEntity<CopilotDtos.CopilotResponse> chat(
             @Valid @RequestBody CopilotRequest request,
@@ -44,7 +33,6 @@ public class CopilotController {
         return ResponseEntity.ok(response);
     }
 
-    // Inner validated request record
     record CopilotRequest(
             @NotBlank(message = "message must not be blank")
             @Size(max = 2000)

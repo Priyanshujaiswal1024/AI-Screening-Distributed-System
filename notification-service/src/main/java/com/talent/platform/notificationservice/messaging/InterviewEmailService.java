@@ -10,10 +10,6 @@ import jakarta.mail.internet.MimeMessage;
 
 import org.springframework.beans.factory.annotation.Value;
 
-/**
- * Sends beautifully designed HTML emails for interview invitations.
- * Real-world professional quality — not plain text.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -24,9 +20,6 @@ public class InterviewEmailService {
     @Value("${spring.mail.username:priyanshjais123@gmail.com}")
     private String fromAddress;
 
-    /**
-     * Send a professional HTML interview invitation email to the candidate.
-     */
     public void sendInterviewInvite(
             String candidateEmail,
             String candidateName,
@@ -64,9 +57,6 @@ public class InterviewEmailService {
         }
     }
 
-    /**
-     * Notify the recruiter when a candidate confirms or requests reschedule.
-     */
     public void sendStatusUpdateToRecruiter(
             String recruiterEmail,
             String candidateName,
@@ -94,9 +84,6 @@ public class InterviewEmailService {
         }
     }
 
-    /**
-     * Send a cancellation email to the candidate.
-     */
     public void sendCancellationEmail(
             String candidateEmail,
             String candidateName,
@@ -121,8 +108,6 @@ public class InterviewEmailService {
             log.warn("[InterviewEmailService] SMTP Provider warning on cancellation: {}. Cancellation processed for candidate={}", e.getMessage(), candidateEmail);
         }
     }
-
-    // ─────────────────────────────── HTML Templates ───────────────────────────────
 
     private String buildInterviewInviteHtml(
             String candidateName, String jobTitle, String companyName,
@@ -178,14 +163,14 @@ public class InterviewEmailService {
               <title>Interview Invitation</title>
             </head>
             <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;">
-            
+
               <!-- Wrapper -->
               <table width="100%%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 0;">
                 <tr><td align="center">
-            
+
                   <!-- Card -->
                   <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);max-width:600px;">
-            
+
                     <!-- Header Banner -->
                     <tr>
                       <td style="background:linear-gradient(135deg,#4f46e5 0%%,#7c3aed 50%%,#6366f1 100%%);padding:40px 40px 32px;text-align:center;">
@@ -198,28 +183,28 @@ public class InterviewEmailService {
                         </p>
                       </td>
                     </tr>
-            
+
                     <!-- Body -->
                     <tr>
                       <td style="padding:36px 40px;">
-            
+
                         <!-- Greeting -->
                         <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#1e293b;">
                           Dear %s, 👋
                         </p>
                         <p style="margin:0 0 28px;font-size:15px;color:#475569;line-height:1.6;">
-                          We are delighted to inform you that your resume has been reviewed and you have been 
-                          <strong style="color:#4f46e5;">shortlisted for an interview</strong> for the position below. 
+                          We are delighted to inform you that your resume has been reviewed and you have been
+                          <strong style="color:#4f46e5;">shortlisted for an interview</strong> for the position below.
                           Please review the interview details carefully.
                         </p>
-            
+
                         <!-- Position Badge -->
                         <div style="background:linear-gradient(135deg,#ede9fe,#e0e7ff);border-radius:12px;padding:20px 24px;margin-bottom:28px;border:1px solid #c7d2fe;">
                           <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#6366f1;text-transform:uppercase;letter-spacing:1px;">Position</p>
                           <p style="margin:0;font-size:20px;font-weight:700;color:#1e293b;">%s</p>
                           <p style="margin:4px 0 0;font-size:14px;color:#64748b;">%s</p>
                         </div>
-            
+
                         <!-- Interview Details Card -->
                         <div style="background:#f8fafc;border-radius:12px;padding:24px;margin-bottom:28px;border:1px solid #e2e8f0;">
                           <p style="margin:0 0 16px;font-size:13px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:1px;">📋 Interview Details</p>
@@ -245,9 +230,9 @@ public class InterviewEmailService {
                             %s
                           </table>
                         </div>
-            
+
                         %s
-            
+
                         <!-- Action Required -->
                         <div style="text-align:center;margin:32px 0 8px;">
                           <p style="margin:0 0 16px;font-size:15px;font-weight:600;color:#1e293b;">Action Required:</p>
@@ -258,10 +243,10 @@ public class InterviewEmailService {
                             ⚠️ If we do not hear from you within <strong>7 days</strong>, this invitation will automatically expire.
                           </div>
                         </div>
-            
+
                         <!-- Divider -->
                         <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0;"/>
-            
+
                         <!-- Recruiter Info -->
                         <div style="display:flex;align-items:center;">
                           <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:50%%;width:44px;height:44px;line-height:44px;text-align:center;font-size:18px;font-weight:700;color:#fff;display:inline-block;margin-right:14px;vertical-align:middle;">
@@ -272,15 +257,15 @@ public class InterviewEmailService {
                             <p style="margin:2px 0 0;font-size:13px;color:#64748b;">%s · %s</p>
                           </div>
                         </div>
-            
+
                         <p style="margin:24px 0 0;font-size:13px;color:#94a3b8;line-height:1.5;">
                           If you have any questions or need assistance, please reply to this email or contact your recruiter directly.
                           We wish you the very best for your interview! 🌟
                         </p>
-            
+
                       </td>
                     </tr>
-            
+
                     <!-- Footer -->
                     <tr>
                       <td style="background:#1e293b;padding:24px 40px;text-align:center;">
@@ -296,12 +281,12 @@ public class InterviewEmailService {
                         </p>
                       </td>
                     </tr>
-            
+
                   </table>
-            
+
                 </td></tr>
               </table>
-            
+
             </body>
             </html>
             """.formatted(

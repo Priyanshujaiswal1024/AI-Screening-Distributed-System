@@ -10,10 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * FIX: DTOs moved to InternalScreeningDtos.java — no longer inner records here.
- *      This breaks the circular import: service → controller.
- */
 @RestController
 @RequestMapping("/internal/screening-reports")
 @RequiredArgsConstructor

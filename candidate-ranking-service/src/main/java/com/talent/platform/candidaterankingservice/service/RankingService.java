@@ -8,7 +8,7 @@ import com.talent.platform.candidaterankingservice.model.ScreeningReport;
 import com.talent.platform.candidaterankingservice.repository.ScreeningReportRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-// EmbeddingModel removed — cosine similarity no longer used in RankingService
+
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class RankingService {
 
     private final ScreeningReportRepository repository;
     private final StringRedisTemplate redisTemplate;
-    // EmbeddingModel field removed — was only used for cosine similarity confidence estimation
+
     private final ResumeServiceClient resumeServiceClient;
     private final CandidateInfoClient candidateInfoClient;
     private final JobServiceClient jobServiceClient;
@@ -39,7 +39,6 @@ public class RankingService {
     private final SkillNormalizerService skillNormalizerService;
 
     private static final String RANKING_KEY = "jd:ranking:";
-    // SKILL_MATCH_THRESHOLD removed — was declared but never referenced anywhere
 
     public ScreeningReport calculateAndStoreScore(UUID jobId, UUID resumeId) {
         log.info("[RankingService] Scoring resume={} for job={}", resumeId, jobId);
@@ -74,14 +73,13 @@ public class RankingService {
                         .resumeId(resumeId)
                         .build());
 
-        // FIX 3: Fetch the candidate's skills list and perform normalized matching
         String rawCandidateSkills = "";
         try {
             rawCandidateSkills = candidateInfoClient.getCandidateSkills(resumeId);
         } catch (Exception e) {
             log.warn("[FIX] [RankingService] Failed to fetch candidate skills: {}", e.getMessage());
         }
-        
+
         List<String> resumeSkills = new ArrayList<>();
         if (rawCandidateSkills != null && !rawCandidateSkills.isBlank()) {
             for (String s : rawCandidateSkills.split(",")) {
@@ -90,19 +88,19 @@ public class RankingService {
                 }
             }
         }
-        
+
         String fullResumeText = String.join("\n\n", chunks);
-        
+
         List<Map<String, Object>> matchedList = new ArrayList<>();
         List<Map<String, Object>> missingList = new ArrayList<>();
         List<Map<String, Object>> partialList = new ArrayList<>();
-        
+
         for (String reqSkill : skills) {
             boolean isMatched = false;
             String foundAs = null;
             String section = "resume";
             SkillNormalizerService.MatchConfidence bestConfidence = SkillNormalizerService.MatchConfidence.NO_MATCH;
-            
+
             for (String resSkill : resumeSkills) {
                 SkillNormalizerService.MatchConfidence conf = skillNormalizerService.getMatchConfidence(reqSkill, resSkill);
                 if (conf != SkillNormalizerService.MatchConfidence.NO_MATCH) {
@@ -113,12 +111,12 @@ public class RankingService {
                     break;
                 }
             }
-            
+
             if (!isMatched && skillNormalizerService.resumeTextContainsSkill(reqSkill, fullResumeText)) {
                 isMatched = true;
                 foundAs = reqSkill;
                 bestConfidence = SkillNormalizerService.MatchConfidence.PARTIAL;
-                
+
                 String textLower = fullResumeText.toLowerCase();
                 String skillClean = reqSkill.toLowerCase().replaceAll("[.\\-\\s]+", "");
                 int idx = textLower.indexOf(skillClean);
@@ -136,7 +134,7 @@ public class RankingService {
                     }
                 }
             }
-            
+
             if (isMatched) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("required", reqSkill);
@@ -151,13 +149,12 @@ public class RankingService {
                 missingList.add(m);
             }
         }
-        
+
         double calculatedSkillScore = 0.0;
         if (!skills.isEmpty()) {
             calculatedSkillScore = Math.round(((double) matchedList.size() / skills.size() * 100.0) * 10.0) / 10.0;
         }
-        
-        // Build flat [{requirement, status}] array matching frontend expectations
+
         List<Map<String, Object>> flatChecklist = new ArrayList<>();
         for (Map<String, Object> m : matchedList) {
             Map<String, Object> item = new LinkedHashMap<>();
@@ -183,28 +180,22 @@ public class RankingService {
             log.error("[FIX] Checklist serialization failed", ex);
         }
 
-        // Try context-based AI screening via Ollama
         try {
             String resumeExcerpt = fullResumeText.substring(0, Math.min(2500, fullResumeText.length()));
 
-            AIScreeningServiceClient.ScreeningRequestDto screenReq = 
+            AIScreeningServiceClient.ScreeningRequestDto screenReq =
                     new AIScreeningServiceClient.ScreeningRequestDto(resumeExcerpt, jdText);
 
             log.info("[RankingService] Calling AI screening for resume={} job={}", resumeId, jobId);
             AIScreeningServiceClient.ScreeningResultDto aiResult = aiScreeningServiceClient.screenResume(screenReq);
 
             if (aiResult != null) {
-                // ──────────────────────────────────────────────────────────────────
-                // CONFIDENCE-WEIGHTED HYBRID SCORING ENGINE:
-                // • 50% Skill Math Coverage (deterministic verified skill matches)
-                // • 30% AI Vector Semantic Cosine Similarity (domain & project alignment)
-                // • 20% AI Confidence Score (extraction certainty & depth validation)
-                // ──────────────────────────────────────────────────────────────────
-                double semanticSim = aiResult.getCosineSimilarity(); // 0.0–1.0
+
+                double semanticSim = aiResult.getCosineSimilarity();
                 confidence = aiResult.getConfidenceScore() > 0 ? aiResult.getConfidenceScore() : 0.85;
 
-                double rawHybridScore = (0.50 * calculatedSkillScore) 
-                        + (0.30 * semanticSim * 100.0) 
+                double rawHybridScore = (0.50 * calculatedSkillScore)
+                        + (0.30 * semanticSim * 100.0)
                         + (0.20 * confidence * 100.0);
 
                 double hybridScore = Math.round(Math.min(100.0, Math.max(0.0, rawHybridScore)) * 10.0) / 10.0;
@@ -213,22 +204,20 @@ public class RankingService {
                         calculatedSkillScore, semanticSim, confidence, hybridScore);
 
                 matchScore = hybridScore;
-                
+
                 List<String> matchedNames = new ArrayList<>();
                 for (Map<String, Object> m : matchedList) {
                     matchedNames.add(String.valueOf(m.get("required")));
                 }
                 String strengthsText = !matchedNames.isEmpty() ? String.join(", ", matchedNames) : "None identified";
                 report.setStrengths("Matched strengths: " + strengthsText);
-                
-                // Store MISSING skills (gaps) in screening_reports.skill_gaps
+
                 List<String> missingNames = new ArrayList<>();
                 for (Map<String, Object> m : missingList) {
                     missingNames.add(String.valueOf(m.get("skill")));
                 }
                 report.setSkillGaps(missingNames.isEmpty() ? "None — all required skills matched" : String.join(", ", missingNames));
-                
-                // Construct a beautiful complete analysis text for structuredSummary
+
                 StringBuilder summaryBuilder = new StringBuilder();
                 appendSectionIfPresent(summaryBuilder, "OVERALL CANDIDATE PROFILE", aiResult.getOverallProfile());
                 appendSectionIfPresent(summaryBuilder, "EDUCATION", aiResult.getEducation());
@@ -244,10 +233,9 @@ public class RankingService {
                 report.setStructuredSummary(summaryBuilder.toString().trim());
                 report.setRequirementsChecklist(checklistJson);
 
-                // Persist hybrid scoring metadata
                 report.setSemanticScore(semanticSim);
                 report.setAiScreened(true);
-                
+
                 aiScreeningSuccess = true;
                 log.info("[RankingService] AI screening success. HybridScore={}", matchScore);
             }
@@ -255,10 +243,6 @@ public class RankingService {
             log.warn("[RankingService] AI screening service call failed: {}. Populating report from skill-match data only.", e.getMessage());
         }
 
-        // FALLBACK — AI Screening offline or timed out.
-        // Score = calculatedSkillScore (100% Java math — deterministic, always accurate).
-        // semanticScore = 0.0 (no vector similarity available without AI service).
-        // aiScreened = false — UI will render ⚠️ Rule-Based Fallback badge.
         if (!aiScreeningSuccess) {
             matchScore = calculatedSkillScore;
             confidence = 0.0;
@@ -281,7 +265,6 @@ public class RankingService {
                     missingNames.isEmpty() ? "none" : String.join(", ", missingNames)));
             report.setRequirementsChecklist(checklistJson);
 
-            // Persist fallback metadata
             report.setSemanticScore(0.0);
             report.setAiScreened(false);
 
@@ -295,7 +278,6 @@ public class RankingService {
 
         ScreeningReport saved = repository.save(report);
 
-        // Update ranking in Redis
         try {
             redisTemplate.opsForZSet().add(RANKING_KEY + jobId, resumeId.toString(), matchScore);
             meterRegistry.counter("ranking.redis.updates.total", "status", "success").increment();
@@ -304,7 +286,6 @@ public class RankingService {
             meterRegistry.counter("ranking.redis.updates.total", "status", "failed").increment();
         }
 
-        // FIX: publish status-update so resume shows as SCREENED in the UI
         try {
             kafkaTemplate.send("resume-status-updated", resumeId.toString(),
                     Map.of("resumeId", resumeId.toString(), "status", "SCREENED"));
@@ -344,12 +325,12 @@ public class RankingService {
     private void appendSectionIfPresent(StringBuilder sb, String title, AIScreeningServiceClient.ScreeningResultDto.SectionDetailDto section) {
         if (section == null || section.getDetails() == null) return;
         String details = section.getDetails().trim();
-        if (details.isEmpty() 
-                || details.equalsIgnoreCase("not mentioned") 
-                || details.equalsIgnoreCase("n/a") 
+        if (details.isEmpty()
+                || details.equalsIgnoreCase("not mentioned")
+                || details.equalsIgnoreCase("n/a")
                 || details.equalsIgnoreCase("none")
                 || details.equalsIgnoreCase("not specified")) {
-            return; // Skip section if no data was provided in resume
+            return;
         }
         int conf = (int) Math.round(section.getConfidence() * 100);
         sb.append("### ").append(title);

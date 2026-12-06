@@ -230,7 +230,7 @@ export default function CandidatesPage() {
 
     return (
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
-            {/* Header */}
+
             <div style={{ marginBottom: 20 }}>
                 <h1 className="page-title" style={{ margin: 0 }}>Candidates</h1>
                 <p style={{ fontSize: 13.5, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -238,7 +238,6 @@ export default function CandidatesPage() {
                 </p>
             </div>
 
-            {/* Search + Job Filter + Sort */}
             <div style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -307,7 +306,6 @@ export default function CandidatesPage() {
                 </button>
             </div>
 
-            {/* Candidates Table */}
             <div style={{
                 background: 'var(--bg-primary)',
                 border: '1px solid var(--border)',
@@ -464,7 +462,6 @@ export default function CandidatesPage() {
                 )}
             </div>
 
-            {/* Footer Pagination */}
             {visibleCandidates.length > 0 && (
                 <div style={{
                     display: 'flex',
@@ -514,7 +511,6 @@ export default function CandidatesPage() {
                 </div>
             )}
 
-            {/* Exact Resume + AI Evaluation Split-View */}
             <CandidateSplitModal
                 open={!!selectedGroup}
                 onClose={() => setSelectedGroup(null)}

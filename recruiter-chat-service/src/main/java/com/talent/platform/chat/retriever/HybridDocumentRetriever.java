@@ -10,19 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/**
- * Adapts HybridRetrievalService (which needs an explicit resumeId)
- * to Spring AI's DocumentRetriever contract (which only gives us a Query).
- *
- * resumeId MUST be placed into the Query context before this is invoked, e.g.:
- *
- *   Query query = Query.builder()
- *       .text(userText)
- *       .context(Map.of("resumeId", resumeId))
- *       .build();
- *
- * and passed via the ChatClient advisor param / RAG entrypoint that builds the Query.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j

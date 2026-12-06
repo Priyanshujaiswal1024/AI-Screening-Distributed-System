@@ -59,7 +59,7 @@ public class AuthController {
     public ResponseEntity<?> changePassword(
             @RequestBody Map<String, String> req,
             @RequestHeader(value = "X-User-Email", required = false) String gatewayEmail) {
-        // Use gateway-injected email if available, otherwise fall back to body field
+
         String email = gatewayEmail != null && !gatewayEmail.isBlank()
                 ? gatewayEmail
                 : req.get("email");

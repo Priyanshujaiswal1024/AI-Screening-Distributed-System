@@ -13,28 +13,12 @@ import java.util.UUID;
 @Repository
 public interface ResumeRepository extends JpaRepository<CandidateResume, UUID> {
 
-
-    /**
-     * Case-insensitive search across candidate name and email.
-     * Used by /internal/resumes/search called from recruiter-chat-service tools.
-     */
     @Query("SELECT r FROM CandidateResume r WHERE " +
             "LOWER(r.candidateName) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
             "LOWER(r.candidateEmail) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<CandidateResume> searchByNameOrEmail(@Param("query") String query);
     List<CandidateResume> findByRecruiterId(UUID recruiterId);
     List<CandidateResume> findByRecruiterIdAndArchived(UUID recruiterId, boolean archived);
-
-
-    // ── NEW: used by /internal/resumes/search ─────────────────────────────────
-    //
-    // Single query handles all filter combinations cleanly.
-    // Empty-string params are treated as "no filter" via the OR :x = '' trick.
-    // status = 'ALL' is handled at the call site by passing null here.
-    //
-    // For skill-keyword filtering (requires resume_chunks which we don't own),
-    // we fall back to name/email ILIKE — good enough for v1.
-    // When ai-screening-service passes resolvedIds, switch to the ID-based variant below.
 
     @Query("""
             SELECT r FROM CandidateResume r
@@ -53,9 +37,6 @@ public interface ResumeRepository extends JpaRepository<CandidateResume, UUID> {
             @Param("archived")  boolean archived,
             Pageable pageable
     );
-
-    // ── v2 skill search: ai-screening-service resolves IDs from resume_chunks,
-    //    passes them here. Ownership stays clean — no cross-DB join needed.
 
     @Query("""
             SELECT r FROM CandidateResume r

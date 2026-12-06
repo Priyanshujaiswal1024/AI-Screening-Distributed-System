@@ -24,16 +24,8 @@ public class JobDescriptionService {
 
     private final JobDescriptionRepository repository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
-    private final VectorStore vectorStore;       // FIX W1: embed JD into pgvector
+    private final VectorStore vectorStore;
     private final EmbeddingModel embeddingModel;
-
-//    JobDescriptionService(JobDescriptionRepository repository, KafkaTemplate<String, Object> kafkaTemplate, VectorStore vectorStore, EmbeddingModel embeddingModel)
-//    {
-//        this.repository = repository;
-//        this.kafkaTemplate = kafkaTemplate;
-//        this.embeddingModel=embeddingModel;
-//        this.vectorStore=vectorStore;
-//    };
 
     @Transactional
     public JobDescription createJob(CreateJobRequest request) {
@@ -51,7 +43,6 @@ public class JobDescriptionService {
         JobDescription saved = repository.save(jd);
         log.info("Job description created: id={} title={}", saved.getId(), saved.getTitle());
 
-        // FIX W1: embed JD text and store in pgvector for semantic search
         try {
             Map<String, Object> metadata = new HashMap<>();
             metadata.put("jobId",          saved.getId().toString());
@@ -65,10 +56,9 @@ public class JobDescriptionService {
             log.info("JD embedded and stored in pgvector: jobId={}", saved.getId());
         } catch (Exception e) {
             log.warn("Failed to embed JD {}: {}", saved.getId(), e.getMessage());
-            // Non-fatal — screening can still work via text comparison
+
         }
 
-        // FIX C2: publish Kafka event
         publishEvent("JOB_CREATED", saved.getId(), saved.getTitle(), saved.getRecruiterId());
 
         return saved;

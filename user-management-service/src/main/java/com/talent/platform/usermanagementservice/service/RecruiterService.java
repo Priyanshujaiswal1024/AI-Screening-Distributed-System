@@ -22,7 +22,7 @@ public class RecruiterService {
 
     @Transactional
     public Recruiter createProfile(CreateRecruiterRequest request) {
-        // FIX W1: business logic in service, not controller
+
         if (recruiterRepository.existsByEmail(request.getEmail())) {
             throw new IllegalStateException("Recruiter already exists: " + request.getEmail());
         }
@@ -36,7 +36,6 @@ public class RecruiterService {
 
         Recruiter saved = recruiterRepository.save(recruiter);
 
-        // FIX W2: publish Kafka event so notification-service can send welcome email
         publishEvent("RECRUITER_PROFILE_CREATED", saved.getEmail(), Map.of(
                 "recruiterId", saved.getId().toString(),
                 "companyName", saved.getCompanyName(),

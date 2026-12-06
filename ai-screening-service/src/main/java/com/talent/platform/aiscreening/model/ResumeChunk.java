@@ -28,6 +28,4 @@ public class ResumeChunk {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
-    // The embedding vector can be managed by the Spring AI PgVectorStore or directly as float[] using a converter.
-    // For compilation and simple mapping, we store the content and index.
 }

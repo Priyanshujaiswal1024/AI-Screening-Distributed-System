@@ -19,10 +19,6 @@ public class OutboxEventPublisher {
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
 
-    /**
-     * Serializes event and persists it to outbox table.
-     * Runs in existing transaction to guarantee atomic persistence with business logic.
-     */
     @Transactional(propagation = Propagation.REQUIRED)
     public void publish(String topic, String key, Map<String, Object> payload) {
         try {

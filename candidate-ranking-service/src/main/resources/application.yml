@@ -26,10 +26,8 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        # Accept both resume-parsed (Map) and any typed events
         spring.json.trusted.packages: "com.talent.platform.*"
         spring.json.use.type.headers: false
-        # Default to Map — ResumeParsedConsumer reads as Map<String,Object>
         spring.json.value.default.type: java.util.HashMap
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer

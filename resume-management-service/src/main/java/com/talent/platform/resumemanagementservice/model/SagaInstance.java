@@ -13,10 +13,10 @@ public class SagaInstance {
     private UUID resumeId;
 
     @Column(name = "status", nullable = false)
-    private String status; // STARTED, PARSING, PARSED, SCREENING, SCREENED, COMPLETED, FAILED, COMPENSATING, COMPENSATED
+    private String status;
 
     @Column(name = "current_step", nullable = false)
-    private String currentStep; // UPLOAD, PARSE, SCREEN, RANK
+    private String currentStep;
 
     @Column(name = "file_url", nullable = false, length = 512)
     private String fileUrl;
@@ -49,7 +49,6 @@ public class SagaInstance {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // Getters and Setters
     public UUID getResumeId() { return resumeId; }
     public void setResumeId(UUID resumeId) { this.resumeId = resumeId; }
 

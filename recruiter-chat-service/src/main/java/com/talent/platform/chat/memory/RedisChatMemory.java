@@ -1,4 +1,4 @@
-package com.talent.platform.chat.memory;//package main.java.com.talent.platform.chat.memory;
+package com.talent.platform.chat.memory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,7 +22,7 @@ public class RedisChatMemory implements ChatMemory {
 
     private static final String KEY_PREFIX = "chat:memory:";
     private static final Duration TTL = Duration.ofHours(24);
-    private static final int MAX_MESSAGES = 40; // sliding window
+    private static final int MAX_MESSAGES = 40;
 
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
@@ -38,7 +38,7 @@ public class RedisChatMemory implements ChatMemory {
                         "content", msg.getText()
                 ));
             }
-            // Sliding window — keep last MAX_MESSAGES only
+
             if (current.size() > MAX_MESSAGES) {
                 current = current.subList(current.size() - MAX_MESSAGES, current.size());
             }

@@ -20,7 +20,7 @@ public class EmailService {
     public void send(String to, String subject, String body) {
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setFrom(fromAddress);  // from env var, not hardcoded
+            msg.setFrom(fromAddress);
             msg.setTo(to);
             msg.setSubject(subject);
             msg.setText(body);

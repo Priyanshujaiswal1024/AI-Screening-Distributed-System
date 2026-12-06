@@ -1,7 +1,5 @@
 package com.talent.platform.aiscreening.service;
 
-
-
 import com.fasterxml.jackson.databind.JsonNode;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,15 +22,11 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
-
-
 @Service
 
 @Slf4j
 
 public class OllamaScreeningService {
-
-
 
     private final ChatClient chatClient;
 
@@ -41,8 +35,6 @@ public class OllamaScreeningService {
     private final EmbeddingModel embeddingModel;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-
-
 
     public OllamaScreeningService(
 
@@ -59,8 +51,6 @@ public class OllamaScreeningService {
         this.embeddingModel = embeddingModel;
 
     }
-
-
 
     public List<String> extractSkills(String resumeText) {
 
@@ -89,13 +79,9 @@ public class OllamaScreeningService {
                 RESUME TEXT:
                 """ + (resumeText != null ? resumeText : "");
 
-
-
         try {
 
             log.info("[FIX] [Screening] Sending skill extraction prompt to Groq API");
-
-
 
             log.info("[FIX] [OllamaScreening] Sending skill extraction prompt to Ollama");
 
@@ -107,15 +93,11 @@ public class OllamaScreeningService {
 
                     .content();
 
-
-
             if (response == null || response.isBlank()) {
 
                 return Collections.emptyList();
 
             }
-
-
 
             String clean = response.replaceAll("```json|```", "").trim();
 
@@ -129,13 +111,9 @@ public class OllamaScreeningService {
 
             }
 
-
-
             JsonNode node = objectMapper.readTree(clean);
 
             Set<String> allRawSkills = new LinkedHashSet<>();
-
-            
 
             addSkillsFromNode(node, "extracted_skills", allRawSkills);
 
@@ -144,8 +122,6 @@ public class OllamaScreeningService {
             addSkillsFromNode(node, "skills_from_internship", allRawSkills);
 
             addSkillsFromNode(node, "skills_from_skills_section", allRawSkills);
-
-
 
             List<String> deduplicatedSkills = new ArrayList<>();
 
@@ -161,8 +137,6 @@ public class OllamaScreeningService {
 
             }
 
-
-
             log.info("[FIX] [OllamaScreening] Extracted and normalized skills: {}", deduplicatedSkills);
 
             return deduplicatedSkills;
@@ -176,8 +150,6 @@ public class OllamaScreeningService {
         }
 
     }
-
-
 
     private void addSkillsFromNode(JsonNode parent, String fieldName, Set<String> target) {
 
@@ -199,8 +171,6 @@ public class OllamaScreeningService {
 
     }
 
-
-
     public ScreeningResult screenResume(ScreeningRequest request) {
 
         String resumeSample = request.getResumeText() != null
@@ -208,8 +178,6 @@ public class OllamaScreeningService {
                 ? request.getResumeText().substring(0, Math.min(2500, request.getResumeText().length()))
 
                 : "";
-
-
 
         String jobDescription = request.getJobDescription() != null ? request.getJobDescription() : "";
         String prompt = """
@@ -246,13 +214,9 @@ public class OllamaScreeningService {
                 - Return ONLY the raw JSON object, no markdown ticks, no extra conversational text
                 """;
 
-
-
         ScreeningResult result = new ScreeningResult();
 
         boolean parsedSuccessfully = false;
-
-
 
         for (int attempt = 1; attempt <= 2; attempt++) {
 
@@ -265,8 +229,6 @@ public class OllamaScreeningService {
                         .call()
 
                         .content();
-
-
 
                 if (response != null && !response.isBlank()) {
 
@@ -281,8 +243,6 @@ public class OllamaScreeningService {
                         clean = clean.substring(start, end + 1);
 
                     }
-
-
 
                     try {
 
@@ -326,8 +286,6 @@ public class OllamaScreeningService {
 
         }
 
-
-
         if (!parsedSuccessfully) {
 
             result.setMatchScore(75.0);
@@ -366,10 +324,6 @@ public class OllamaScreeningService {
 
         }
 
-
-
-        // Compute Semantic Cosine Similarity between JD and Resume
-
         try {
 
             if (embeddingModel != null && request.getJobDescription() != null && request.getResumeText() != null) {
@@ -396,13 +350,9 @@ public class OllamaScreeningService {
 
         }
 
-
-
         return result;
 
     }
-
-
 
     private double calculateCosineSimilarity(float[] a, float[] b) {
 

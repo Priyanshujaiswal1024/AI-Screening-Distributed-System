@@ -1,4 +1,4 @@
-package com.talent.platform.chat.dto;//package main.java.com.talent.platform.chat.dto;
+package com.talent.platform.chat.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -13,12 +13,12 @@ import java.util.UUID;
 @NoArgsConstructor
 public class ChatRequest {
 
-    private UUID jobId;      // optional
-    private UUID resumeId;   // optional — triggers RAG when present
+    private UUID jobId;
+    private UUID resumeId;
 
-    @NotBlank(message = "message must not be blank")  // FIX #6
+    @NotBlank(message = "message must not be blank")
     @Size(max = 4000, message = "message too long")
     private String message;
 
-    private String conversationId; // optional — server generates one if absent
+    private String conversationId;
 }

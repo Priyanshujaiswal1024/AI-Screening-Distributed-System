@@ -22,7 +22,6 @@ public class Recruiter {
     @Column(name = "company_name", nullable = false)
     private String companyName;
 
-    // FIX W3: added missing profile fields
     @Column(name = "full_name")
     private String fullName;
 

@@ -15,7 +15,6 @@ const STATUS_META = {
     FAILED:   { label: 'Failed',   dot: 'var(--rose)' },
 }
 
-/* ── Custom telemetry tooltip ── */
 function TelemetryTooltip({ active, payload, label }) {
     if (!active || !payload?.length) return null
     return (
@@ -76,7 +75,6 @@ export default function AnalyticsPage() {
         .slice(0, 6)
     const maxJobResumes = Math.max(1, ...resumesByJob.map(j => j.resumes))
 
-    // Daily upload & screened throughput over the last 7 days
     const telemetryTrend = Array.from({ length: 7 }, (_, i) => {
         const d = new Date()
         d.setDate(d.getDate() - (6 - i))
@@ -101,7 +99,7 @@ export default function AnalyticsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
-            {/* Page header */}
+
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Analytics</h1>
@@ -122,7 +120,6 @@ export default function AnalyticsPage() {
                 </div>
             </div>
 
-            {/* Compact stat row — numbers only */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
                 {STATS.map(s => (
                     <div key={s.label} className="card" style={{ padding: 20, borderTop: `3px solid ${s.accent}` }}>
@@ -137,10 +134,8 @@ export default function AnalyticsPage() {
                 ))}
             </div>
 
-            {/* Primary Telemetry Moment + Secondary Breakdown */}
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: 16, alignItems: 'stretch' }}>
 
-                {/* One bright telemetry chart moment */}
                 <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
                         <div>
@@ -215,10 +210,8 @@ export default function AnalyticsPage() {
                     </div>
                 </div>
 
-                {/* Secondary breakdown: quiet ranked list + status bars */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-                    {/* Pipeline status breakdown */}
                     <div className="card" style={{ padding: 20 }}>
                         <h3 className="section-heading" style={{ marginBottom: 16 }}>
                             Pipeline status
@@ -246,7 +239,6 @@ export default function AnalyticsPage() {
                         </div>
                     </div>
 
-                    {/* Candidates per job list */}
                     <div className="card" style={{ padding: 20, flex: 1 }}>
                         <h3 className="section-heading" style={{ marginBottom: 16 }}>
                             Candidates by role

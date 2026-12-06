@@ -24,7 +24,7 @@ public class OutboxEvent {
     private String payload;
 
     @Column(name = "status", nullable = false)
-    private String status; // PENDING, SENT, FAILED
+    private String status;
 
     @Column(name = "retry_count", nullable = false)
     private int retryCount;
@@ -52,7 +52,6 @@ public class OutboxEvent {
         this.payload = payload;
     }
 
-    // Getters and Setters
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 

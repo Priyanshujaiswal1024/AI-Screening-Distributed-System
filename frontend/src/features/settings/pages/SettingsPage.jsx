@@ -70,7 +70,6 @@ export default function SettingsPage() {
         retry: false,
     })
 
-    /* ── Profile form ── */
     const { register: regP, handleSubmit: submitP, reset: resetP } = useForm({
         defaultValues: { email: email || '', fullName: fullName || '', companyName: '', phone: '' },
     })
@@ -117,14 +116,12 @@ export default function SettingsPage() {
         onError: (err) => toast.error(err.response?.data?.message || 'Update failed'),
     })
 
-    /* ── Send OTP for password reset ── */
     const sendOtpMut = useMutation({
         mutationFn: () => authApi.forgotPassword(email),
         onSuccess: () => toast.success(`OTP sent to ${email} ✓`),
         onError: (err) => toast.error(err.response?.data?.message || 'Failed to send OTP'),
     })
 
-    /* ── Password form ── */
     const { register: regW, handleSubmit: submitW, formState: { errors: errW }, reset: resetW, watch } = useForm()
     const newPwd = watch('newPassword')
 
@@ -147,7 +144,6 @@ export default function SettingsPage() {
                 </div>
             </div>
 
-            {/* Tab nav */}
             <div style={{
                 display: 'flex', gap: 2, marginBottom: 24,
                 borderBottom: '1px solid var(--border)', paddingBottom: 0,
@@ -174,10 +170,10 @@ export default function SettingsPage() {
                     transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                     style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
                 >
-                    {/* ── Profile tab ── */}
+
                     {activeTab === 'profile' && (
                         <>
-                            {/* User identity card */}
+
                             <div className="card" style={{ padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
                                 <div style={{
                                     width: 52, height: 52, borderRadius: 13,
@@ -251,7 +247,6 @@ export default function SettingsPage() {
                         </>
                     )}
 
-                    {/* ── Security tab ── */}
                     {activeTab === 'security' && (
                         <SectionCard
                             title="Change password"
@@ -267,10 +262,10 @@ export default function SettingsPage() {
                                     <Zap size={13} style={{ color: '#2563eb', flexShrink: 0 }} />
                                     <span>Send an OTP to your email to verify password reset.</span>
                                 </div>
-                                <button 
-                                    type="button" 
-                                    onClick={() => sendOtpMut.mutate()} 
-                                    className="btn-primary" 
+                                <button
+                                    type="button"
+                                    onClick={() => sendOtpMut.mutate()}
+                                    className="btn-primary"
                                     style={{ padding: '6px 12px', fontSize: 11, flexShrink: 0 }}
                                     disabled={sendOtpMut.isPending}
                                 >
@@ -318,7 +313,6 @@ export default function SettingsPage() {
                         </SectionCard>
                     )}
 
-                    {/* ── Appearance tab ── */}
                     {activeTab === 'appearance' && (
                         <SectionCard
                             title="Appearance"

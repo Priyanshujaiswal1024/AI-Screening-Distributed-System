@@ -1,4 +1,3 @@
-// LoginRequestDto.java
 package com.talent.platform.authenticationservice.dto;
 
 import jakarta.validation.constraints.*;

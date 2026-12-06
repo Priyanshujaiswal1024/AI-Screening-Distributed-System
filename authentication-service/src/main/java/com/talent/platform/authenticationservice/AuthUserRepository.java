@@ -1,4 +1,4 @@
-package com.talent.platform.authenticationservice;//package com.talent.platform.authenticationservice.repository;
+package com.talent.platform.authenticationservice;
 
 import com.talent.platform.authenticationservice.model.AuthUser;
 import org.springframework.data.jpa.repository.JpaRepository;

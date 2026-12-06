@@ -17,9 +17,9 @@ public class AiScreeningServiceClientFallbackFactory implements FallbackFactory<
         return new AiScreeningServiceClient() {
             @Override
             public List<ChunkDto> getResumeChunks(String resumeId) {
-                log.warn("[Fallback] Failed to retrieve chunks for resume={}: {}. Executing local fallback (returning empty chunk list).", 
+                log.warn("[Fallback] Failed to retrieve chunks for resume={}: {}. Executing local fallback (returning empty chunk list).",
                         resumeId, cause.getMessage());
-                // Fallback returns empty list so the RAG pipeline continues with empty context instead of failing
+
                 return new ArrayList<>();
             }
 

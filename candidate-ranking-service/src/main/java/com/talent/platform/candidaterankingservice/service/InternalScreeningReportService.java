@@ -10,10 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * FIX: Import changed from InternalScreeningReportController.* to InternalScreeningDtos.*
- *      JdbcTemplate is CORRECT here — screening_reports is THIS service's own table.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -26,7 +22,6 @@ public class InternalScreeningReportService {
 
         int safeTopN = Math.min(Math.max(topN, 1), 20);
 
-        // FIX: candidate_name and candidate_email now exist (ScreeningReport @Transient removed)
         String sql = """
                 SELECT
                     resume_id, candidate_name, candidate_email,

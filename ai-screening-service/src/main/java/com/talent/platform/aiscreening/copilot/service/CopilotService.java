@@ -16,12 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * FIX: Added @Qualifier("recruiterTools") on ToolCallback[] constructor param.
- *      Without this, Spring cannot resolve which ToolCallback[] bean to inject
- *      and throws NoSuchBeanDefinitionException at startup.
- *      @RequiredArgsConstructor removed — Lombok cannot generate @Qualifier on constructor params.
- */
 @Service
 @Slf4j
 public class CopilotService {
@@ -34,7 +28,7 @@ public class CopilotService {
     public CopilotService(
             ChatClient chatClient,
             ChatMemory chatMemory,
-            @Qualifier("recruiterTools") ToolCallback[] recruiterTools,  // FIX
+            @Qualifier("recruiterTools") ToolCallback[] recruiterTools,
             MeterRegistry meterRegistry
     ) {
         this.chatClient      = chatClient;
@@ -45,7 +39,7 @@ public class CopilotService {
 
     private static final String COPILOT_SYSTEM = """
             You are a Talent Intelligence AI Copilot — an expert recruiter assistant.
-            
+
             You have access to these tools:
             - searchResumes: find candidates by skill, name, or status
             - getRankedCandidates: get top candidates for a specific job
@@ -53,17 +47,17 @@ public class CopilotService {
             - analyzeSkillGaps: check which skills a candidate has or lacks
             - generateCandidateSummary: produce executive summary + hiring recommendation
             - generateInterviewQuestions: create targeted interview questions
-            
+
             WORKFLOW:
             When the recruiter asks to "find top candidates for job X":
               1. Call getRankedCandidates with the jobId
               2. For each top candidate, call generateCandidateSummary
               3. Synthesize a final ranked list with recommendations
-            
+
             When the recruiter asks about skills:
               1. Call analyzeSkillGaps with relevant skills
               2. Report matched vs missing clearly
-            
+
             Rules:
             - Always use tools to get real data — never invent candidate names or scores
             - Present data in a clear, recruiter-friendly format

@@ -8,14 +8,6 @@ import org.springframework.context.annotation.Bean;
 
 import java.util.concurrent.TimeUnit;
 
-/**
- * Shared Feign client configuration for ai-screening-service.
- *
- * - connectTimeout: 3 s  — fail fast if service is unreachable
- * - readTimeout:    5 s  — resume-management-service endpoints are DB reads, should be <1 s
- * - ErrorDecoder: translates 4xx/5xx into typed exceptions so the caller
- *   can fall back gracefully rather than receiving a raw FeignException.
- */
 @Slf4j
 public class FeignClientConfig {
 
@@ -42,7 +34,6 @@ public class FeignClientConfig {
         };
     }
 
-    /** Thrown when the downstream /metadata or /status endpoint returns 404. */
     public static class ResumeNotFoundException extends RuntimeException {
         public ResumeNotFoundException(String msg) { super(msg); }
     }

@@ -33,7 +33,7 @@ public class CandidateResume {
     private String fileUrl;
 
     @Column(nullable = false)
-    private String status; // UPLOADED, PARSED, SCREENED, FAILED
+    private String status;
 
     @Column(name = "job_id")
     private UUID jobId;

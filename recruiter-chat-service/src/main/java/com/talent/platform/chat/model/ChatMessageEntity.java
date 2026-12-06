@@ -1,4 +1,4 @@
-package com.talent.platform.chat.model;//package main.java.com.talent.platform.chat.model;
+package com.talent.platform.chat.model;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -23,7 +23,7 @@ public class ChatMessageEntity {
     private String sessionId;
 
     @Column(nullable = false)
-    private String role; // "USER" or "ASSISTANT"
+    private String role;
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
@@ -31,7 +31,6 @@ public class ChatMessageEntity {
     @Column(nullable = false)
     private LocalDateTime timestamp;
 
-    // FIX #12: Added for auditability — query all messages for a job or resume
     @Column
     private UUID jobId;
 

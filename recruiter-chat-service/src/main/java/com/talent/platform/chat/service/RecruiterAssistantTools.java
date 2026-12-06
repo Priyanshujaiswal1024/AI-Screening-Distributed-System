@@ -10,15 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
-/**
- * UPGRADED RecruiterAssistantTools
- *
- * ANTI-HALLUCINATION DESIGN:
- * - Every tool fetches REAL data from backend services
- * - Tool responses are structured so the LLM cannot inject fake data
- * - No nested LLM calls inside tools (eliminates drift)
- * - All formatting is deterministic — LLM only adds context/narrative around real facts
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -30,10 +21,6 @@ public class RecruiterAssistantTools {
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
-    // ─────────────────────────────────────────────────────────────
-    // Helper: parameter validation
-    // ─────────────────────────────────────────────────────────────
-
     private boolean isInvalidParam(String value) {
         return value == null || value.isBlank()
                 || value.equalsIgnoreCase("null")
@@ -41,15 +28,11 @@ public class RecruiterAssistantTools {
                 || value.equalsIgnoreCase("unknown");
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // Helper: resolve jobId from title or UUID string
-    // ─────────────────────────────────────────────────────────────
-
     private String resolveJobId(String jobIdOrTitle) {
         if (isInvalidParam(jobIdOrTitle)) {
             java.util.UUID activeJobId = ChatContextHolder.getJobId();
             if (activeJobId != null) return activeJobId.toString();
-            // Fallback: use the first available job
+
             try {
                 String jobsJson = jobServiceClient.getAllJobs();
                 JsonNode root = mapper.readTree(jobsJson);
@@ -61,12 +44,12 @@ public class RecruiterAssistantTools {
             }
             return null;
         }
-        // Try UUID first
+
         try {
             java.util.UUID.fromString(jobIdOrTitle);
             return jobIdOrTitle;
         } catch (IllegalArgumentException ignored) { }
-        // Try fuzzy title match
+
         try {
             String jobsJson = jobServiceClient.getAllJobs();
             JsonNode root = mapper.readTree(jobsJson);
@@ -78,7 +61,7 @@ public class RecruiterAssistantTools {
                         return node.path("id").asText();
                     }
                 }
-                // Still not found — return first job's id
+
                 if (root.size() > 0) {
                     log.warn("[Tools] Could not resolve jobId from title '{}', using first available job", jobIdOrTitle);
                     return root.get(0).path("id").asText();
@@ -89,10 +72,6 @@ public class RecruiterAssistantTools {
         }
         return jobIdOrTitle;
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // Helper: resolve resumeId from name or UUID string
-    // ─────────────────────────────────────────────────────────────
 
     private String resolveResumeId(String resumeIdOrName) {
         if (isInvalidParam(resumeIdOrName)) {
@@ -114,10 +93,6 @@ public class RecruiterAssistantTools {
         }
         return resumeIdOrName;
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // Formatters — deterministic, no AI involvement
-    // ─────────────────────────────────────────────────────────────
 
     private String formatCandidates(String json) {
         if (json == null || json.isBlank()) return "No candidates found in the system.";
@@ -171,7 +146,6 @@ public class RecruiterAssistantTools {
                 sb.append(String.format("- Strengths: %s\n", strengths));
                 sb.append(String.format("- Missing Skills: %s\n", skillGaps));
 
-                // Embed checklist if available
                 String checklistJson = node.path("requirementsChecklist").asText("");
                 if (!checklistJson.isBlank() && !checklistJson.equals("[]")) {
                     try {
@@ -188,7 +162,7 @@ public class RecruiterAssistantTools {
                 }
 
                 if (!summary.isBlank() && summary.length() > 10) {
-                    // Truncate very long summary for tool output readability
+
                     String brief = summary.length() > 300 ? summary.substring(0, 300) + "..." : summary;
                     sb.append(String.format("- Summary: %s\n", brief));
                 }
@@ -246,10 +220,6 @@ public class RecruiterAssistantTools {
             return json;
         }
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // TOOLS
-    // ─────────────────────────────────────────────────────────────
 
     @Tool(description = """
             Retrieve the TOP ranked candidates for a job. Use this when recruiter asks:
@@ -349,11 +319,11 @@ public class RecruiterAssistantTools {
             String resolvedResumeId = resolveResumeId(candidateNameOrId);
 
             if (resolvedResumeId != null && resolvedJobId != null) {
-                // Single candidate report
+
                 String report = screeningServiceClient.getCandidateReport(resolvedResumeId, resolvedJobId);
                 return "=== SCREENING REPORT ===\n" + report;
             } else if (resolvedJobId != null) {
-                // Full job rankings
+
                 return formatRankings(screeningServiceClient.getRankings(resolvedJobId, 0.0, 20));
             } else {
                 return "Please specify a job title or ID to retrieve rankings.";
@@ -385,16 +355,15 @@ public class RecruiterAssistantTools {
             String profileSummary = screeningServiceClient.getCandidateReport(resolvedResumeId, resolvedJobId);
             String jobDetails     = jobServiceClient.getJobDetails(resolvedJobId);
 
-            // Return structured data — let the LLM generate questions ONLY from this real context
             return String.format("""
                     === DATA FOR INTERVIEW QUESTION GENERATION ===
-                    
+
                     CANDIDATE SCREENING REPORT (verified from database):
                     %s
-                    
+
                     JOB DESCRIPTION (verified from database):
                     %s
-                    
+
                     INSTRUCTION: Generate 5-7 targeted technical interview questions based ONLY
                     on the above real candidate data and job requirements. For each question include:
                     1. The question text

@@ -32,8 +32,7 @@ export const resumesApi = {
         if (candidateEmail) form.append('candidateEmail', candidateEmail)
 
         return api.post(endpoints.resumes.upload, form)
-        // NOTE: do NOT set Content-Type manually for multipart —
-        // axios sets it automatically with the correct boundary
+
     },
 
     uploadBulk: (files, recruiterId, jobId, onProgress) => {
@@ -44,7 +43,7 @@ export const resumesApi = {
 
         return api.post(endpoints.resumes.uploadBulk, form, {
             onUploadProgress: onProgress,
-            // NOTE: no Content-Type header — axios handles multipart boundary automatically
+
         })
     },
 }

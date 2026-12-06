@@ -17,7 +17,6 @@ public class ScreeningResult {
     private String explanation;
     private List<RequirementMatch> requirementsChecklist;
 
-    // Bug 3 - Complete Analysis Fields
     private SectionDetail education;
     private SectionDetail experience;
     private SectionDetail projects;
@@ -39,7 +38,7 @@ public class ScreeningResult {
     @AllArgsConstructor
     public static class RequirementMatch {
         private String requirement;
-        private String status; // "Matched" or "Unmatched"
+        private String status;
     }
 }
 

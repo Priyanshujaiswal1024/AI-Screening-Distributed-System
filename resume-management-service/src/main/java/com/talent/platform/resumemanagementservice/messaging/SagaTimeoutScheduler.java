@@ -26,7 +26,7 @@ public class SagaTimeoutScheduler {
             "STARTED", "PARSING", "PARSED", "SCREENING", "RANKING"
     );
 
-    @Scheduled(fixedDelay = 10000) // Scan every 10 seconds
+    @Scheduled(fixedDelay = 10000)
     @Transactional
     public void scanAndHandleTimeouts() {
         LocalDateTime now = LocalDateTime.now();
@@ -34,7 +34,7 @@ public class SagaTimeoutScheduler {
 
         if (!timedOutSagas.isEmpty()) {
             log.warn("[FIX] [SagaTimeoutScheduler] Found {} timed out Saga transactions to evaluate.", timedOutSagas.size());
-            
+
             for (SagaInstance saga : timedOutSagas) {
                 String currentStep = saga.getCurrentStep();
                 if (currentStep != null) {
@@ -42,8 +42,7 @@ public class SagaTimeoutScheduler {
                 } else {
                     currentStep = "";
                 }
-                
-                // If currentStep is SCREENED or COMPLETED:
+
                 if ("SCREENED".equals(currentStep) || "COMPLETED".equals(currentStep) || "COMPLETED".equals(saga.getStatus())) {
                     saga.setStatus("COMPLETED");
                     sagaInstanceRepository.save(saga);
@@ -51,7 +50,6 @@ public class SagaTimeoutScheduler {
                     continue;
                 }
 
-                // Check resume status in candidate_resumes table
                 var resumeOpt = resumeRepository.findById(saga.getResumeId());
                 if (resumeOpt.isPresent()) {
                     String resumeStatus = resumeOpt.get().getStatus();
@@ -76,23 +74,21 @@ public class SagaTimeoutScheduler {
                     }
                 }
 
-                // Genuine timeout
                 log.warn("[FIX] [SagaTimeoutScheduler] Genuine timeout detected. Saga for resumeId={} timed out in step={} (timeoutAt={})",
                         saga.getResumeId(), saga.getCurrentStep(), saga.getTimeoutAt());
 
                 try {
-                    // Update main CandidateResume status to FAILED
+
                     resumeOpt.ifPresent(resume -> {
                         resume.setStatus("FAILED");
                         resumeRepository.save(resume);
                         log.info("[FIX] [SagaTimeoutScheduler] Updated CandidateResume status to FAILED for resumeId={}", saga.getResumeId());
                     });
 
-                    // Trigger Saga rollback/compensation
                     sagaOrchestrator.compensateSaga(saga.getResumeId());
 
                 } catch (Exception e) {
-                    log.error("[FIX] [SagaTimeoutScheduler] Failed to handle timeout for resumeId={}: {}", 
+                    log.error("[FIX] [SagaTimeoutScheduler] Failed to handle timeout for resumeId={}: {}",
                             saga.getResumeId(), e.getMessage(), e);
                 }
             }

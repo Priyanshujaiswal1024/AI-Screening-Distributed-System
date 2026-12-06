@@ -17,9 +17,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final RecruiterService recruiterService; // FIX W1: service layer
+    private final RecruiterService recruiterService;
 
-    // Called by auth-service after successful registration via Kafka consumer
     @PostMapping
     public ResponseEntity<?> createProfile(
             @Valid @RequestBody CreateRecruiterRequest request) {

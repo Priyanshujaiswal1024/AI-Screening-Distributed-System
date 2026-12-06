@@ -1,6 +1,5 @@
 package com.talent.platform.resumemanagementservice.config;
 
-//import com.talent.platform.candidaterankingservice.config.GatewayHeaderAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;

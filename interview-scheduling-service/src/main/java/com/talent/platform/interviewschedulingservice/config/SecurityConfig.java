@@ -23,7 +23,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Candidate confirm/reschedule links are public (accessed via email link)
+
                 .requestMatchers("/api/v1/interviews/*/confirm").permitAll()
                 .requestMatchers("/api/v1/interviews/*/reschedule").permitAll()
                 .requestMatchers("/actuator/**").permitAll()

@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.rag.Query;
-import org.springframework.ai.rag.postretrieval.ranking.DocumentRanker; // M6 package
+import org.springframework.ai.rag.postretrieval.ranking.DocumentRanker;
 import org.springframework.stereotype.Service;
 
 import java.util.*;

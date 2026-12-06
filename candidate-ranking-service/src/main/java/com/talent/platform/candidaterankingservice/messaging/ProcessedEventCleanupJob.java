@@ -16,7 +16,7 @@ public class ProcessedEventCleanupJob {
 
     private final ProcessedEventRepository repository;
 
-    @Scheduled(cron = "0 0 2 * * ?") // Every day at 2:00 AM
+    @Scheduled(cron = "0 0 2 * * ?")
     @Transactional
     public void cleanupOldEvents() {
         LocalDateTime threshold = LocalDateTime.now().minusDays(7);

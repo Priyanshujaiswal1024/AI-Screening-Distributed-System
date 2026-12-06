@@ -33,7 +33,6 @@ public class ResumeController {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     );
 
-    // Keep the old single-file endpoint working (frontend already calls this) ─
     @PostMapping("/upload")
     @Transactional
     public ResponseEntity<?> uploadResume(
@@ -50,7 +49,6 @@ public class ResumeController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(result);
     }
 
-    // NEW: bulk upload — accepts multiple files in one multipart request ─────
     @PostMapping("/upload-bulk")
     @Transactional
     public ResponseEntity<?> uploadResumesBulk(
@@ -104,7 +102,7 @@ public class ResumeController {
 
         Timer.Sample sample = Timer.start(meterRegistry);
         try {
-            // FIX 7: Duplicate detection by email + jobId
+
             if (candidateEmail != null && !candidateEmail.isBlank() && !candidateEmail.equals("unknown@email.com") && jobId != null) {
                 List<CandidateResume> existing = resumeRepository.findByCandidateEmailAndJobIdAndStatus(candidateEmail, jobId, "SCREENED");
                 if (existing != null && !existing.isEmpty()) {
@@ -205,15 +203,13 @@ public class ResumeController {
         return resumeRepository.findById(id)
                 .map(resume -> {
                     try {
-                        // 1. Delete S3 file
+
                         storageService.delete(resume.getFileUrl());
                         log.info("[ResumeController] Deleted S3 file for resume {}", id);
 
-                        // 2. Publish resume-deleted Kafka event
                         eventPublisher.publishResumeDeleted(id);
                         log.info("[ResumeController] Published resume-deleted event for resume {}", id);
 
-                        // 3. Delete database record
                         resumeRepository.delete(resume);
                         log.info("[ResumeController] Deleted CandidateResume record {} from database", id);
 

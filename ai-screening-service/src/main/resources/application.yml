@@ -30,10 +30,6 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        # CRITICAL FIX: do NOT set default.type to a class — consumer methods declare Map<String,Object>
-        # Spring Kafka infers the target type from the @KafkaListener method signature.
-        # Setting default.type to ResumeUploadedEvent caused MismatchedInputException
-        # on every message → 3 retries → DLT → pipeline never progressed to SCREENED.
         spring.json.trusted.packages: "*"
         spring.json.use.type.headers: false
         spring.json.value.default.type: java.util.LinkedHashMap
@@ -53,7 +49,7 @@ spring:
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
-        enabled: ${USE_OLLAMA_CHAT:false} # Set true only if running 100% offline without internet
+        enabled: ${USE_OLLAMA_CHAT:false}
         model: ${OLLAMA_CHAT_MODEL:qwen2.5:1.5b}
       embedding:
         enabled: true
@@ -63,13 +59,13 @@ spring:
       base-url: ${GROQ_BASE_URL:https://api.groq.com/openai}
       api-key: ${GROQ_API_KEY_SCREENING:${GROQ_API_KEY:}}
       chat:
-        enabled: ${USE_OPENAI_CHAT:true} # Default = Groq Cloud (Ultra-fast 0.3s response)
+        enabled: ${USE_OPENAI_CHAT:true}
         options:
           model: ${GROQ_MODEL_SCREENING:${GROQ_MODEL:llama-3.3-70b-versatile}}
           max-tokens: 2048
           temperature: 0.1
       embedding:
-        enabled: false # Embeddings always handled locally/efficiently via nomic-embed-text
+        enabled: false
 
     vectorstore:
       pgvector:
@@ -134,4 +130,4 @@ aws:
     bucket: ${AWS_S3_BUCKET:talent-intelligence-resumes-2026}
     region: ${AWS_REGION:eu-north-1}
     access-key: ${AWS_ACCESS_KEY_ID:}
-    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}

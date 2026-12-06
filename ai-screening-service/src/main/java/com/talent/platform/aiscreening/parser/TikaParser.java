@@ -16,20 +16,10 @@ public class TikaParser {
     private final Tika tika = new Tika();
     private final S3DownloadService s3DownloadService;
 
-    /**
-     * Parses a resume file from its S3 URL.
-     *
-     * Flow:
-     *   S3 URL (stored in DB)
-     *       → S3DownloadService downloads raw bytes as InputStream
-     *       → Apache Tika reads the stream and extracts plain text
-     *       → plain text returned for chunking + embedding
-     */
     public String parse(String fileUrl) {
         log.info("[TikaParser] Parsing file from URL: {}", fileUrl);
         try {
-            // Download the actual PDF/DOCX bytes from S3 using AWS SDK
-            // (NOT new URL().openStream() which fails on private buckets)
+
             try (InputStream stream = s3DownloadService.downloadAsStream(fileUrl)) {
                 String text = tika.parseToString(stream);
                 log.info("[TikaParser] Extracted {} characters from file", text.length());

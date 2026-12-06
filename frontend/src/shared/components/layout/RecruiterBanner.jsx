@@ -13,7 +13,7 @@ export default function RecruiterBanner() {
           <AlertCircle className="h-5 w-5 text-yellow-500" />
         </div>
         <div className="flex-1 text-sm text-yellow-700 dark:text-yellow-400">
-          <span className="font-semibold mr-1">Note to Recruiters:</span> 
+          <span className="font-semibold mr-1">Note to Recruiters:</span>
           This application runs on a distributed microservices architecture. To optimize cloud costs on AWS EKS, backend microservices may be sleeping or services may be stopped. If the live demo is unresponsive, please check the source code on GitHub.
         </div>
         <div className="flex-shrink-0 flex items-center gap-2">

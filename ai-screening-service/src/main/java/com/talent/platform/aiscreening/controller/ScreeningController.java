@@ -27,7 +27,7 @@ public class ScreeningController {
         if (request.getJobDescription() == null || request.getJobDescription().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        
+
         ScreeningResult result = screeningService.screenResume(request);
         return ResponseEntity.ok(result);
     }

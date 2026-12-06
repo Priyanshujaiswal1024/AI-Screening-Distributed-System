@@ -40,7 +40,6 @@ public class StorageService {
         String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
         String key = "resumes/" + filename;
 
-        // 1. Try S3 Upload first
         try {
             s3Client.putObject(
                     PutObjectRequest.builder()
@@ -56,7 +55,6 @@ public class StorageService {
             log.warn("[StorageService] S3 upload failed ({}), activating local fallback: {}", e.getMessage(), filename);
         }
 
-        // 2. Resilient local filesystem fallback
         try {
             Path uploadPath = Paths.get(LOCAL_DIR);
             if (!Files.exists(uploadPath)) {
@@ -87,7 +85,6 @@ public class StorageService {
             }
         }
 
-        // Check local storage by filename
         String filename = fileUrl != null && fileUrl.contains("/") ? fileUrl.substring(fileUrl.lastIndexOf("/") + 1) : fileUrl;
         Path filePath = Paths.get(LOCAL_DIR, filename);
         if (Files.exists(filePath)) {
@@ -117,4 +114,4 @@ public class StorageService {
             log.warn("[StorageService] Delete non-fatal warning: {}", e.getMessage());
         }
     }
-}
+}

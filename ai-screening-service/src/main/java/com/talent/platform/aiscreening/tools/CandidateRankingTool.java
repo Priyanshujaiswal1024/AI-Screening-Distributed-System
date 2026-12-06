@@ -11,34 +11,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Tool: CandidateRankingTool
- *
- * FIXED: Was doing a JdbcTemplate JOIN across:
- *   screening_reports  (candidate-ranking-service's table)
- *   candidate_resumes  (resume-management-service's table)
- *
- * Both are cross-service boundary violations from ai-screening-service.
- *
- * NOW:
- *   getRankedCandidates → Feign → candidate-ranking-service
- *     GET /internal/screening-reports/ranked?jobDescriptionId=&minScore=&topN=
- *   getCandidateScore   → Feign → candidate-ranking-service
- *     GET /internal/screening-reports/score?resumeId=&jobDescriptionId=
- *
- * candidate-ranking-service owns screening_reports AND may join
- * candidate_resumes via its own Feign client to resume-management-service.
- * The JOIN logic moves to where it belongs — into the owning service.
- *
- * JdbcTemplate REMOVED entirely from this class.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class CandidateRankingTool {
 
     private final ScreeningReportClient screeningReportClient;
-    // JdbcTemplate REMOVED — screening_reports and candidate_resumes are not our tables
 
     @Tool(description = """
             Retrieve ranked candidates for a specific job description.
@@ -58,7 +36,6 @@ public class CandidateRankingTool {
         try {
             UUID jobId = UUID.fromString(jobDescriptionId.trim());
 
-            // Feign → candidate-ranking-service owns screening_reports
             List<ScreeningReportClient.RankedCandidateDto> ranked =
                     screeningReportClient.getRankedCandidates(jobId, minScore, safeTopN);
 
@@ -103,7 +80,6 @@ public class CandidateRankingTool {
             UUID rId = UUID.fromString(resumeId.trim());
             UUID jId = UUID.fromString(jobDescriptionId.trim());
 
-            // Feign → candidate-ranking-service
             ScreeningReportClient.RankedCandidateDto dto =
                     screeningReportClient.getCandidateScore(rId, jId);
 

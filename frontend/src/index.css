@@ -4,11 +4,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═══════════════════════════════════════
-   DESIGN TOKENS — DARK MODE FIRST
-═══════════════════════════════════════ */
 :root {
-  /* Backgrounds — Cobalt & Slate Light */
+
   --bg-primary:    #ffffff;
   --bg-secondary:  #f8fafc;
   --bg-tertiary:   #f1f5f9;
@@ -16,18 +13,15 @@
   --bg-glass:      rgba(255,255,255,0.92);
   --bg-glass-dark: rgba(15,23,42,0.04);
 
-  /* Text */
   --text-primary:   #0f172a;
   --text-secondary: #475569;
   --text-muted:     #64748b;
   --text-faint:     #94a3b8;
 
-  /* Borders */
   --border:        #e2e8f0;
   --border-strong: #cbd5e1;
   --border-focus:  #2563eb;
 
-  /* Primary Brand — Royal Cobalt */
   --brand:         #2563eb;
   --brand-dark:    #1d4ed8;
   --brand-light:   #3b82f6;
@@ -35,7 +29,6 @@
   --brand-border:  #d0e0f7;
   --brand-glow:    rgba(37,99,235,0.06);
 
-  /* Controlled Semantic Accents — Matte Enterprise Palette */
   --emerald:        #15803d;
   --emerald-soft:   #f0f9f4;
   --emerald-border: #cde8d8;
@@ -52,7 +45,6 @@
   --rose-soft:      #fdf2f2;
   --rose-border:    #f3d2d2;
 
-  /* Shadows */
   --shadow-sm:    0 1px 2px rgba(15,23,42,0.05);
   --shadow-md:    0 4px 12px rgba(15,23,42,0.06);
   --shadow-lg:    0 8px 24px rgba(15,23,42,0.08);
@@ -62,7 +54,7 @@
 }
 
 .dark {
-  /* Backgrounds — Cobalt & Slate Dark */
+
   --bg-primary:    #1e293b;
   --bg-secondary:  #0f172a;
   --bg-tertiary:   #334155;
@@ -108,9 +100,6 @@
   --shadow-xl:  0 16px 40px rgba(0,0,0,0.55);
 }
 
-/* ═══════════════════════════════════════
-   BASE RESET
-═══════════════════════════════════════ */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -137,12 +126,8 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
 
-/* ═══════════════════════════════════════
-   COMPONENTS
-═══════════════════════════════════════ */
 @layer components {
 
-  /* ── Cards ── */
   .card {
     @apply relative;
     background: var(--bg-primary);
@@ -169,7 +154,6 @@ body {
     border-radius: 12px;
   }
 
-  /* ── Buttons ── */
   .btn-primary {
     @apply inline-flex items-center gap-2 font-semibold;
     background: var(--brand);
@@ -253,7 +237,6 @@ body {
     border-color: rgba(229,72,77,0.25);
   }
 
-  /* ── Inputs ── */
   .input {
     width: 100%;
     background: var(--bg-primary);
@@ -282,7 +265,6 @@ body {
     letter-spacing: 0.01em;
   }
 
-  /* ── Navigation ── */
   .sidebar-link {
     display: flex;
     align-items: center;
@@ -317,7 +299,6 @@ body {
     color: var(--brand-light);
   }
 
-  /* ── Page structure ── */
   .page-header {
     display: flex;
     align-items: center;
@@ -335,7 +316,6 @@ body {
     line-height: 1.15;
   }
 
-  /* ── Tags / Badges ── */
   .tag {
     display: inline-flex;
     align-items: center;
@@ -348,7 +328,6 @@ body {
     font-weight: 500;
   }
 
-  /* ── Score / Progress bars ── */
   .score-bar {
     width: 100%;
     height: 6px;
@@ -362,7 +341,6 @@ body {
     transition: width 1s cubic-bezier(0.4,0,0.2,1);
   }
 
-  /* ── Table rows ── */
   .table-row {
     display: flex;
     align-items: center;
@@ -380,7 +358,6 @@ body {
   }
   .table-row:hover { background: var(--bg-tertiary); }
 
-  /* ── Skeleton loaders ── */
   .skeleton {
     background: linear-gradient(90deg,
       var(--bg-tertiary) 25%,
@@ -392,7 +369,6 @@ body {
     animation: shimmer 1.6s infinite ease-in-out;
   }
 
-  /* ── Chat bubbles ── */
   .chat-bubble-user {
     background: var(--brand);
     color: #ffffff;
@@ -425,14 +401,12 @@ body {
     overflow-wrap: break-word;
   }
 
-  /* ── Dividers ── */
   .divider {
     height: 1px;
     background: var(--border);
     width: 100%;
   }
 
-  /* ── Stat number ── */
   .stat-number {
     font-size: 32px;
     font-weight: 700;
@@ -442,7 +416,6 @@ body {
     line-height: 1;
   }
 
-  /* ── Section heading ── */
   .section-heading {
     font-size: 15px;
     font-weight: 600;
@@ -450,7 +423,6 @@ body {
     letter-spacing: -0.01em;
   }
 
-  /* ── Page subtitle ── */
   .page-subtitle {
     font-size: 13.5px;
     color: var(--text-muted);
@@ -458,7 +430,6 @@ body {
     line-height: 1.5;
   }
 
-  /* ── Status badge ── */
   .status-badge {
     display: inline-flex;
     align-items: center;
@@ -476,7 +447,6 @@ body {
     flex-shrink: 0;
   }
 
-  /* ── Empty state ── */
   .empty-state {
     display: flex;
     flex-direction: column;
@@ -509,7 +479,6 @@ body {
     margin-bottom: 20px;
   }
 
-  /* ── Loading state ── */
   .loading-state {
     display: flex;
     align-items: center;
@@ -521,9 +490,6 @@ body {
   }
 }
 
-/* ═══════════════════════════════════════
-   ANIMATIONS
-═══════════════════════════════════════ */
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -559,26 +525,17 @@ body {
 .animate-float     { animation: float 3s ease-in-out infinite; }
 .animate-spin      { animation: spin 0.8s linear infinite; }
 
-/* ═══════════════════════════════════════
-   DARK-MODE SELECT OVERRIDE
-═══════════════════════════════════════ */
 .dark select.input option {
   background: var(--bg-tertiary);
   color: var(--text-primary);
 }
 
-/* ═══════════════════════════════════════
-   FOCUS RING
-═══════════════════════════════════════ */
 *:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* ═══════════════════════════════════════
-   RESPONSIVE LAYOUT STYLES
-   ═══════════════════════════════════════ */
 .app-main-content {
   flex: 1;
   padding: 24px 32px;
@@ -587,7 +544,6 @@ body {
   margin: 0 auto;
 }
 
-/* Recruiter Chat Page Layout */
 .chat-page-container {
   height: calc(100vh - 96px);
   display: flex;
@@ -612,7 +568,6 @@ body {
   min-height: 0;
 }
 
-/* Resumes Page Layout */
 .resumes-page-flex-container {
   display: flex;
   gap: 20px;
@@ -636,7 +591,6 @@ body {
   height: calc(100vh - 120px);
 }
 
-/* Responsive Overrides (Tablet & Mobile) */
 @media (max-width: 1024px) {
   .resumes-page-flex-container {
     flex-direction: column;
@@ -659,7 +613,6 @@ body {
   }
 }
 
-/* Mobile topbar header display controls */
 .mobile-topbar-header {
   display: none !important;
 }
@@ -675,7 +628,6 @@ body {
     padding: 16px 12px;
   }
 
-  /* Chat Page responsive stacks */
   .chat-page-container {
     flex-direction: column;
     height: auto;
@@ -696,12 +648,12 @@ body {
 }
 
 @media (max-width: 640px) {
-  /* Candidate grid table column hiding on small mobile screens */
+
   .candidate-grid-header, .candidate-grid-row {
     grid-template-columns: 1.8fr 1fr !important;
     gap: 10px !important;
   }
-  
+
   .hide-on-mobile {
     display: none !important;
   }
@@ -749,7 +701,6 @@ body {
   }
 }
 
-/* Dashboard Main Grid */
 .dashboard-main-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);

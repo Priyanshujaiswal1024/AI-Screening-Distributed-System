@@ -14,21 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * PHASE 2+3 — Complete RAG Pipeline
- *
- * Architecture:
- *   Query
- *     → QueryRouter (route decision)
- *     → RewriteQueryTransformer (single improved query)
- *     → MultiQueryExpander (N query variants)
- *     → HybridRetrievalService × N (pgvector + keyword fallback per query)
- *     → DocumentJoiner (RRF merge + dedup)
- *     → RerankingService (cosine rerank, top-5)
- *     → Context assembly (inject into prompt)
- *     → ChatClient with MemoryAdvisor + system prompt
- *     → LLM answer
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -42,31 +27,22 @@ public class RagPipelineService {
     private final RerankingService rerankingService;
     private final RecruiterAssistantTools recruiterAssistantTools;
 
-    // ── PHASE 4: Detailed logging constants ──────────────────────────────────
     private static final String LOG_PREFIX = "[RAG Pipeline]";
 
-    /**
-     * Execute full RAG pipeline for resume-specific queries.
-     * FIX G7: advisors correctly chained — memory + context in one call.
-     */
     public String executeRag(String originalQuery, String resumeId,
                              String conversationId) {
 
-        // ── PHASE 4 Log: original query ──────────────────────────────────────
         log.info("{} ── START ───────────────────────────────────────", LOG_PREFIX);
         log.info("{} Original query    : '{}'", LOG_PREFIX, originalQuery);
         log.info("{} ResumeId          : '{}'", LOG_PREFIX, resumeId);
         log.info("{} ConversationId    : '{}'", LOG_PREFIX, conversationId);
 
-        // ── Step 1: Rewrite query ────────────────────────────────────────────
         String rewrittenQuery = rewriteQuery(originalQuery);
         log.info("{} Rewritten query   : '{}'", LOG_PREFIX, rewrittenQuery);
 
-        // ── Step 2: Expand into multiple queries ─────────────────────────────
         List<String> expandedQueries = expandQuery(rewrittenQuery, originalQuery);
         log.info("{} Expanded queries  : {}", LOG_PREFIX, expandedQueries);
 
-        // ── Step 3: Retrieve for each expanded query (hybrid) ────────────────
         List<List<Document>> allResults = new ArrayList<>();
         for (String query : expandedQueries) {
             log.info("{} Retrieving for    : '{}'", LOG_PREFIX, query);
@@ -77,31 +53,27 @@ public class RagPipelineService {
             allResults.add(docs);
         }
 
-        // ── Step 4: Join all retrieval results ───────────────────────────────
         List<Document> joinedDocs = documentJoinerService.join(allResults);
         log.info("{} After join        : {} unique documents", LOG_PREFIX, joinedDocs.size());
 
-        // ── Step 5: Rerank ───────────────────────────────────────────────────
         org.springframework.ai.rag.Query ragQuery =
                 new org.springframework.ai.rag.Query(rewrittenQuery);
 
         List<Document> rerankedDocs = rerankingService.rank(ragQuery, joinedDocs);
         log.info("{} After rerank        : {} documents", LOG_PREFIX, rerankedDocs.size());
         logChunkPreviews(rerankedDocs, "Reranked");
-        // ── Step 6: Build context string ─────────────────────────────────────
+
         String context = buildContext(rerankedDocs);
         log.info("{} Context length    : {} chars", LOG_PREFIX, context.length());
         log.info("{} Final context preview:\n---\n{}\n---",
                 LOG_PREFIX, context.substring(0, Math.min(500, context.length())));
 
-        // ── Step 7: Call LLM with memory + context ───────────────────────────
-        // FIX G7: single .advisors() call with memory — no double-call override
         String userPrompt = buildUserPrompt(originalQuery, context);
         log.info("{} Invoking LLM...", LOG_PREFIX);
 
         String answer = chatClient.prompt()
                 .messages(new UserMessage(userPrompt))
-                .advisors(new MessageChatMemoryAdvisor(chatMemory)) // FIX G7: single chain
+                .advisors(new MessageChatMemoryAdvisor(chatMemory))
                 .advisors(a -> a.param("chat_memory_conversation_id", conversationId))
                 .call()
                 .content();
@@ -113,24 +85,18 @@ public class RagPipelineService {
         return answer;
     }
 
-    /**
-     * Execute tool-based query — no vector retrieval, use recruiter tools.
-     */
     public String executeWithTools(String query, String conversationId) {
         log.info("{} Route=TOOL_CALL query='{}'", LOG_PREFIX, query);
 
         return chatClient.prompt()
                 .messages(new UserMessage(query))
-                .tools(recruiterAssistantTools)  // inject tools
+                .tools(recruiterAssistantTools)
                 .advisors(new MessageChatMemoryAdvisor(chatMemory))
                 .advisors(a -> a.param("chat_memory_conversation_id", conversationId))
                 .call()
                 .content();
     }
 
-    /**
-     * Execute plain conversational query — no retrieval, no tools.
-     */
     public String executeConversational(String query, String conversationId) {
         log.info("{} Route=CONVERSATIONAL query='{}'", LOG_PREFIX, query);
 
@@ -142,7 +108,6 @@ public class RagPipelineService {
                 .content();
     }
 
-    // ── Query rewriting using LLM ─────────────────────────────────────────────
     private String rewriteQuery(String originalQuery) {
         try {
             String prompt = """
@@ -165,7 +130,6 @@ public class RagPipelineService {
         }
     }
 
-    // ── Query expansion using LLM ─────────────────────────────────────────────
     private List<String> expandQuery(String rewrittenQuery, String originalQuery) {
         try {
             String prompt = """
@@ -182,9 +146,8 @@ public class RagPipelineService {
                     .call()
                     .content();
 
-            // Parse JSON array
             List<String> expanded = parseJsonArray(response);
-            // Always include original + rewritten
+
             expanded.add(0, originalQuery);
             if (!rewrittenQuery.equals(originalQuery)) expanded.add(1, rewrittenQuery);
 
@@ -196,7 +159,6 @@ public class RagPipelineService {
         }
     }
 
-    // ── Context assembly ──────────────────────────────────────────────────────
     private String buildContext(List<Document> docs) {
         if (docs.isEmpty()) return "No relevant resume context found.";
 
@@ -228,7 +190,6 @@ public class RagPipelineService {
                 """.formatted(context, query);
     }
 
-    // ── PHASE 4: logging helpers ──────────────────────────────────────────────
     private void logChunkPreviews(List<Document> docs, String stage) {
         for (int i = 0; i < docs.size(); i++) {
             Document doc = docs.get(i);
@@ -242,13 +203,12 @@ public class RagPipelineService {
         }
     }
 
-    // Parse simple JSON string array from LLM response
     private List<String> parseJsonArray(String json) {
         List<String> result = new ArrayList<>();
         if (json == null) return result;
-        // Remove markdown code blocks if present
+
         String cleaned = json.replaceAll("```json|```", "").trim();
-        // Extract strings between quotes
+
         java.util.regex.Matcher m =
                 java.util.regex.Pattern.compile("\"([^\"]+)\"").matcher(cleaned);
         while (m.find()) result.add(m.group(1));

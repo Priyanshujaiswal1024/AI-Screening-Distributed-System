@@ -16,7 +16,6 @@ import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
 import AiRateLimitCountdown from '../../../shared/components/AiRateLimitCountdown'
 
-/* ── Typing animation ── */
 function TypingDots() {
     return (
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -42,7 +41,6 @@ function TypingDots() {
     )
 }
 
-/* ── Suggestions ── */
 const SUGGESTIONS = [
     { text: 'Who are the top candidates?' },
     { text: 'What skill gaps does this candidate have?' },
@@ -132,11 +130,11 @@ export default function ChatPage() {
             const job = jobs.find(j => j.id === selectedJobId)
             const name = candidate?.candidateName || 'the candidate'
             const title = job?.title || 'the position'
-            
+
             if (activeReport) {
                 const strengths = activeReport.strengths || ''
                 const gaps = activeReport.skillGaps || ''
-                
+
                 setMessages([
                     {
                         role: 'ai',
@@ -243,16 +241,13 @@ export default function ChatPage() {
     return (
         <div className="chat-page-container">
 
-            {/* ── Context sidebar ── */}
             <div className="chat-sidebar-container">
 
-                {/* Context selectors */}
                 <div className="card" style={{ padding: 16 }}>
                     <div className="section-heading" style={{ fontSize: 13.5, marginBottom: 12 }}>
                         Context
                     </div>
 
-                    {/* Job select */}
                     <div style={{ marginBottom: 12 }}>
                         <label className="label">Job</label>
                         <div style={{ position: 'relative' }}>
@@ -265,7 +260,6 @@ export default function ChatPage() {
                         </div>
                     </div>
 
-                    {/* Candidate select */}
                     <div>
                         <label className="label">Candidate</label>
                         <div style={{ position: 'relative' }}>
@@ -290,7 +284,6 @@ export default function ChatPage() {
                         </div>
                     </div>
 
-                    {/* Active context indicator */}
                     {(selectedJobId || selectedResumeId) && (
                         <div
                             style={{
@@ -306,10 +299,8 @@ export default function ChatPage() {
                 </div>
             </div>
 
-            {/* ── Chat main area ── */}
             <div className="chat-main-container">
 
-                {/* Chat header */}
                 <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10,
                     padding: '12px 16px',
@@ -340,15 +331,15 @@ export default function ChatPage() {
                         </span>
                     </div>
                     <div style={{ display: 'flex', gap: 10 }}>
-                        <button 
+                        <button
                             type="button"
-                            onClick={toggleAutoSpeak} 
+                            onClick={toggleAutoSpeak}
                             className="btn-ghost"
-                            style={{ 
-                                fontSize: 11, 
-                                padding: '5px 10px', 
-                                display: 'flex', 
-                                alignItems: 'center', 
+                            style={{
+                                fontSize: 11,
+                                padding: '5px 10px',
+                                display: 'flex',
+                                alignItems: 'center',
                                 gap: 6,
                                 color: autoSpeak ? 'var(--brand)' : 'var(--text-muted)',
                             }}
@@ -364,7 +355,6 @@ export default function ChatPage() {
                     </div>
                 </div>
 
-                {/* Messages area */}
                 <div style={{
                     flex: 1, overflowY: 'auto', padding: '20px 18px',
                     display: 'flex', flexDirection: 'column', gap: 18,
@@ -452,7 +442,7 @@ export default function ChatPage() {
                                 gap: 4,
                             }}
                         >
-                            {/* AI label */}
+
                             {msg.role === 'ai' && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                                     <div style={{
@@ -464,8 +454,8 @@ export default function ChatPage() {
                                         <Bot size={11} style={{ color: 'var(--violet)' }} />
                                     </div>
                                     <span style={{ fontSize: 10.5, color: 'var(--violet)', fontWeight: 600 }}>TalentAI</span>
-                                    
-                                    <button 
+
+                                    <button
                                         type="button"
                                         onClick={() => handleSpeak(msg.text, i)}
                                         style={{
@@ -493,7 +483,6 @@ export default function ChatPage() {
                                 </div>
                             )}
 
-                            {/* User label */}
                             {msg.role === 'user' && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                                     <button
@@ -543,7 +532,7 @@ export default function ChatPage() {
                                 if (isRateLimit) {
                                     const prevUserMessage = messages.slice(0, i).reverse().find(m => m.role === 'user')?.text || input
                                     return (
-                                        <AiRateLimitCountdown 
+                                        <AiRateLimitCountdown
                                             initialSeconds={12}
                                             onRetry={prevUserMessage ? () => send(null, prevUserMessage) : null}
                                         />
@@ -551,8 +540,8 @@ export default function ChatPage() {
                                 }
 
                                 return (
-                                    <div 
-                                        className={msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'} 
+                                    <div
+                                        className={msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}
                                         style={msg.role === 'ai' ? { display: 'flex', flexDirection: 'column', gap: '0.5rem' } : {}}
                                     >
                                         {msg.role === 'ai' ? (
@@ -582,7 +571,6 @@ export default function ChatPage() {
                     <div ref={bottomRef} />
                 </div>
 
-                {/* Input area */}
                 <form onSubmit={send} style={{
                     display: 'flex', gap: 10, padding: '12px 16px',
                     background: 'var(--bg-primary)',

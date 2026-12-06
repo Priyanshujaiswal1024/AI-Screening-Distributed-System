@@ -25,7 +25,6 @@ import {
 } from '../components/LandingSections'
 import { EASE_OUT } from '../components/motionVariants'
 
-/* ── Styled input with icon ── */
 function IconInput({ icon: Icon, type = 'text', placeholder, register, error, autoFocus, showToggle }) {
     const [show, setShow] = useState(false)
     const inputType = showToggle ? (show ? 'text' : 'password') : type
@@ -94,7 +93,6 @@ export default function AuthPage() {
         setAuthOpen(true)
     }
 
-    /* ── Mutations (wired strictly to existing authApi) ── */
     const loginMut = useMutation({
         mutationFn: authApi.login,
         onSuccess: (res, vars) => {
@@ -177,12 +175,12 @@ export default function AuthPage() {
         if (step === 'login')  loginMut.mutate(data)
         if (step === 'signup') {
             if (signupStage === 1) {
-                // validate email is present before advancing
+
                 if (!data.email) return
                 setSignupStage(2)
                 return
             }
-            // At stage 2, merge locked email (watchedEmail) with stage 2 fields
+
             signupMut.mutate({ ...data, email: watchedEmail || data.email })
         }
         if (step === 'verify') verifyMut.mutate({ email: pendingEmail, otp: data.otp })
@@ -221,7 +219,6 @@ export default function AuthPage() {
         { label: 'Pricing',      href: '#pricing' },
     ]
 
-    /* ── Dedicated Registration / Sign-In Experience (#F5F7FB Spacious 2-Column Split Layout) ── */
     if (authOpen) {
         const rightTitle = {
             login:  'Sign in to your account',
@@ -242,7 +239,7 @@ export default function AuthPage() {
                         padding: '20px 24px',
                     }}
                 >
-                    {/* Top back bar */}
+
                     <div style={{ maxWidth: 1200, width: '100%', margin: '0 auto 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10 }}>
                         <button
                             type="button"
@@ -261,12 +258,11 @@ export default function AuthPage() {
                         </div>
                     </div>
 
-                    {/* Open Airy 2-Column Desktop / Stacked-Order Mobile View */}
                     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 0' }}>
                         <div
                             className="w-full max-w-[1140px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_460px] gap-x-20 gap-y-10 items-center"
                         >
-                            {/* Block A: Brand Logo, Headline & Subtitle (Top on mobile, Top-Left on desktop) */}
+
                             <motion.div
                                 initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -299,7 +295,6 @@ export default function AuthPage() {
                                 </p>
                             </motion.div>
 
-                            {/* Block B: Crisp Spacious White Card (Middle on mobile, Full Right Column on desktop) */}
                             <motion.div
                                 initial={{ opacity: 0, y: 14, scale: 0.98 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -366,7 +361,7 @@ export default function AuthPage() {
                                                     transition={{ duration: 0.28, ease: EASE_OUT }}
                                                     style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
                                                 >
-                                                    {/* Locked email chip */}
+
                                                     <div style={{
                                                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                                                         background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 9,
@@ -520,7 +515,6 @@ export default function AuthPage() {
                                 </div>
                             </motion.div>
 
-                            {/* Block C: What's Included List (Bottom on mobile below card, Bottom-Left on desktop) */}
                             <motion.div
                                 initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -528,7 +522,7 @@ export default function AuthPage() {
                                 className="lg:col-start-1 lg:row-start-2 lg:self-start max-w-[460px] mx-auto lg:mx-0 w-full"
                             >
                                 {step === 'login' ? (
-                                    /* Login: show trust indicators */
+
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                                         <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.07em', marginBottom: 4 }}>
                                             TRUSTED BY RECRUITERS AT
@@ -548,7 +542,7 @@ export default function AuthPage() {
                                         ))}
                                     </div>
                                 ) : (
-                                    /* Signup: show what's included */
+
                                     <>
                                         <div style={{
                                             display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -605,7 +599,6 @@ export default function AuthPage() {
         <MotionConfig reducedMotion="user">
             <div style={{ minHeight: '100vh', background: '#ffffff', color: '#0f172a', fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif', scrollBehavior: 'smooth' }}>
 
-                {/* ── Sticky Navigation Header ── */}
                 <header style={{
                     position: 'sticky', top: 0, zIndex: 50,
                     background: scrolled ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.85)',
@@ -617,7 +610,7 @@ export default function AuthPage() {
                         maxWidth: 1320, margin: '0 auto', padding: '16px 36px',
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
                     }}>
-                        {/* Brand */}
+
                         <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}>
                             <div style={{
                                 width: 30, height: 30, borderRadius: 8, background: '#2563eb',
@@ -630,7 +623,6 @@ export default function AuthPage() {
                             </span>
                         </a>
 
-                        {/* Desktop Nav + CTAs */}
                         <nav className="hidden md:flex" style={{ alignItems: 'center', gap: 24 }}>
                             {navLinks.map(l => (
                                 <a
@@ -668,7 +660,6 @@ export default function AuthPage() {
                             </button>
                         </div>
 
-                        {/* Mobile Hamburger */}
                         <button
                             type="button"
                             className="md:hidden"
@@ -680,7 +671,6 @@ export default function AuthPage() {
                         </button>
                     </div>
 
-                    {/* Mobile Menu Drawer */}
                     <AnimatePresence>
                         {mobileMenuOpen && (
                             <motion.div
@@ -729,7 +719,6 @@ export default function AuthPage() {
                     </AnimatePresence>
                 </header>
 
-                {/* ── Hey Recruiter AWS Notice Bar (cleanly dismissible inside flow) ── */}
                 <AnimatePresence>
                     {showBanner && (
                         <motion.div
@@ -780,7 +769,6 @@ export default function AuthPage() {
                     )}
                 </AnimatePresence>
 
-                {/* ── Hero Section ── */}
                 <section id="top" style={{ maxWidth: 1280, margin: '0 auto', padding: '68px 36px 60px', textAlign: 'center' }}>
                     <motion.h1
                         initial={{ opacity: 0, y: 16 }}
@@ -807,7 +795,6 @@ export default function AuthPage() {
                         Paste the job and upload your resumes. TalentIQ screens every applicant against your criteria, identifies the strongest candidates and shows the evidence behind every score.
                     </motion.p>
 
-                    {/* Primary Hero CTAs */}
                     <motion.div
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -847,11 +834,9 @@ export default function AuthPage() {
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Check size={13} color="#2563eb" /> No Credit Card Required</span>
                     </div>
 
-                    {/* Animated Product Dashboard Demo */}
                     <HeroDashboardDemo onOpenAuth={openAuthModal} />
                 </section>
 
-                {/* ── Complete Reference-Aligned Sections ── */}
                 <StackTrustStrip />
                 <ProblemSection onOpenAuth={openAuthModal} />
                 <HowItWorksSection />

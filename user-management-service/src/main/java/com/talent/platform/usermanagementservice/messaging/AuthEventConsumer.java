@@ -20,11 +20,6 @@ public class AuthEventConsumer {
     private final RecruiterService recruiterService;
     private final RecruiterRepository recruiterRepository;
 
-    /**
-     * When auth-service publishes USER_REGISTERED event,
-     * automatically create the recruiter profile here.
-     * This keeps auth-service and user-service decoupled.
-     */
     @RetryableTopic(
             attempts = "3",
             backoff = @Backoff(delay = 2000, multiplier = 2.0),
@@ -39,14 +34,14 @@ public class AuthEventConsumer {
         log.info("Received auth event: type={} email={}", eventType, email);
 
         if ("USER_REGISTERED".equals(eventType)) {
-            // Only create if profile doesn't already exist
+
             if (recruiterRepository.existsByEmail(email)) {
                 log.info("Recruiter profile already exists for: {}", email);
                 return;
             }
             try {
                 String companyName = (String) event.getOrDefault("companyName", "");
-                // companyName is NOT NULL in DB — ensure we never persist null
+
                 if (companyName == null || companyName.isBlank()) {
                     companyName = "Unknown Company";
                 }
@@ -58,7 +53,7 @@ public class AuthEventConsumer {
                 log.info("Auto-created recruiter profile for: {}", email);
             } catch (Exception e) {
                 log.error("Failed to create recruiter profile for {}: {}", email, e.getMessage());
-                throw e; // allow RetryableTopic to retry
+                throw e;
             }
         }
     }

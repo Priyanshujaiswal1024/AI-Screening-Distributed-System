@@ -12,23 +12,6 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * BUG FIXED (Bug A):
- *
- * BEFORE: consume(ResumeUploadedEvent event)
- *   — typed record consumer. resume-management-service now publishes as Map (our fix).
- *   — Jackson sees plain JSON {"resumeId":"...","fileUrl":"...","recruiterId":"..."}
- *     but tries to construct ResumeUploadedEvent record → MismatchedInputException
- *     → 3 retries → DLT → resume NEVER parsed → NEVER screened.
- *
- * AFTER: consume(Map<String, Object> event)
- *   — Works with Map-based publishers regardless of which service sends the event.
- *   — Defensive null checks added: a missing key won't cause NPE downstream.
- *   — UUID parsed from String explicitly (Map values always come as String from JSON).
- *
- * The canonical ResumeUploadedEvent.java record class is no longer needed as a
- * consumer parameter — it can be deleted or kept only if used elsewhere.
- */
 import org.springframework.messaging.handler.annotation.Header;
 
 @Component
@@ -48,14 +31,13 @@ public class ResumeUploadedConsumer {
     @KafkaListener(topics = "resume-uploaded", groupId = "ai-screening-group")
     public void consume(Map<String, Object> event, @Header(value = "event-id", required = false) String eventId) {
 
-        // Defensive extraction — Map values from JSON are always String
         Object resumeIdObj    = event.get("resumeId");
         Object fileUrlObj     = event.get("fileUrl");
         Object recruiterIdObj = event.get("recruiterId");
 
         if (resumeIdObj == null || fileUrlObj == null) {
             log.warn("[AIScreeningConsumer] Malformed event — missing resumeId or fileUrl: {}", event);
-            return; // Don't retry — will never succeed
+            return;
         }
 
         String resumeIdStr    = resumeIdObj.toString();
@@ -80,7 +62,7 @@ public class ResumeUploadedConsumer {
         } catch (IllegalArgumentException e) {
             log.error("[AIScreeningConsumer] Invalid UUID in event: resumeId='{}' recruiterId='{}' jobId='{}': {}",
                     resumeIdStr, recruiterIdStr, jobIdStr, e.getMessage());
-            // Don't rethrow — bad UUID will never succeed on retry
+
         }
     }
 }

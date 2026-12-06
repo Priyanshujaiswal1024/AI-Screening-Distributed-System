@@ -57,27 +57,22 @@ public class SagaIntegrationTest {
         UUID resumeId = UUID.randomUUID();
         String fileUrl = "https://test-bucket.s3.us-east-1.amazonaws.com/resumes/test.pdf";
 
-        // Cleanup outbox
         outboxEventRepository.deleteAll();
 
-        // 1. Start Saga
         sagaOrchestrator.startSaga(resumeId, fileUrl);
-        
+
         Optional<SagaInstance> sagaOpt = sagaInstanceRepository.findById(resumeId);
         assertTrue(sagaOpt.isPresent());
         assertEquals("STARTED", sagaOpt.get().getStatus());
         assertEquals("UPLOAD", sagaOpt.get().getCurrentStep());
 
-        // 2. Advance Saga
         sagaOrchestrator.advanceSaga(resumeId, "PARSED");
         sagaOpt = sagaInstanceRepository.findById(resumeId);
         assertEquals("PARSED", sagaOpt.get().getStatus());
         assertEquals("PARSE", sagaOpt.get().getCurrentStep());
 
-        // 3. Trigger Compensation
         doNothing().when(storageService).delete(anyString());
-        
-        // compensateSaga needs to run in a transaction because it writes outbox events
+
         transactionTemplate.execute(status -> {
             sagaOrchestrator.compensateSaga(resumeId);
             return null;
@@ -86,10 +81,8 @@ public class SagaIntegrationTest {
         sagaOpt = sagaInstanceRepository.findById(resumeId);
         assertEquals("COMPENSATED", sagaOpt.get().getStatus());
 
-        // Verify S3 delete was called
         verify(storageService, times(1)).delete(eq(fileUrl));
 
-        // Verify resume-deleted outbox event was created
         List<OutboxEvent> outboxEvents = outboxEventRepository.findAll();
         boolean hasDeleteEvent = outboxEvents.stream()
                 .anyMatch(event -> "resume-deleted".equals(event.getTopic()) && event.getPayload().contains(resumeId.toString()));

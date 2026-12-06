@@ -14,7 +14,7 @@ import java.util.Map;
 @Service
 public class JwtTokenProvider {
 
-    @Value("${jwt.secret}")   // FIX C3: injected, never hardcoded
+    @Value("${jwt.secret}")
     private String jwtSecret;
 
     @Value("${jwt.expiration}")
@@ -27,7 +27,6 @@ public class JwtTokenProvider {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    // FIX C4: role included in claims
     public String generateAccessToken(String email, String role) {
         return Jwts.builder()
                 .setSubject(email)
@@ -38,7 +37,6 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    // FIX C5: refresh token generation
     public String generateRefreshToken(String email) {
         return Jwts.builder()
                 .setSubject(email)

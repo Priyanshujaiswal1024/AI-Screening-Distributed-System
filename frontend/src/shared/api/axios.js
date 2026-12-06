@@ -1,8 +1,8 @@
 import axios from 'axios'
 import { useAuthStore } from '../store/authStore'
-// export { endpoints } from './endpoints'
+
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || '', // Will use Vercel proxy
+    baseURL: import.meta.env.VITE_API_BASE_URL || '',
     timeout: 180000
 })
 

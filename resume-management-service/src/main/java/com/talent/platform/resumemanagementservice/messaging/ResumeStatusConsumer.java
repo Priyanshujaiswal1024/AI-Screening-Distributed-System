@@ -13,30 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Consumes "resume-status-updated" events published by ai-screening-service.
- *
- * BUG FIXED:
- * Previously this worked fine in isolation, but ai-screening-service was publishing
- * a typed ResumeStatusUpdatedEvent with Jackson type headers. This consumer, expecting
- * Map<String,Object>, received the type header and Jackson threw:
- *   "Could not resolve type id 'com.talent.platform.aiscreening...ResumeStatusUpdatedEvent'"
- * → 3 retries → message dropped to DLT → resume status NEVER updated to SCREENED.
- *
- * FIX:
- * 1. This consumer correctly uses Map<String,Object> — no change needed here.
- * 2. ai-screening-service must also publish as Map (not typed class).
- *    See ai-screening-service's KafkaEventPublisher — it must use Map.of(...) the same way.
- * 3. Ensure application.yml has:
- *      spring.kafka.consumer.properties.spring.json.trusted.packages: "*"
- *      spring.kafka.consumer.value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
- *      spring.kafka.consumer.properties.spring.json.use.type.headers: false   ← KEY FIX
- *    The last property tells Jackson deserializer to IGNORE type headers and just
- *    deserialize to the target type (Map). Without this, a type header from the
- *    producer causes deserialization failure even when the consumer uses Map.
- *
- * Added: defensive null checks so a missing "status" field doesn't throw NPE.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -56,13 +32,12 @@ public class ResumeStatusConsumer {
     @KafkaListener(topics = "resume-status-updated", groupId = "resume-management-group")
     public void onResumeStatusUpdated(Map<String, Object> event) {
 
-        // Defensive extraction — never assume keys exist
         Object resumeIdObj = event.get("resumeId");
         Object statusObj   = event.get("status");
 
         if (resumeIdObj == null || statusObj == null) {
             log.warn("[ResumeStatusConsumer] Received malformed event (missing resumeId or status): {}", event);
-            return; // Don't retry malformed messages — they'll never succeed
+            return;
         }
 
         String resumeIdStr = resumeIdObj.toString();
@@ -86,15 +61,14 @@ public class ResumeStatusConsumer {
                         resume.setStatus(status);
                         resumeRepository.save(resume);
                         log.info("[ResumeStatusConsumer] Updated resume {} → {}", resumeId, status);
-                        
-                        // Advance Saga State
+
                         sagaOrchestrator.advanceSaga(resumeId, status);
                     },
                     () -> log.warn("[ResumeStatusConsumer] Resume {} not found in DB", resumeId)
             );
         } catch (IllegalArgumentException e) {
             log.error("[ResumeStatusConsumer] Invalid UUID '{}': {}", resumeIdStr, e.getMessage());
-            // Don't rethrow — invalid UUID will never succeed on retry, no point going to DLT via retries
+
         }
     }
 }

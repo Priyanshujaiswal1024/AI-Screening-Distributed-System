@@ -17,7 +17,6 @@ export default function Pagination({
     const startItem = Math.min((currentPage - 1) * pageSize + 1, totalItems)
     const endItem = Math.min(currentPage * pageSize, totalItems)
 
-    // Calculate visible page range (e.g. 1 ... 4 5 6 ... 10)
     const getPageNumbers = () => {
         const pages = []
         const maxVisible = 5
@@ -60,7 +59,7 @@ export default function Pagination({
             fontSize: 12.5,
             color: 'var(--text-secondary)',
         }}>
-            {/* Left: Info & Rows per page */}
+
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <div>
                     Showing <strong style={{ color: 'var(--text-primary)' }}>{startItem}</strong> to{' '}
@@ -97,9 +96,8 @@ export default function Pagination({
                 )}
             </div>
 
-            {/* Right: Navigation Controls */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                {/* First Page */}
+
                 <button
                     type="button"
                     onClick={() => onPageChange(1)}
@@ -115,7 +113,6 @@ export default function Pagination({
                     <ChevronsLeft size={14} />
                 </button>
 
-                {/* Prev */}
                 <button
                     type="button"
                     onClick={() => onPageChange(Math.max(1, currentPage - 1))}
@@ -131,7 +128,6 @@ export default function Pagination({
                     <ChevronLeft size={14} />
                 </button>
 
-                {/* Page Number Buttons */}
                 {pages.map((p, idx) => {
                     if (p === '...') {
                         return (
@@ -180,7 +176,6 @@ export default function Pagination({
                     )
                 })}
 
-                {/* Next */}
                 <button
                     type="button"
                     onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
@@ -196,7 +191,6 @@ export default function Pagination({
                     <ChevronRight size={14} />
                 </button>
 
-                {/* Last Page */}
                 <button
                     type="button"
                     onClick={() => onPageChange(totalPages)}

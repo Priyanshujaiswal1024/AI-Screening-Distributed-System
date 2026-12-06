@@ -16,35 +16,16 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * Tool: SkillGapAnalysisTool
- *
- * FIXED: Was querying candidate_resumes via JdbcTemplate:
- *   SELECT candidate_name FROM candidate_resumes WHERE id = ?  ← VIOLATION
- *
- * NOW:
- *   candidate_name → Feign → resume-management-service
- *     GET /internal/resumes/{resumeId}/candidate-info
- *
- * resume_chunks queries are FINE — resume_chunks is OUR table.
- * Replaced JdbcTemplate chunk query with ResumeChunkRepository (cleaner, no SQL).
- *
- * EmbeddingModel kept — semantic similarity logic is unchanged.
- * JdbcTemplate REMOVED (only had one valid use: resume_chunks, now via repository).
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class SkillGapAnalysisTool {
 
-    // Cross-service: candidate name lookup
     private final ResumeManagementClient resumeManagementClient;
 
-    // Our own table: resume_chunks — repository is correct here
     private final ResumeChunkRepository chunkRepository;
 
     private final EmbeddingModel embeddingModel;
-    // JdbcTemplate REMOVED
 
     private static final double SKILL_MATCH_THRESHOLD = 0.55;
 
@@ -63,15 +44,10 @@ public class SkillGapAnalysisTool {
         try {
             UUID rId = UUID.fromString(resumeId.trim());
 
-            // ── Step 1: Fetch candidate name via Feign ────────────────────────
-            // REPLACED: SELECT candidate_name FROM candidate_resumes WHERE id = ?
             ResumeManagementClient.CandidateInfoDto info =
                     resumeManagementClient.getCandidateInfo(rId);
             String candidateName = info.candidateName();
 
-            // ── Step 2: Fetch resume chunks — OUR TABLE, repository is correct ─
-            // REPLACED: jdbcTemplate.queryForList(
-            //   "SELECT content FROM resume_chunks WHERE resume_id = ? ORDER BY chunk_index")
             List<String> chunks = chunkRepository.findByResumeId(rId)
                     .stream()
                     .map(chunk -> chunk.getContent())
@@ -83,7 +59,6 @@ public class SkillGapAnalysisTool {
                         List.of(), List.of(), List.of(), 0.0);
             }
 
-            // ── Step 3: Semantic skill gap analysis (unchanged logic) ─────────
             List<String> requiredSkills = Arrays.stream(requiredSkillsCsv.split(","))
                     .map(String::trim)
                     .filter(s -> !s.isEmpty())

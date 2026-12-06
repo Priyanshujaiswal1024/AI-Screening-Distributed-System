@@ -150,7 +150,7 @@ export default function FloatingRobot() {
 
     return (
         <>
-            {/* Floating button */}
+
             <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
                 <AnimatePresence>
                     {isOpen && (
@@ -172,7 +172,7 @@ export default function FloatingRobot() {
                                 overflow: 'hidden',
                             }}
                         >
-                            {/* Header */}
+
                             <div style={{
                                 padding: '14px 16px',
                                 borderBottom: '1px solid var(--border)',
@@ -197,10 +197,10 @@ export default function FloatingRobot() {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1">
-                                    <button 
+                                    <button
                                         type="button"
-                                        onClick={toggleAutoSpeak} 
-                                        className="btn-ghost p-1.5" 
+                                        onClick={toggleAutoSpeak}
+                                        className="btn-ghost p-1.5"
                                         title={autoSpeak ? "Disable auto read aloud" : "Enable auto read aloud"}
                                         style={{ color: autoSpeak ? '#2563eb' : '#52525b' }}
                                     >
@@ -215,7 +215,6 @@ export default function FloatingRobot() {
                                 </div>
                             </div>
 
-                            {/* Context pill */}
                             {(currentJobId || currentResumeId) && (
                                 <div style={{
                                     padding: '6px 14px',
@@ -229,7 +228,6 @@ export default function FloatingRobot() {
                                 </div>
                             )}
 
-                            {/* Messages */}
                             <div style={{ flex:1, overflowY:'auto', padding:'16px 14px', display:'flex', flexDirection:'column', gap:10 }}>
                                 {messages.map((msg, i) => {
                                     const isRateLimit = msg.role === 'ai' && (
@@ -344,7 +342,6 @@ export default function FloatingRobot() {
                                 <div ref={bottomRef} />
                             </div>
 
-                            {/* Input */}
                             <form onSubmit={send} style={{
                                 padding:'10px 12px',
                                 borderTop:'1px solid var(--border)',
@@ -372,7 +369,6 @@ export default function FloatingRobot() {
                     )}
                 </AnimatePresence>
 
-                {/* Robot toggle button */}
                 <motion.button
                     onClick={toggle}
                     whileHover={{ scale:1.05 }}

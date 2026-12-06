@@ -6,7 +6,6 @@ import {
 } from 'lucide-react'
 import { EASE_OUT } from './motionVariants'
 
-/* ── Animated Circular Ring (used in Report & Shortlist views) ── */
 function CircularScore({ target, size = 38, stroke = 3, fontSize = 11 }) {
     const [val, setVal] = useState(0)
     const r = (size - stroke * 2) / 2
@@ -48,14 +47,6 @@ function CircularScore({ target, size = 38, stroke = 3, fontSize = 11 }) {
     )
 }
 
-/* ── Timeline Phases (matches exact 22s reference video choreography)
-   0: Candidates list — bars fill + checkboxes select + Invite modal + SMS toggle + Invited status (0.0s - 5.2s)
-   1: Dark AI Screening Waveform — live voice/screening waveform + Q&A transcript + Report ready   (5.2s - 9.6s)
-   2: Reports View — big 94 circle + 5 JD criteria bars filling progressively                     (9.6s - 13.0s)
-   3: Shortlist View — ranked #1..#5 list with circular score badges                              (13.0s - 16.0s)
-   4: Open Roles grid — 4 role cards + cursor clicks + New role                                   (16.0s - 18.8s)
-   5: Paste JD & Auto-Extract Criteria -> Create role -> loops seamlessly                         (18.8s - 22.5s)
-── */
 const PHASE_DURATIONS = [5200, 4400, 3400, 3000, 2800, 3700]
 
 const INITIAL_CANDIDATES = [
@@ -86,7 +77,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
     const [subStep, setSubStep] = useState(0)
     const [paused, setPaused] = useState(false)
 
-    // Auto-advance phases cleanly in exact sequence
     useEffect(() => {
         if (paused) return
         setSubStep(0)
@@ -105,7 +95,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
         }
     }, [phase, paused])
 
-    // Derive sidebar & tab states from current video phase
     const sidebarActive =
         phase === 2 ? 'Reports' :
         phase >= 4 ? 'Roles' :
@@ -115,7 +104,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
         phase === 1 ? 'Interviews' :
         phase === 3 ? 'Shortlist' : 'Candidates'
 
-    // Subtle cinematic zoom/tilt per phase matching the video camera movement
     const cameraTransform =
         phase === 1 ? { scale: 1.025, rotateX: 1, rotateY: -1.5 } :
         phase === 2 ? { scale: 1.015, rotateX: 1.5, rotateY: 1 } :
@@ -158,7 +146,7 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                     transformOrigin: 'center center',
                 }}
             >
-                {/* ── Left Product Sidebar ── */}
+
                 <div className="hidden sm:flex" style={{
                     width: 180, flexShrink: 0, background: '#f8fafc',
                     borderRight: '1px solid #e2e8f0', padding: '18px 12px',
@@ -222,11 +210,9 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                     </div>
                 </div>
 
-                {/* ── Right Main Workspace Canvas ── */}
                 <div style={{ flex: 1, position: 'relative', overflow: 'hidden', background: '#ffffff' }}>
                     <AnimatePresence mode="wait">
 
-                        {/* ══════════ ACT 0: CANDIDATES + CHECKBOXES + INVITE MODAL + INVITED STATUS ══════════ */}
                         {phase === 0 && (
                             <motion.div
                                 key="phase-candidates"
@@ -236,7 +222,7 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                 transition={{ duration: 0.25 }}
                                 style={{ padding: '22px 26px', height: '100%', position: 'relative' }}
                             >
-                                {/* Role header */}
+
                                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
                                     <div>
                                         <div style={{ fontSize: 11, color: '#64748b', fontWeight: 500 }}>Role</div>
@@ -253,7 +239,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     </div>
                                 </div>
 
-                                {/* Sub tabs */}
                                 <div style={{ display: 'flex', gap: 18, borderBottom: '1px solid #e2e8f0', paddingBottom: 8, marginBottom: 10, fontSize: 12 }}>
                                     {['Candidates', 'Interviews', 'Shortlist'].map(t => (
                                         <span key={t} onClick={() => setPhase(t === 'Shortlist' ? 3 : t === 'Interviews' ? 1 : 0)} style={{
@@ -266,7 +251,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     ))}
                                 </div>
 
-                                {/* Table Header */}
                                 <div style={{
                                     display: 'grid', gridTemplateColumns: '26px 1.6fr 1fr 1.2fr 76px',
                                     gap: 10, padding: '6px 4px', fontSize: 10.5, fontWeight: 600, color: '#94a3b8',
@@ -279,7 +263,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     <span style={{ textAlign: 'right' }}>Status</span>
                                 </div>
 
-                                {/* Candidate Rows */}
                                 <div style={{ filter: subStep === 2 ? 'blur(2.5px)' : 'none', transition: 'filter 250ms ease' }}>
                                     {INITIAL_CANDIDATES.map((c, idx) => {
                                         const isChecked = (subStep >= 1 && idx < 6)
@@ -296,7 +279,7 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                                     borderBottom: '1px solid #f8fafc', fontSize: 12,
                                                 }}
                                             >
-                                                {/* Checkbox */}
+
                                                 <div style={{
                                                     width: 15, height: 15, borderRadius: '50%',
                                                     border: isChecked ? 'none' : '1.5px solid #cbd5e1',
@@ -307,7 +290,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                                     {isChecked && <Check size={10} color="#fff" strokeWidth={3} />}
                                                 </div>
 
-                                                {/* Avatar & Name */}
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
                                                     <div style={{
                                                         width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
@@ -320,12 +302,10 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                                     </div>
                                                 </div>
 
-                                                {/* Source */}
                                                 <div className="hidden md:flex" style={{ alignItems: 'center', gap: 5, fontSize: 11, color: '#64748b' }}>
                                                     <Upload size={11} /> {c.source}
                                                 </div>
 
-                                                {/* Progress bar + number */}
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                     <div style={{ flex: 1, height: 5, borderRadius: 99, background: '#e2e8f0', overflow: 'hidden' }}>
                                                         <motion.div
@@ -338,7 +318,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                                     <span style={{ fontSize: 11.5, fontWeight: 700, color: '#0f172a', width: 20, fontVariantNumeric: 'tabular-nums' }}>{c.match}</span>
                                                 </div>
 
-                                                {/* Status */}
                                                 <div style={{ textAlign: 'right' }}>
                                                     <span style={{
                                                         fontSize: 10.5, fontWeight: 600, padding: '2px 8px', borderRadius: 999,
@@ -354,7 +333,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     })}
                                 </div>
 
-                                {/* Pop-up "Invite 6 candidates" Modal */}
                                 <AnimatePresence>
                                     {subStep === 2 && (
                                         <motion.div
@@ -416,7 +394,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     )}
                                 </AnimatePresence>
 
-                                {/* Animated pointer gliding across checkboxes -> Send invites */}
                                 <motion.div
                                     animate={
                                         subStep === 0 ? { x: 40, y: 120 } :
@@ -432,7 +409,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                             </motion.div>
                         )}
 
-                        {/* ══════════ ACT 1: DARK AI WAVEFORM SCREENING OVERLAY ══════════ */}
                         {phase === 1 && (
                             <motion.div
                                 key="phase-waveform"
@@ -470,7 +446,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     <div style={{ fontSize: 12, color: '#94a3b8', fontVariantNumeric: 'tabular-nums' }}>04:13</div>
                                 </div>
 
-                                {/* Electric Blue Equalizer Bars */}
                                 <div style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                                     gap: 5, height: 96, padding: '0 8px',
@@ -495,7 +470,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                     ))}
                                 </div>
 
-                                {/* Q&A Dialogue lines + Report ready pill */}
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                                     <motion.div
                                         initial={{ opacity: 0, y: 8 }}
@@ -536,7 +510,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                             </motion.div>
                         )}
 
-                        {/* ══════════ ACT 2: EVALUATION REPORT (BIG 94 RING + 5 CRITERIA BARS) ══════════ */}
                         {phase === 2 && (
                             <motion.div
                                 key="phase-report"
@@ -557,7 +530,7 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                 </div>
 
                                 <div style={{ display: 'grid', gridTemplateColumns: '210px 1fr', gap: 18, alignItems: 'start', marginTop: 18 }}>
-                                    {/* Left score summary card */}
+
                                     <div style={{
                                         padding: 20, borderRadius: 14, border: '1px solid #e2e8f0',
                                         background: '#f8fafc', textAlign: 'center',
@@ -577,7 +550,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                         </div>
                                     </div>
 
-                                    {/* Right 5 JD criteria bars */}
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                         {REPORT_CRITERIA.map((cr, idx) => (
                                             <div key={cr.label} style={{
@@ -608,7 +580,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                             </motion.div>
                         )}
 
-                        {/* ══════════ ACT 3: RANKED SHORTLIST VIEW ══════════ */}
                         {phase === 3 && (
                             <motion.div
                                 key="phase-shortlist"
@@ -667,7 +638,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                             </motion.div>
                         )}
 
-                        {/* ══════════ ACT 4: OPEN ROLES GRID + "+ NEW ROLE" CLICK ══════════ */}
                         {phase === 4 && (
                             <motion.div
                                 key="phase-roles"
@@ -751,7 +721,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                             </motion.div>
                         )}
 
-                        {/* ══════════ ACT 5: PASTE JOB DESCRIPTION -> AUTO-EXTRACT CRITERIA -> CREATE ROLE ══════════ */}
                         {phase === 5 && (
                             <motion.div
                                 key="phase-create-jd"
@@ -780,7 +749,7 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                 </div>
 
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-                                    {/* Left JD editor */}
+
                                     <div style={{ padding: 14, borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 11.5, color: '#334155', lineHeight: 1.6 }}>
                                         <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b', marginBottom: 8 }}>Job description</div>
                                         <p style={{ marginBottom: 10, fontWeight: 500, color: '#0f172a' }}>
@@ -798,7 +767,6 @@ export default function HeroDashboardDemo({ onOpenAuth }) {
                                         </div>
                                     </div>
 
-                                    {/* Right auto-extracted criteria */}
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                         <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b' }}>Extracted from the job description</div>
                                         <div style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#ffffff', fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>

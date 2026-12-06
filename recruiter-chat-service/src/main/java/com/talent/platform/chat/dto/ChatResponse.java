@@ -1,4 +1,4 @@
-package com.talent.platform.chat.dto;//package main.java.com.talent.platform.chat.dto;
+package com.talent.platform.chat.dto;
 
 import lombok.Builder;
 import lombok.Getter;

@@ -5,7 +5,7 @@ import com.talent.platform.chat.dto.ChatResponse;
 import com.talent.platform.chat.service.ChatService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;  // FIX E1: correct import
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;

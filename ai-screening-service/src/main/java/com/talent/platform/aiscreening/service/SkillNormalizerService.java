@@ -70,14 +70,12 @@ public class SkillNormalizerService {
         if (skill == null || skill.isBlank()) return "";
         String clean = cleanString(skill);
 
-        // 1. Direct Canonical check
         for (String canonical : ALIAS_MAP.keySet()) {
             if (cleanString(canonical).equals(clean)) {
                 return canonical;
             }
         }
 
-        // 2. Alias match check
         for (Map.Entry<String, List<String>> entry : ALIAS_MAP.entrySet()) {
             for (String alias : entry.getValue()) {
                 if (cleanString(alias).equals(clean)) {
@@ -86,7 +84,6 @@ public class SkillNormalizerService {
             }
         }
 
-        // 3. Partial check
         for (Map.Entry<String, List<String>> entry : ALIAS_MAP.entrySet()) {
             String canonicalClean = cleanString(entry.getKey());
             if (clean.contains(canonicalClean) || canonicalClean.contains(clean)) {

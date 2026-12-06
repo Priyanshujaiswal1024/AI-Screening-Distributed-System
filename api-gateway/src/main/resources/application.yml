@@ -76,9 +76,6 @@ spring:
           filters:
             - AuthenticationFilter
 
-        # Public routes for candidate confirm/reschedule via email link (no auth needed)
-
-
 eureka:
   client:
     service-url:

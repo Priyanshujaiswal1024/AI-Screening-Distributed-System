@@ -31,7 +31,7 @@ public class ResumeManagementClientFallbackFactory implements FallbackFactory<Re
 
             @Override
             public void updateResumeStatus(UUID resumeId, String status) {
-                log.warn("[Fallback] Feign updateStatus failed for resume={}: {}. Publishing fallback status event to Kafka.", 
+                log.warn("[Fallback] Feign updateStatus failed for resume={}: {}. Publishing fallback status event to Kafka.",
                         resumeId, cause.getMessage());
                 try {
                     Map<String, Object> event = new HashMap<>();

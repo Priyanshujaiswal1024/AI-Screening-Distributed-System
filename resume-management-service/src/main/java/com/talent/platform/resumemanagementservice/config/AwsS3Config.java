@@ -1,4 +1,4 @@
-package com.talent.platform.resumemanagementservice.config;//package com.talent.platform.aiscreening.config; // change package per service
+package com.talent.platform.resumemanagementservice.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

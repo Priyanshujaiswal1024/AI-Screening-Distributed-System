@@ -8,14 +8,9 @@ import java.util.List;
 
 import java.util.UUID;
 
-/**
- * FIX: resume_chunks is owned by ai-screening-service.
- * HybridRetrievalService keyword fallback must call THIS, not ResumeServiceClient.
- * ai-screening-service exposes GET /internal/chunks/{resumeId}.
- */
 @FeignClient(
-    name = "ai-screening-service", 
-    path = "/internal", 
+    name = "ai-screening-service",
+    path = "/internal",
     fallbackFactory = AiScreeningServiceClientFallbackFactory.class
 )
 public interface AiScreeningServiceClient {

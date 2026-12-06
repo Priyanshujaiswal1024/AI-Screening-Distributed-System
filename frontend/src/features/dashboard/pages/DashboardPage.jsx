@@ -48,7 +48,6 @@ const AVATAR_TONES = [
     { bg: 'var(--emerald-soft)', color: 'var(--emerald)' },
 ]
 
-/* ── Stat Card (Cobalt & Slate) ── */
 function StatCard({ label, value, note, icon: Icon, accent = 'var(--brand)', iconBg = 'var(--brand-soft)' }) {
     return (
         <div className="card" style={{ padding: '20px 22px', borderTop: `3px solid ${accent}` }}>
@@ -75,7 +74,6 @@ function StatCard({ label, value, note, icon: Icon, accent = 'var(--brand)', ico
     )
 }
 
-/* ── Quick Action ── */
 function QuickAction({ icon: Icon, label, desc, to, accent = 'var(--brand)', iconBg = 'var(--brand-soft)' }) {
     const navigate = useNavigate()
     return (
@@ -184,7 +182,7 @@ export default function DashboardPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
-            {/* Header */}
+
             <div className="page-header">
                 <div>
                     <div style={{
@@ -209,15 +207,12 @@ export default function DashboardPage() {
                 </button>
             </div>
 
-            {/* Stat cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 28 }}>
                 {STATS.map(s => <StatCard key={s.label} {...s} />)}
             </div>
 
-            {/* Main 2-column section */}
             <div className="dashboard-main-grid">
 
-                {/* Recent Jobs */}
                 <div className="card" style={{ padding: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                         <div>
@@ -286,7 +281,6 @@ export default function DashboardPage() {
                     )}
                 </div>
 
-                {/* Quick actions */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-primary)', marginBottom: 4 }}>
                         Actions
@@ -297,7 +291,6 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Recent resumes */}
             {resumes.length > 0 && (
                 <div className="card" style={{ marginTop: 24, padding: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>

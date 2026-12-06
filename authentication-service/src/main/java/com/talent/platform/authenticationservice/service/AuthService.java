@@ -30,7 +30,6 @@ public class AuthService {
     private final AuthenticationManager  authManager;
     private final OutboxEventPublisher   outboxEventPublisher;
 
-    // Step 1: Cache signup data + send OTP
     @Transactional
     public String signup(SignUpRequestDto dto) {
         if (userRepository.existsByEmail(dto.getEmail()))
@@ -39,14 +38,12 @@ public class AuthService {
         pendingCache.save(dto.getEmail(), dto);
         String otp = otpService.generateAndSave(dto.getEmail());
 
-        // Send via Kafka → notification-service sends email
         publishEvent("SIGNUP_OTP", dto.getEmail(), Map.of("otp", otp));
         log.info("Signup OTP generated for: {}", dto.getEmail());
 
         return "OTP sent to " + dto.getEmail() + ". Verify to complete registration.";
     }
 
-    // Step 2: Verify OTP → create user in DB
     @Transactional
     public LoginResponseDto verifyOtp(VerifyOtpRequestDto dto) {
         if (!otpService.verifyAndDelete(dto.getEmail(), dto.getOtp()))
@@ -78,19 +75,17 @@ public class AuthService {
         return buildResponse(user);
     }
 
-    // Resend OTP
     @Transactional
     public String resendOtp(String email) {
         if (userRepository.existsByEmail(email))
             throw new RuntimeException("Email already verified. Please login.");
 
-        pendingCache.get(email); // throws if session expired
+        pendingCache.get(email);
         String otp = otpService.generateAndSave(email);
         publishEvent("SIGNUP_OTP", email, Map.of("otp", otp));
         return "OTP resent to " + email;
     }
 
-    // Login
     public LoginResponseDto login(LoginRequestDto dto) {
         authManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -106,7 +101,6 @@ public class AuthService {
         return buildResponse(user);
     }
 
-    // Forgot password
     @Transactional
     public String forgotPassword(String email) {
         String otp = otpService.generateAndSave("forgot:" + email);
@@ -114,7 +108,6 @@ public class AuthService {
         return "Password reset OTP sent to " + email;
     }
 
-    // Reset password
     @Transactional
     public String resetPassword(String email, String otp, String newPassword) {
         if (!otpService.verifyAndDelete("forgot:" + email, otp))
@@ -129,7 +122,6 @@ public class AuthService {
         return "Password reset successfully.";
     }
 
-    // Change password (requires current password verification)
     @Transactional
     public String changePassword(String email, String currentPassword, String newPassword) {
         if (email == null || email.isBlank())
@@ -137,7 +129,6 @@ public class AuthService {
         if (currentPassword == null || newPassword == null)
             throw new RuntimeException("Current password and new password are required.");
 
-        // Verify current password via AuthManager
         authManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, currentPassword));
 

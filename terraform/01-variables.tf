@@ -1,12 +1,7 @@
-# ==============================================================================
-# 01-variables.tf
-# PURPOSE: Declares all input variables. You can customize values in terraform.tfvars.
-# ==============================================================================
-
 variable "aws_region" {
   description = "AWS Region where all infrastructure will be deployed"
   type        = string
-  default     = "eu-north-1" # Stockholm
+  default     = "eu-north-1"
 }
 
 variable "project_name" {
@@ -42,7 +37,7 @@ variable "eks_version" {
 variable "node_instance_type" {
   description = "EC2 Instance type for the EKS worker nodes (ASG)"
   type        = string
-  default     = "m7i-flex.large" # 2 vCPU, 8 GB RAM
+  default     = "m7i-flex.large"
 }
 
 variable "node_desired_size" {

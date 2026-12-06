@@ -19,23 +19,21 @@ import { useRobotStore } from '../../../shared/store/robotStore'
 import Pagination from '../../../shared/components/Pagination'
 import AiRateLimitCountdown from '../../../shared/components/AiRateLimitCountdown'
 
-// Helper to format experience into clean human-readable "X Years Y Months" (e.g. 2.83 -> "2 Years 10 Months")
 export const formatExperience = (exp) => {
     if (exp === undefined || exp === null || exp === '' || isNaN(exp)) return '—'
     const num = parseFloat(exp)
     if (num < 1.0) return '0 Years (Fresher)'
-    
+
     const years = Math.floor(num)
     const months = Math.round((num - years) * 12)
-    
+
     if (months === 0) return `${years} Year${years > 1 ? 's' : ''}`
     return `${years} Year${years > 1 ? 's' : ''} ${months} Month${months > 1 ? 's' : ''}`
 }
 
-// Hybrid resolver: uses actual database fields if screened, otherwise falls back to a consistent hash generator
 const getCandidateMetrics = (r) => {
     if (!r) return { totalExp: 0, noticeDays: 'Not Specified', skills: [], clientReady: 'Client Ready (L1)' }
-    
+
     if (r.status === 'SCREENED' && (r.totalExperience !== undefined && r.totalExperience !== null)) {
         let skills = []
         if (r.skills) {
@@ -44,7 +42,7 @@ const getCandidateMetrics = (r) => {
         const totalExp = r.totalExperience
         const noticeDays = r.noticePeriod || 'Not Specified'
         const clientReady = totalExp >= 7 ? 'High (L3 Consultant)' : (totalExp >= 4 ? 'Medium (L2 Resource)' : 'Client Ready (L1)')
-        
+
         return { totalExp, noticeDays, skills, clientReady }
     }
 
@@ -55,9 +53,9 @@ const getCandidateMetrics = (r) => {
     }
     hash = Math.abs(hash)
 
-    const totalExp = (hash % 10) + 1 // 1 to 10 years
+    const totalExp = (hash % 10) + 1
     const noticeDays = ['Immediate Joiner', '15 Days', '30 Days', '90 Days'][hash % 4]
-    
+
     const allSkills = ['React', 'TypeScript', 'Node.js', 'AWS', 'Next.js', 'Redux', 'Tailwind', 'REST APIs', 'System Design', 'Docker', 'Kubernetes', 'Java', 'Python']
     const skillsCount = 3
     const skills = []
@@ -66,11 +64,10 @@ const getCandidateMetrics = (r) => {
     }
 
     const clientReady = (hash % 3) === 0 ? 'High (L3 Consultant)' : (hash % 3 === 1 ? 'Medium (L2 Resource)' : 'Client Ready (L1)')
-    
+
     return { totalExp, noticeDays, skills, clientReady }
 }
 
-/* ── Formatter for AI Summary ── */
 const renderSummary = (text) => {
     if (!text) return null;
     if (!text.includes('###')) return <span style={{ whiteSpace: 'pre-wrap' }}>{text}</span>;
@@ -117,7 +114,6 @@ const renderSummary = (text) => {
     });
 };
 
-/* ── Robust Clipboard Copy with Fallback ── */
 const copyTextToClipboard = (text, successMsg = 'Copied to clipboard') => {
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text)
@@ -158,14 +154,14 @@ const speakText = (text) => {
         }
         const cleanText = text.replace(/[\*\#\`\_]/g, '');
         const utterance = new SpeechSynthesisUtterance(cleanText);
-        
+
         let voices = window.speechSynthesis.getVoices();
         const setVoice = () => {
-            const englishVoice = voices.find(v => v.lang.startsWith('en-') && v.name.includes('Google')) 
+            const englishVoice = voices.find(v => v.lang.startsWith('en-') && v.name.includes('Google'))
                               || voices.find(v => v.lang.startsWith('en-'));
             if (englishVoice) utterance.voice = englishVoice;
         };
-        
+
         if (!voices || voices.length === 0) {
             window.speechSynthesis.onvoiceschanged = () => {
                 voices = window.speechSynthesis.getVoices();
@@ -181,17 +177,14 @@ const speakText = (text) => {
     }
 }
 
-/* ── Client Pitch Dialog ── */
 function ClientPitchDialog({ open, onClose, resume, report, metrics }) {
     if (!open || !resume) return null
 
-    // Anonymize details
     const anonymizedId = resume.id.slice(0, 4).toUpperCase()
     const anonymizedName = `Consultant #${anonymizedId}`
     const experienceText = formatExperience(metrics.totalExp)
     const primarySkills = metrics.skills.join(', ')
 
-    // Formatted pitch text
     const pitchText = `
 === CLIENT-READY TALENT PROFILE ===
 Role: Software Specialist (Ref: ${anonymizedId})
@@ -232,7 +225,7 @@ Resource is qualified for immediate onboarding. Primary strengths match required
                 }}
                 onClick={e => e.stopPropagation()}
             >
-                {/* Dialog header */}
+
                 <div style={{
                     padding: '18px 24px', borderBottom: '1px solid var(--border)',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -377,7 +370,6 @@ export default function ResumesPage() {
         setPage(1)
     }, [search, selectedStatus, selectedJobId, showArchived])
 
-    // Side-by-side chatbot state variables
     const [activeTab, setActiveTab] = useState('report')
     const [chatMessages, setChatMessages] = useState([])
     const [chatInput, setChatInput] = useState('')
@@ -385,7 +377,6 @@ export default function ResumesPage() {
     const chatBottomRef = React.useRef(null)
     const [pitchDialogOpen, setPitchDialogOpen] = useState(false)
 
-    // Pipeline universal chatbot state variables
     const [pipelineMessages, setPipelineMessages] = useState([
         {
             role: 'ai',
@@ -397,7 +388,6 @@ export default function ResumesPage() {
     const [pipelineLoading, setPipelineLoading] = useState(false)
     const pipelineBottomRef = React.useRef(null)
 
-    // Trigger scrolling inside chatbot message containers
     React.useEffect(() => {
         chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, [chatMessages, chatLoading])
@@ -406,7 +396,6 @@ export default function ResumesPage() {
         pipelineBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, [pipelineMessages, pipelineLoading])
 
-    // Load initial candidate context chat message on selection
     React.useEffect(() => {
         if (selectedResume) {
             setActiveTab('report')
@@ -572,7 +561,7 @@ export default function ResumesPage() {
     const onDrop = useCallback((accepted) => {
         if (!accepted.length) return
         if (!selectedJobId) { toast.error('Please select a job position before uploading'); return }
-        
+
         if (accepted.length === 1 && (manualName.trim() || manualEmail.trim())) {
             uploadSingleMut.mutate({
                 file: accepted[0],
@@ -606,7 +595,7 @@ export default function ResumesPage() {
         if (reports.length > 0) {
             const hasMatch = reports.some(r => r.jobDescriptionId === selectedReportJobId)
             if (hasMatch) {
-                // Keep selectedReportJobId if it's still valid in the new reports list
+
             } else {
                 const hasSelectedJob = reports.some(r => r.jobDescriptionId === selectedJobId)
                 if (hasSelectedJob) {
@@ -634,7 +623,7 @@ export default function ResumesPage() {
 
     return (
         <div>
-            {/* Page header */}
+
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Resumes</h1>
@@ -647,9 +636,8 @@ export default function ResumesPage() {
                 </button>
             </div>
 
-            {/* ── Upload zone card ── */}
             <div className="card" style={{ marginBottom: 24, overflow: 'hidden' }}>
-                {/* Card header */}
+
                 <div style={{
                     padding: '16px 20px', borderBottom: '1px solid var(--border)',
                     background: 'var(--bg-secondary)',
@@ -672,7 +660,7 @@ export default function ResumesPage() {
                 </div>
 
                 <div style={{ padding: 20 }}>
-                    {/* Job selector */}
+
                     <div style={{ marginBottom: 18 }}>
                         <label className="label">
                             Select job position <span style={{ color: 'var(--rose)' }}>*</span>
@@ -704,7 +692,6 @@ export default function ResumesPage() {
                         )}
                     </div>
 
-                    {/* Optional Name/Email Override */}
                     <div style={{ display: 'flex', gap: 12, marginBottom: 18, maxWidth: 500 }}>
                         <div style={{ flex: 1 }}>
                             <label className="label">Candidate Name <span style={{ color: 'var(--text-faint)', fontWeight: 400 }}>(Optional override)</span></label>
@@ -732,7 +719,6 @@ export default function ResumesPage() {
                         </div>
                     </div>
 
-                    {/* Dropzone */}
                     <div
                         {...getRootProps()}
                         style={{
@@ -774,7 +760,6 @@ export default function ResumesPage() {
                         )}
                     </div>
 
-                    {/* Upload progress */}
                     {uploading && (
                         <div style={{ marginTop: 16 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
@@ -796,7 +781,6 @@ export default function ResumesPage() {
                         </div>
                     )}
 
-                    {/* Upload results summary */}
                     <AnimatePresence>
                         {uploadResults && !uploading && (
                             <motion.div
@@ -830,7 +814,6 @@ export default function ResumesPage() {
                 </div>
             </div>
 
-            {/* ── Filters ── */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative', flex: 1, minWidth: 200, maxWidth: 360 }}>
                     <Search size={13} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -880,9 +863,8 @@ export default function ResumesPage() {
                 </button>
             </div>
 
-            {/* ── Resumes list and Details side-by-side ── */}
             <div className="resumes-page-flex-container">
-                {/* Left side: Resumes list */}
+
                 <div className="resumes-list-pane">
                     {isLoading ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -914,13 +896,13 @@ export default function ResumesPage() {
                             </div>
                         </div>
                     ) : (
-                        <div className="card" style={{ 
-                            maxHeight: 'calc(100vh - 320px)', 
+                        <div className="card" style={{
+                            maxHeight: 'calc(100vh - 320px)',
                             overflowY: 'auto',
                             display: 'flex',
                             flexDirection: 'column'
                         }}>
-                            {/* Table header */}
+
                             <div className="candidate-grid-header" style={{
                                 display: 'grid', gridTemplateColumns: '2fr 1.6fr 0.9fr 0.9fr 0.9fr',
                                 padding: '10px 16px', borderBottom: '1px solid var(--border)',
@@ -955,7 +937,7 @@ export default function ResumesPage() {
                                         onMouseEnter={e => { if (!isSel) e.currentTarget.style.background = 'var(--bg-secondary)' }}
                                         onMouseLeave={e => { if (!isSel) e.currentTarget.style.background = 'transparent' }}
                                     >
-                                        {/* Candidate & Skills */}
+
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                                             <CandidateAvatar name={r.candidateName} size={34} idx={idx} />
                                             <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -974,7 +956,6 @@ export default function ResumesPage() {
                                             </div>
                                         </div>
 
-                                        {/* Position & Employment Type */}
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, paddingRight: 8 }}>
                                             <div style={{
                                                 fontSize: 12, fontWeight: 700, color: 'var(--text-primary)',
@@ -990,12 +971,10 @@ export default function ResumesPage() {
                                             )}
                                         </div>
 
-                                        {/* Experience */}
                                         <span className="hide-on-mobile" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                                             {r.status === 'SCREENED' ? formatExperience(metrics.totalExp) : '—'}
                                         </span>
 
-                                        {/* Availability */}
                                         <span className="hide-on-mobile" style={{
                                             fontSize: 12, fontWeight: 600,
                                             color: r.status === 'SCREENED' && metrics.noticeDays === 'Immediate Joiner' ? '#10b981' : 'var(--text-secondary)'
@@ -1003,7 +982,6 @@ export default function ResumesPage() {
                                             {r.status === 'SCREENED' ? metrics.noticeDays : '—'}
                                         </span>
 
-                                        {/* Status & Icon */}
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-start' }}>
                                             <StatusBadge status={r.status} />
                                         </div>
@@ -1024,11 +1002,10 @@ export default function ResumesPage() {
                     )}
                 </div>
 
-                {/* Right side: Persistent Copilot / Details Panel */}
                 <div className="resumes-details-pane card">
                     {selectedResume ? (
                         <>
-                            {/* Panel Header */}
+
                             <div style={{
                                 padding: '16px 20px',
                                 borderBottom: '1px solid var(--border)',
@@ -1082,10 +1059,10 @@ export default function ResumesPage() {
                                         </div>
                                         {selectedResume.fileUrl && (
                                             <div style={{ marginTop: 6 }}>
-                                                <a 
-                                                    href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
-                                                    target="_blank" 
-                                                    rel="noopener noreferrer" 
+                                                <a
+                                                    href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
                                                     style={{
                                                         display: 'inline-flex',
                                                         alignItems: 'center',
@@ -1103,7 +1080,7 @@ export default function ResumesPage() {
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                    {/* Archive / Restore Button */}
+
                                     <button
                                         onClick={() => archiveMut.mutate({ id: selectedResume.id, archive: !selectedResume.archived })}
                                         title={selectedResume.archived ? "Restore Candidate" : "Archive Candidate"}
@@ -1113,7 +1090,6 @@ export default function ResumesPage() {
                                         {selectedResume.archived ? 'Restore' : 'Archive'}
                                     </button>
 
-                                    {/* Delete Button */}
                                     <button
                                         onClick={() => {
                                             if (window.confirm("Are you sure you want to permanently delete this candidate? This will delete their resume, pgvector embeddings, screening reports, S3 files, and all chat history. This cannot be undone.")) {
@@ -1133,7 +1109,6 @@ export default function ResumesPage() {
                                 </div>
                             </div>
 
-                            {/* Tabs Header */}
                             <div style={{
                                 display: 'flex',
                                 borderBottom: '1px solid var(--border)',
@@ -1177,7 +1152,6 @@ export default function ResumesPage() {
                                 </button>
                             </div>
 
-                            {/* Panel Content */}
                             <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16, flex: 1, overflowY: 'auto', minHeight: 0 }}>
                                 {activeTab === 'report' ? (
                                     <>
@@ -1227,7 +1201,7 @@ export default function ResumesPage() {
 
                                                     {activeReport ? (
                                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                                                            {/* Client Billing & Resource Card */}
+
                                                             <div style={{
                                                                 background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                                                                 padding: 14, borderRadius: 10, display: 'flex', flexDirection: 'column', gap: 10
@@ -1269,7 +1243,6 @@ export default function ResumesPage() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Match Score Summary (plain tabular text, no glowing ring) */}
                                                             <div style={{
                                                                 display: 'flex', alignItems: 'baseline', gap: 12,
                                                                 padding: '10px 0', borderBottom: '1px solid var(--border)',
@@ -1292,7 +1265,6 @@ export default function ResumesPage() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Matched Skills Chips */}
                                                             {(() => {
                                                                 let checklist = [];
                                                                 if (activeReport.requirementsChecklist) {
@@ -1309,7 +1281,7 @@ export default function ResumesPage() {
                                                                 }
                                                                 const matchedSkills = checklist.filter(i => i.status === 'Matched').map(i => i.requirement);
                                                                 const missingSkills = checklist.filter(i => i.status !== 'Matched').map(i => i.requirement);
-                                                                // Extra skills: candidate has but not required by JD
+
                                                                 const candidateSkills = (selectedResume.skills || '').split(',').map(s => s.trim()).filter(Boolean);
                                                                 const allRequiredLower = checklist.map(i => (i.requirement || '').toLowerCase());
                                                                 const extraSkills = candidateSkills.filter(s => !allRequiredLower.includes(s.toLowerCase()));
@@ -1347,7 +1319,6 @@ export default function ResumesPage() {
                                                                 );
                                                             })()}
 
-                                                            {/* Requirements Checklist */}
                                                             <div style={{ marginTop: 16 }}>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                     <CheckCircle2 size={12} style={{ color: 'var(--brand)' }} />
@@ -1360,10 +1331,10 @@ export default function ResumesPage() {
                                                                             try {
                                                                                 const parsed = JSON.parse(activeReport.requirementsChecklist);
                                                                                 if (Array.isArray(parsed)) {
-                                                                                    // New flat format: [{requirement, status}]
+
                                                                                     checklist = parsed;
                                                                                 } else if (parsed && typeof parsed === 'object') {
-                                                                                    // Old nested format: {matched:[...], missing:[...]}
+
                                                                                     const matched = (parsed.matched || []).map(m => ({
                                                                                         requirement: m.required || m.skill || '',
                                                                                         status: 'Matched'
@@ -1381,7 +1352,7 @@ export default function ResumesPage() {
                                                                         if (checklist.length === 0) {
                                                                             return <div style={{ fontSize: 12, color: 'var(--text-faint)', fontStyle: 'italic' }}>No checklist comparison available.</div>;
                                                                         }
-                                                                        
+
                                                                         const orderedChecklist = [
                                                                             ...checklist.filter(item => item.status === 'Matched'),
                                                                             ...checklist.filter(item => item.status !== 'Matched'),
@@ -1458,7 +1429,6 @@ export default function ResumesPage() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Summary */}
                                                             <div>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                                     <Sparkles size={12} style={{ color: 'var(--brand)' }} />
@@ -1494,7 +1464,6 @@ export default function ResumesPage() {
                                             </div>
                                         )}
 
-                                        {/* Action Buttons */}
                                         <div style={{ borderTop: '1px solid var(--border)', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' }}>
                                             <button
                                                 onClick={() => setActiveTab('chat')}
@@ -1513,9 +1482,9 @@ export default function ResumesPage() {
                                         </div>
                                     </>
                                 ) : activeTab === 'chat' ? (
-                                    /* Chatbot Tab */
+
                                     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-                                        {/* Auto-speech toggle row */}
+
                                         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: 8 }}>
                                             <button
                                                 type="button"
@@ -1539,7 +1508,6 @@ export default function ResumesPage() {
                                             </button>
                                         </div>
 
-                                        {/* Scrollable messages area */}
                                         <div style={{
                                             flex: 1, overflowY: 'auto', padding: '14px 12px',
                                             display: 'flex', flexDirection: 'column', gap: 14,
@@ -1599,7 +1567,7 @@ export default function ResumesPage() {
                                                         if (isRateLimit) {
                                                             const prevPrompt = chatMessages.slice(0, i).reverse().find(m => m.role === 'user')?.text || chatInput
                                                             return (
-                                                                <AiRateLimitCountdown 
+                                                                <AiRateLimitCountdown
                                                                     compact={true}
                                                                     initialSeconds={12}
                                                                     onRetry={prevPrompt ? () => sendResumeChatMessage(prevPrompt) : null}
@@ -1636,17 +1604,16 @@ export default function ResumesPage() {
                                             <div ref={chatBottomRef} />
                                         </div>
 
-                                        {/* Candidate Quick Info Panel - Education, Hackathon, Participation */}
                                         {(() => {
                                             const summary = activeReport?.structuredSummary || '';
-                                            // Extract education section
+
                                             const eduMatch = summary.match(/###\s*EDUCATION[^\n]*\n([\s\S]*?)(?=###|$)/i);
                                             const extraMatch = summary.match(/###\s*EXTRACURRICULARS[^\n]*\n([\s\S]*?)(?=###|$)/i);
                                             const achieveMatch = summary.match(/###\s*ACHIEVEMENTS[^\n]*\n([\s\S]*?)(?=###|$)/i);
                                             const eduText = eduMatch ? eduMatch[1].trim() : null;
                                             const extraText = extraMatch ? extraMatch[1].trim() : null;
                                             const achieveText = achieveMatch ? achieveMatch[1].trim() : null;
-                                            // Detect hackathon/participation keywords
+
                                             const fullText = (summary + ' ' + (selectedResume.skills || '')).toLowerCase();
                                             const hasHackathon = fullText.includes('hackathon') || fullText.includes('hack');
                                             const hasParticipation = fullText.includes('participation') || fullText.includes('competed') || fullText.includes('contest');
@@ -1684,7 +1651,6 @@ export default function ResumesPage() {
                                             );
                                         })()}
 
-                                        {/* Suggestions */}
                                         {chatMessages.length === 1 && (
                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                                                 {[
@@ -1705,7 +1671,6 @@ export default function ResumesPage() {
                                             </div>
                                         )}
 
-                                        {/* Form */}
                                         <form onSubmit={(e) => { e.preventDefault(); sendResumeChatMessage() }} style={{
                                             display: 'flex', gap: 8, marginTop: 12, alignItems: 'center'
                                         }}>
@@ -1724,16 +1689,16 @@ export default function ResumesPage() {
                                         </form>
                                     </div>
                                 ) : (
-                                    /* Original Document Viewer Tab */
+
                                     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', minHeight: 0 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                                             <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  }}>
                                                 Original Resume File
                                             </span>
                                             {selectedResume.fileUrl && (
-                                                <a 
-                                                    href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
-                                                    target="_blank" 
+                                                <a
+                                                    href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`}
+                                                    target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="btn-secondary"
                                                     style={{ padding: '4px 10px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}
@@ -1749,8 +1714,8 @@ export default function ResumesPage() {
                                                 title="Resume Document"
                                             />
                                         ) : (
-                                            <div style={{ 
-                                                flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', 
+                                            <div style={{
+                                                flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                                                 border: '1px solid var(--border)', borderRadius: 8, padding: 24, textAlign: 'center', background: 'var(--bg-secondary)',
                                                 minHeight: 300
                                             }}>
@@ -1759,9 +1724,9 @@ export default function ResumesPage() {
                                                     Word documents (.docx) cannot be previewed directly in the browser. You can download the file to view it.
                                                 </p>
                                                 {selectedResume.fileUrl ? (
-                                                    <a 
-                                                        href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`} 
-                                                        className="btn-primary" 
+                                                    <a
+                                                        href={`${import.meta.env.VITE_API_BASE_URL || ''}/api/v1/resumes/${selectedResume.id}/file?token=${encodeURIComponent(token)}`}
+                                                        className="btn-primary"
                                                         style={{ padding: '8px 16px', fontSize: 12, textDecoration: 'none' }}
                                                     >
                                                         Download Document
@@ -1776,9 +1741,9 @@ export default function ResumesPage() {
                             </div>
                         </>
                     ) : (
-                        /* Pipeline Copilot (Universal chat mode) */
+
                         <>
-                            {/* Panel Header */}
+
                             <div style={{
                                 padding: '16px 20px',
                                 borderBottom: '1px solid var(--violet-border)',
@@ -1805,7 +1770,6 @@ export default function ResumesPage() {
                                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>All roles</span>
                             </div>
 
-                            {/* Panel Content (Pipeline Chat) */}
                             <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16, flex: 1, minHeight: 0 }}>
                                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                                     <button
@@ -1889,7 +1853,7 @@ export default function ResumesPage() {
                                                 if (isRateLimit) {
                                                     const prevPrompt = pipelineMessages.slice(0, i).reverse().find(m => m.role === 'user')?.text || pipelineInput
                                                     return (
-                                                        <AiRateLimitCountdown 
+                                                        <AiRateLimitCountdown
                                                             compact={true}
                                                             initialSeconds={12}
                                                             onRetry={prevPrompt ? () => sendPipelineChatMessage(prevPrompt) : null}
@@ -1926,7 +1890,6 @@ export default function ResumesPage() {
                                     <div ref={pipelineBottomRef} />
                                 </div>
 
-                                {/* Suggestion pills */}
                                 {pipelineMessages.length === 1 && (
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                         {[
@@ -1945,7 +1908,6 @@ export default function ResumesPage() {
                                     </div>
                                 )}
 
-                                {/* Input form */}
                                 <form onSubmit={(e) => { e.preventDefault(); sendPipelineChatMessage() }} style={{
                                     display: 'flex', gap: 8, alignItems: 'center'
                                 }}>

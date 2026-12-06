@@ -22,12 +22,11 @@ public class GatewayHeaderAuthFilter extends OncePerRequestFilter {
                                     FilterChain chain)
             throws ServletException, IOException {
 
-        // API Gateway ne yeh headers inject kiye hain JWT validate karke
         String email = request.getHeader("X-User-Email");
         String role  = request.getHeader("X-User-Role");
 
         if (email != null && !email.isBlank()) {
-            // Gateway pe trust karo — JWT dobara validate mat karo
+
             var authority = new SimpleGrantedAuthority(
                     "ROLE_" + (role != null ? role : "RECRUITER"));
 

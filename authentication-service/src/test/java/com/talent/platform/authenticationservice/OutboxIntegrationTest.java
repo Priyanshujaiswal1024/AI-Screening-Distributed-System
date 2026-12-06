@@ -51,13 +51,11 @@ public class OutboxIntegrationTest {
     public void testOutboxLifecycle() {
         outboxEventRepository.deleteAll();
 
-        // 1. Publish event in transaction
         transactionTemplate.execute(status -> {
             outboxEventPublisher.publish("test-topic", "test-key", Map.of("foo", "bar"));
             return null;
         });
 
-        // Verify event was saved as PENDING
         List<OutboxEvent> events = outboxEventRepository.findAll();
         assertEquals(1, events.size());
         OutboxEvent pendingEvent = events.get(0);
@@ -66,20 +64,16 @@ public class OutboxIntegrationTest {
         assertEquals("test-key", pendingEvent.getKey());
         assertNotNull(pendingEvent.getPayload());
 
-        // 2. Setup mock KafkaTemplate send result
-        CompletableFuture<org.springframework.kafka.support.SendResult<String, Object>> future = 
+        CompletableFuture<org.springframework.kafka.support.SendResult<String, Object>> future =
                 CompletableFuture.completedFuture(mock(org.springframework.kafka.support.SendResult.class));
         when(kafkaTemplate.send(any(ProducerRecord.class))).thenReturn(future);
 
-        // 3. Run outbox poller
         outboxPoller.pollAndPublish();
 
-        // Verify record status advanced to SENT
         List<OutboxEvent> processedEvents = outboxEventRepository.findAll();
         assertEquals(1, processedEvents.size());
         assertEquals("SENT", processedEvents.get(0).getStatus());
 
-        // Verify KafkaTemplate send was triggered
         verify(kafkaTemplate, times(1)).send(any(ProducerRecord.class));
     }
 }

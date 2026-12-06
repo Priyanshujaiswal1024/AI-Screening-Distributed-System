@@ -21,7 +21,7 @@ public class RankingController {
     public ResponseEntity<ScreeningReport> triggerScreening(@RequestBody Map<String, String> request) {
         UUID jobId = UUID.fromString(request.get("jobId"));
         UUID resumeId = UUID.fromString(request.get("resumeId"));
-        
+
         ScreeningReport report = rankingService.calculateAndStoreScore(jobId, resumeId);
         return ResponseEntity.ok(report);
     }

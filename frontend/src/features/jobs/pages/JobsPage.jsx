@@ -90,7 +90,6 @@ const ALL_TECH_SKILLS = [
     { name: 'Git', category: 'Tools' }
 ];
 
-/* ── Job form dialog ── */
 function JobFormDialog({ open, onClose, editing }) {
     const { recruiterId } = useAuthStore()
     const qc = useQueryClient()
@@ -132,7 +131,7 @@ function JobFormDialog({ open, onClose, editing }) {
     const currentSkillsStr = watch('keySkills') || '';
     const selectedSkills = currentSkillsStr.split(',').map(s => s.trim().toLowerCase());
     const matchingSkills = skillQuery
-        ? ALL_TECH_SKILLS.filter(s => 
+        ? ALL_TECH_SKILLS.filter(s =>
             s.name.toLowerCase().includes(skillQuery.toLowerCase()) &&
             !selectedSkills.includes(s.name.toLowerCase())
           ).slice(0, 8)
@@ -168,7 +167,7 @@ function JobFormDialog({ open, onClose, editing }) {
                 }}
                 onClick={e => e.stopPropagation()}
             >
-                {/* Dialog header */}
+
                 <div style={{
                     padding: '18px 24px', borderBottom: '1px solid var(--border)',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -257,13 +256,12 @@ function JobFormDialog({ open, onClose, editing }) {
                                 }
                             }}
                             onBlur={() => {
-                                // Delay close slightly so click events on suggestions register
+
                                 setTimeout(() => setShowSkillSuggestions(false), 200);
                             }}
                         />
                         {errors.keySkills && <p style={{ fontSize: 11, color: 'var(--rose)', marginTop: 4 }}>{errors.keySkills.message}</p>}
 
-                        {/* Live Autocomplete Suggestions Dropdown */}
                         {showSkillSuggestions && matchingSkills.length > 0 && (
                             <div style={{
                                 position: 'absolute',
@@ -289,7 +287,7 @@ function JobFormDialog({ open, onClose, editing }) {
                                         onMouseDown={() => {
                                             const current = watch('keySkills') || '';
                                             const parts = current.split(',');
-                                            parts.pop(); // Remove partial token
+                                            parts.pop();
                                             const cleanParts = parts.map(p => p.trim()).filter(Boolean);
                                             const updated = [...cleanParts, skillItem.name].join(', ') + ', ';
                                             setValue('keySkills', updated, { shouldValidate: true });
@@ -358,7 +356,6 @@ function JobFormDialog({ open, onClose, editing }) {
     )
 }
 
-/* ── View Job Details Modal ── */
 function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes }) {
     if (!open || !job) return null
 
@@ -381,7 +378,7 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                 }}
                 onClick={e => e.stopPropagation()}
             >
-                {/* Header */}
+
                 <div style={{
                     padding: '20px 24px', borderBottom: '1px solid var(--border)',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
@@ -411,9 +408,8 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                     <button onClick={onClose} className="btn-ghost" style={{ padding: 6 }}><X size={16} /></button>
                 </div>
 
-                {/* Body Content */}
                 <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
-                    {/* Key skills required */}
+
                     <div>
                         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  marginBottom: 8 }}>
                             Key Required Skills ({job.keySkills?.length || 0})
@@ -423,7 +419,6 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                         </div>
                     </div>
 
-                    {/* Full Job Description */}
                     <div>
                         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)',  marginBottom: 8 }}>
                             Job Description & Requirements
@@ -439,7 +434,6 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
                     </div>
                 </div>
 
-                {/* Footer Actions */}
                 <div style={{
                     padding: '14px 24px', borderTop: '1px solid var(--border)',
                     background: 'var(--bg-tertiary)',
@@ -477,7 +471,6 @@ function ViewJobDialog({ open, onClose, job, onEdit, onRankings, onScreenResumes
     )
 }
 
-/* ── Job Resumes Modal ── */
 const STATUS_DOT = {
     SCREENED: { label: 'Screened', dot: '#15803D' },
     PARSED:   { label: 'Parsed',   dot: 'var(--brand)' },
@@ -514,7 +507,7 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                 }}
                 onClick={e => e.stopPropagation()}
             >
-                {/* Header */}
+
                 <div style={{
                     padding: '18px 24px', borderBottom: '1px solid var(--border)',
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
@@ -534,7 +527,6 @@ function JobResumesDialog({ open, onClose, job, onUploadClick }) {
                     </button>
                 </div>
 
-                {/* Body */}
                 <div style={{ padding: '18px 24px', overflowY: 'auto', flex: 1 }}>
                     {isLoading ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -692,7 +684,7 @@ export default function JobsPage() {
 
     return (
         <div>
-            {/* Page header */}
+
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Jobs</h1>
@@ -705,7 +697,6 @@ export default function JobsPage() {
                 </button>
             </div>
 
-            {/* Search */}
             <div style={{ position: 'relative', marginBottom: 24, maxWidth: 400 }}>
                 <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
@@ -717,7 +708,6 @@ export default function JobsPage() {
                 />
             </div>
 
-            {/* Jobs grid */}
             {isLoading ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
                     {[1, 2, 3].map(i => (
@@ -760,7 +750,7 @@ export default function JobsPage() {
                                 style={{ padding: 20, cursor: 'pointer', position: 'relative' }}
                                 onClick={() => navigate(`/ranking/${job.id}`)}
                             >
-                                {/* Header row */}
+
                                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
                                     <div style={{
                                         width: 34, height: 34, borderRadius: 9,
@@ -795,7 +785,6 @@ export default function JobsPage() {
                                     </div>
                                 </div>
 
-                                {/* Title & meta */}
                                 <h3 style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', marginBottom: 6, lineHeight: 1.35 }}>
                                     {job.title}
                                 </h3>
@@ -808,7 +797,6 @@ export default function JobsPage() {
                                     ].filter(Boolean).join(' · ')}
                                 </div>
 
-                                {/* Skills (single comma-separated line) */}
                                 <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.45 }}>
                                     {job.keySkills?.length > 0 ? (
                                         <>
@@ -824,7 +812,6 @@ export default function JobsPage() {
                                     )}
                                 </div>
 
-                                {/* CTA Footer */}
                                 <div style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
                                     borderTop: '1px solid var(--border)', paddingTop: 12, marginTop: 4, flexWrap: 'wrap',

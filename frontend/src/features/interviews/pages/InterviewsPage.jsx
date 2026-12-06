@@ -82,7 +82,7 @@ export default function InterviewsPage() {
 
     return (
         <div>
-            {/* Header */}
+
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Interviews</h1>
@@ -95,7 +95,6 @@ export default function InterviewsPage() {
                 </button>
             </div>
 
-            {/* Stats Row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 24 }}>
                 {[
                     { label: 'Total invites',  val: stats.total,       accent: 'var(--brand)' },
@@ -110,7 +109,6 @@ export default function InterviewsPage() {
                 ))}
             </div>
 
-            {/* Controls */}
             <div className="card" style={{
                 display: 'flex', gap: 12, marginBottom: 20, padding: 12,
             }}>
@@ -139,7 +137,6 @@ export default function InterviewsPage() {
                 </select>
             </div>
 
-            {/* List */}
             {isLoading ? (
                 <div className="loading-state">
                     <RefreshCw size={18} className="animate-spin" style={{ color: 'var(--brand)' }} />
@@ -171,7 +168,7 @@ export default function InterviewsPage() {
                                             display: 'flex', alignItems: 'center', gap: 16,
                                         }}
                                     >
-                                        {/* Avatar */}
+
                                         <div style={{
                                             width: 40, height: 40, borderRadius: 8, flexShrink: 0,
                                             background: 'var(--bg-tertiary)',
@@ -182,7 +179,6 @@ export default function InterviewsPage() {
                                             {(inv.candidateName || '?').slice(0, 2).toUpperCase()}
                                         </div>
 
-                                        {/* Info */}
                                         <div className="interview-row-info" style={{ flex: 1, minWidth: 0 }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4, flexWrap: 'wrap' }}>
                                                 <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-primary)' }}>
@@ -202,7 +198,6 @@ export default function InterviewsPage() {
                                             </div>
                                         </div>
 
-                                        {/* Schedule */}
                                         <div className="interview-row-schedule" style={{ textAlign: 'right', minWidth: 160, fontVariantNumeric: 'tabular-nums' }}>
                                             <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', marginBottom: 2 }}>
                                                 {inv.interviewDate}
@@ -215,7 +210,6 @@ export default function InterviewsPage() {
                                             </div>
                                         </div>
 
-                                        {/* Actions */}
                                         <div className="interview-row-actions" style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 12, borderLeft: '1px solid var(--border)' }}>
                                             {inv.status === 'NO_RESPONSE' && (
                                                 <button
@@ -242,7 +236,7 @@ export default function InterviewsPage() {
                                                     {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
                                                 </button>
                                             )}
-                                            {/* Remove / Archive button */}
+
                                             <button
                                                 onClick={() => {
                                                     if (window.confirm(`Remove interview record for ${inv.candidateName || 'this candidate'} permanently?`)) {

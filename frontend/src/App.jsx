@@ -2,7 +2,6 @@ import React from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from './shared/store/authStore'
 
-// Layout & Pages
 import AppShell from './shared/components/layout/AppShell'
 import AuthPage from './features/auth/pages/AuthPage.jsx'
 import DashboardPage from './features/dashboard/pages/DashboardPage.jsx'
@@ -27,10 +26,9 @@ export default function App() {
       <RecruiterBanner />
       <BrowserRouter>
         <Routes>
-          {/* Auth Route */}
+
           <Route path="/auth" element={<AuthPage />} />
 
-          {/* Protected App Routes */}
           <Route path="/" element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
@@ -44,7 +42,6 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
           </Route>
 
-          {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

@@ -22,8 +22,6 @@ public class JobDescriptionController {
     private final JobDescriptionService jobService;
     private final InternalJobService internalJobService;
 
-    // ── Public API ────────────────────────────────────────────────────────────
-
     @PostMapping("/api/v1/jobs")
     public ResponseEntity<?> createJob(@Valid @RequestBody CreateJobRequest request) {
         try {
@@ -58,8 +56,6 @@ public class JobDescriptionController {
         return ResponseEntity.noContent().build();
     }
 
-    // ── Internal API ──────────────────────────────────────────────────────────
-
     @GetMapping("/internal/jobs/{id}/text")
     public ResponseEntity<String> getJobText(@PathVariable UUID id) {
         try { return ResponseEntity.ok(jobService.getById(id).getRawText()); }
@@ -92,20 +88,13 @@ public class JobDescriptionController {
         return ResponseEntity.ok(jobService.getAllJobs());
     }
 
-    /**
-     * FIX: candidate-ranking-service ResumeParsedConsumer calls this endpoint
-     * to find all jobs for a recruiter so it can auto-screen an uploaded resume
-     * against every job the recruiter has posted.
-     *
-     * Called by: JobServiceClient.getJobIdsByRecruiter()
-     */
     @GetMapping("/internal/recruiters/{recruiterId}/jobs")
     public ResponseEntity<List<UUID>> getJobIdsByRecruiter(@PathVariable UUID recruiterId) {
         List<UUID> ids = jobService.getByRecruiter(recruiterId)
                 .stream()
                 .map(JobDescription::getId)
                 .collect(Collectors.toList());
-//        log.info("[Internal] recruiter={} has {} jobs", recruiterId, ids.size());
+
         return ResponseEntity.ok(ids);
     }
 }

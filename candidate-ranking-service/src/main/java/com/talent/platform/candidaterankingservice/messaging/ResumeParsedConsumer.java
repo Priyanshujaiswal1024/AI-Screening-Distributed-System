@@ -14,20 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * WHY THIS EXISTS:
- * When a resume is uploaded and parsed, it must be automatically ranked
- * against all jobs that recruiter has posted. Without this consumer,
- * rankings page shows empty forever unless manually triggered.
- *
- * Flow:
- *   resume-uploaded (resume-management-service)
- *       → ai-screening-service parses + indexes
- *       → publishes "resume-parsed"
- *       → THIS consumer receives it
- *       → calls RankingService.calculateAndStoreScore() for each job
- *       → rankings page populates automatically
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -62,7 +48,6 @@ public class ResumeParsedConsumer {
                     ? UUID.fromString(jobIdStr)
                     : null;
 
-            // Get jobs to rank against: target jobId or all recruiter jobs
             List<UUID> jobIds;
             if (targetJobId != null) {
                 jobIds = List.of(targetJobId);
@@ -77,7 +62,7 @@ public class ResumeParsedConsumer {
                     jobIds = jobServiceClient.getJobIdsByRecruiter(recruiterId);
                 } catch (Exception e) {
                     log.error("[RankingConsumer] Could not fetch jobs for recruiter={}: {}", recruiterId, e.getMessage());
-                    throw e; // trigger retry
+                    throw e;
                 }
             }
 
@@ -97,7 +82,7 @@ public class ResumeParsedConsumer {
                     succeeded++;
                     log.info("[RankingConsumer] ✓ Ranked resume={} against job={}", resumeId, jobId);
                 } catch (Exception e) {
-                    // Don't fail the whole batch if one job fails
+
                     log.error("[RankingConsumer] ✗ Failed to rank resume={} against job={}: {}",
                             resumeId, jobId, e.getMessage());
                 }
@@ -108,7 +93,7 @@ public class ResumeParsedConsumer {
 
         } catch (IllegalArgumentException e) {
             log.error("[RankingConsumer] Invalid UUID in event: {}", e.getMessage());
-            // Don't retry — bad data
+
         }
     }
 }

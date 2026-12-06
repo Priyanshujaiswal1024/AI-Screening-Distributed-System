@@ -31,11 +31,9 @@ public class ResumeDeletedConsumer {
 
         try {
             UUID resumeId = UUID.fromString(resumeIdStr);
-            
-            // 1. Fetch all screening reports for this resume
+
             List<ScreeningReport> reports = screeningReportRepository.findByResumeId(resumeId);
-            
-            // 2. Clean up score rankings from Redis Sorted Sets
+
             for (ScreeningReport report : reports) {
                 if (report.getJobDescriptionId() != null) {
                     String redisKey = RANKING_KEY + report.getJobDescriptionId();
@@ -44,10 +42,9 @@ public class ResumeDeletedConsumer {
                 }
             }
 
-            // 3. Delete database records
             screeningReportRepository.deleteByResumeId(resumeId);
             log.info("[RankingConsumer] Cleaned up screening reports for resumeId={} from database", resumeId);
-            
+
         } catch (Exception e) {
             log.error("[RankingConsumer] Error cleaning up screening reports for resumeId={}: {}", resumeIdStr, e.getMessage());
         }

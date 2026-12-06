@@ -21,10 +21,6 @@ public class InterviewController {
 
     private final InterviewService interviewService;
 
-    /**
-     * Schedule a single interview.
-     * Recruiter's email & name are injected from gateway headers.
-     */
     @PostMapping
     public ResponseEntity<InterviewResponse> scheduleInterview(
             @RequestBody ScheduleInterviewRequest request,
@@ -38,9 +34,6 @@ public class InterviewController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /**
-     * Schedule multiple interviews at once (bulk).
-     */
     @PostMapping("/bulk")
     public ResponseEntity<List<InterviewResponse>> scheduleBulk(
             @RequestBody List<ScheduleInterviewRequest> requests,
@@ -53,9 +46,6 @@ public class InterviewController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responses);
     }
 
-    /**
-     * Get all interviews scheduled by the logged-in recruiter.
-     */
     @GetMapping
     public ResponseEntity<List<InterviewResponse>> getMyInterviews(
             @RequestHeader(value = "X-User-Email", required = false) String recruiterEmail) {
@@ -63,27 +53,16 @@ public class InterviewController {
         return ResponseEntity.ok(interviewService.getInterviewsByRecruiter(recruiterEmail));
     }
 
-    /**
-     * Get all interviews for a specific job.
-     */
     @GetMapping("/job/{jobId}")
     public ResponseEntity<List<InterviewResponse>> getInterviewsByJob(@PathVariable UUID jobId) {
         return ResponseEntity.ok(interviewService.getInterviewsByJob(jobId));
     }
 
-
-
-    /**
-     * Recruiter cancels an interview.
-     */
     @DeleteMapping("/{id}")
     public ResponseEntity<InterviewResponse> cancelInterview(@PathVariable UUID id) {
         return ResponseEntity.ok(interviewService.cancelInterview(id));
     }
 
-    /**
-     * Recruiter permanently removes / deletes an interview from the system.
-     */
     @DeleteMapping("/{id}/permanent")
     public ResponseEntity<Void> deleteInterviewPermanently(@PathVariable UUID id) {
         interviewService.deleteInterviewPermanently(id);

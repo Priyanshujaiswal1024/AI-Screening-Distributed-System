@@ -1,4 +1,3 @@
-// LoginResponseDto.java
 package com.talent.platform.authenticationservice.dto;
 
 import lombok.*;

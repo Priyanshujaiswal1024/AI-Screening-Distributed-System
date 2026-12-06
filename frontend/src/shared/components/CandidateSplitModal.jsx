@@ -218,7 +218,6 @@ export default function CandidateSplitModal({
     const activeJob = jobs.find((j) => j.id === (activeReport?.jobDescriptionId || selectedJobId))
     const roleTitle = activeJob?.title || ''
 
-    // Skills from resume (comma-separated text line)
     const resumeSkills = (() => {
         if (!resume?.skills) return []
         if (Array.isArray(resume.skills)) return resume.skills.filter(Boolean)
@@ -230,7 +229,6 @@ export default function CandidateSplitModal({
         ? `${totalExp} ${Number(totalExp) === 1 ? 'yr' : 'yrs'}`
         : null
 
-    // AI Evaluation data
     const score = activeReport?.matchScore != null ? Number(activeReport.matchScore) : null
     const rank = activeReport?.rank
     const confidence = activeReport?.confidenceScore != null ? Math.round(activeReport.confidenceScore * 100) : null
@@ -249,7 +247,6 @@ export default function CandidateSplitModal({
             ? activeReport.extraSkills.filter(Boolean)
             : []
 
-    // Requirements checklist
     let checklist = []
     if (activeReport?.requirementsChecklist) {
         try {
@@ -262,7 +259,7 @@ export default function CandidateSplitModal({
                 checklist = [...m, ...g]
             }
         } catch {
-            // ignore parse error
+
         }
     }
     const orderedChecklist = [
@@ -340,7 +337,7 @@ export default function CandidateSplitModal({
                     overflow: 'hidden',
                 }}
             >
-                {/* Header */}
+
                 <div style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -438,7 +435,6 @@ export default function CandidateSplitModal({
                     </div>
                 </div>
 
-                {/* Split-View Body */}
                 <div style={{
                     flex: 1,
                     minHeight: 0,
@@ -446,7 +442,7 @@ export default function CandidateSplitModal({
                     gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
                     overflowY: 'auto',
                 }}>
-                    {/* LEFT COLUMN: Exact Resume Details */}
+
                     <div style={{
                         padding: '22px 24px',
                         borderRight: '1px solid var(--border)',
@@ -513,7 +509,6 @@ export default function CandidateSplitModal({
                             </div>
                         </div>
 
-                        {/* Basic Resume Facts */}
                         <dl style={{
                             display: 'grid',
                             gridTemplateColumns: '110px 1fr',
@@ -543,7 +538,6 @@ export default function CandidateSplitModal({
                             )}
                         </dl>
 
-                        {/* Structured Resume Sections (Education, Work Experience, Projects, etc.) */}
                         {resumeSections.length > 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                                 {resumeSections.map((sec) => (
@@ -598,7 +592,6 @@ export default function CandidateSplitModal({
                         )}
                     </div>
 
-                    {/* RIGHT COLUMN: AI Evaluation */}
                     <div style={{
                         padding: '22px 24px',
                         background: 'var(--bg-secondary)',
@@ -676,7 +669,7 @@ export default function CandidateSplitModal({
                             </div>
                         ) : (
                             <>
-                                {/* Large Plain Score + Muted Summary Line */}
+
                                 <div>
                                     <div style={{
                                         fontSize: 44,
@@ -704,7 +697,6 @@ export default function CandidateSplitModal({
                                     </div>
                                 </div>
 
-                                {/* Strengths & Missing (<dl>) */}
                                 <dl style={{
                                     display: 'grid',
                                     gridTemplateColumns: '90px 1fr',
@@ -736,7 +728,6 @@ export default function CandidateSplitModal({
                                     )}
                                 </dl>
 
-                                {/* AI Overall Profile */}
                                 {overview && (
                                     <div>
                                         <h3 style={{
@@ -753,7 +744,6 @@ export default function CandidateSplitModal({
                                     </div>
                                 )}
 
-                                {/* REQUIRED SKILL | STATUS Table */}
                                 {orderedChecklist.length > 0 && (
                                     <div style={{
                                         background: 'var(--bg-primary)',

@@ -19,7 +19,6 @@ import { useAuthStore } from '../../../shared/store/authStore'
 import { useRobotStore } from '../../../shared/store/robotStore'
 import Pagination from '../../../shared/components/Pagination'
 
-/* ── Radial score ring ── */
 function ScoreRing({ score, size = 56 }) {
     const color   = score > 75 ? '#10b981' : score > 50 ? '#2563eb' : '#f59e0b'
     const radius  = (size - 8) / 2
@@ -55,7 +54,6 @@ const AVATAR_TONES = [
     { bg: 'var(--teal-soft)',   color: 'var(--teal)',   border: 'var(--teal-border)' },
 ]
 
-/* ── Direct Percentage Score ── */
 function ScoreBar({ score }) {
     const num = Number(score || 0)
     const color = num >= 70 ? '#15803D' : num < 40 ? '#B91C1C' : 'var(--text-primary)'
@@ -66,7 +64,6 @@ function ScoreBar({ score }) {
     )
 }
 
-/* ── Rank number ── */
 function RankBadge({ rank }) {
     return (
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
@@ -74,7 +71,7 @@ function RankBadge({ rank }) {
         </span>
     )
 }
-/* ── Section Icon & Formatting Helpers ── */
+
 const getSectionIcon = (title = '') => {
     const t = title.toLowerCase()
     if (t.includes('profile') || t.includes('overview')) return UserCheck
@@ -95,7 +92,7 @@ const formatSectionHeading = (title = '') => {
     if (upper.includes('EXTRACURRICULAR') && upper.includes('POR')) {
         return 'Extracurriculars & positions of responsibility'
     }
-    // Convert ALL CAPS to clean Title Case while keeping acronyms like AI/ML
+
     if (clean === clean.toUpperCase()) {
         return clean
             .toLowerCase()
@@ -141,14 +138,13 @@ function ExpandableSkillText({ items, color = 'var(--text-primary)', emptyText =
     )
 }
 
-/* Convert inline bullet characters (•) into proper Markdown list lines so ReactMarkdown renders clean lists */
 const normalizeReportMarkdown = (text = '') => {
     if (!text) return ''
     return text
         .replace(/\r\n/g, '\n')
-        // Turn inline "Responsibilities: • Item 1 • Item 2" into proper newline bullets
+
         .replace(/\s*•\s+/g, '\n- ')
-        // Ensure numbered items starting mid-paragraph get a newline
+
         .replace(/([^\n])\s+(\d+\.\s+[A-Z])/g, '$1\n$2')
         .trim()
 }
@@ -164,7 +160,6 @@ const REPORT_MD_COMPONENTS = {
     strong: ({ children }) => <strong style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{children}</strong>,
 }
 
-/* ── Formatter for Structured AI / Assessment Summary Cards ── */
 const renderSummary = (text) => {
     if (!text) return null
     if (!text.includes('###')) {
@@ -268,7 +263,6 @@ const renderSummary = (text) => {
     )
 }
 
-/* ── Candidate Evaluation Modal (Enterprise AI Candidate Intelligence Workspace) ── */
 function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
     const navigate = useNavigate()
     const { setContext } = useRobotStore()
@@ -343,19 +337,19 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                 zIndex: 50, display: 'flex', flexDirection: 'column', overflow: 'hidden',
             }}
         >
-            {/* ── Top Profile Header & Performance Overview ── */}
+
             <div style={{
                 padding: '22px 28px 18px',
                 borderBottom: '1px solid var(--border)',
                 background: 'var(--bg-secondary)',
                 display: 'flex', flexDirection: 'column', gap: 18, flexShrink: 0,
             }}>
-                {/* Row 1: Identity (Left) + Actions (Right) */}
+
                 <div style={{
                     display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
                     gap: 16, flexWrap: 'wrap',
                 }}>
-                    {/* LEFT: Avatar + Name + Email + Assessment Status */}
+
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: '1 1 300px' }}>
                         <div style={{
                             width: 60, height: 60, borderRadius: '50%', flexShrink: 0,
@@ -381,7 +375,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                 {currentCandidate.candidateEmail}
                             </div>
 
-                            {/* Assessment Status + Optional Semantic Similarity (plain text + 7px dot) */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                                 <div style={{
                                     display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -417,7 +410,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                 )}
                             </div>
 
-                            {/* Expandable Assessment Tooltip Explanation */}
                             <AnimatePresence>
                                 {!isAiScreened && showStatusInfo && (
                                     <motion.div
@@ -437,7 +429,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                         </div>
                     </div>
 
-                    {/* RIGHT: Open PDF + Chat About + Send Invite + Close */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, flexWrap: 'wrap' }}>
                         <button
                             type="button"
@@ -487,7 +478,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                     </div>
                 </div>
 
-                {/* Row 2: 3 Prominent Performance Overview Cards */}
                 <div className="eval-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
                     {[
                         {
@@ -540,7 +530,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                 </div>
             </div>
 
-            {/* ── Modern Tab Navigation ── */}
             <div style={{
                 display: 'flex',
                 borderBottom: '1px solid var(--border)',
@@ -581,7 +570,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                 })}
             </div>
 
-            {/* ── Tab Content Area ── */}
             <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '24px 28px' }}>
                 <AnimatePresence mode="wait">
                     <motion.div
@@ -591,10 +579,10 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.15 }}
                     >
-                        {/* 1. SUMMARY TAB */}
+
                         {tab === 'summary' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                                {/* Honest Rule-Based Assessment Notice (No raw provider/token/countdown details) */}
+
                                 {!isAiScreened && (
                                     <div style={{
                                         borderRadius: 12,
@@ -638,14 +626,12 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                     </div>
                                 )}
 
-                                {/* Structured Candidate Intelligence Cards */}
                                 {currentCandidate.structuredSummary && (
                                     <div>
                                         {renderSummary(currentCandidate.structuredSummary)}
                                     </div>
                                 )}
 
-                                {/* Strengths & Missing Quick Overview (<dl>, zero pills) */}
                                 {(strengths.length > 0 || gaps.length > 0) && (
                                     <dl style={{
                                         display: 'grid',
@@ -671,7 +657,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                             </div>
                         )}
 
-                        {/* 2. SKILLS TAB (Plain text <dl>, zero pills or progress bar candy) */}
                         {tab === 'skills' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                                 <div style={{ fontSize: 13, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
@@ -716,7 +701,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                             </div>
                         )}
 
-                        {/* 3. MATCH CHECKLIST TAB (Responsive 2-col, zero horizontal clipping) */}
                         {tab === 'checklist' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 18, width: '100%' }}>
                                 <h3 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
@@ -829,10 +813,9 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                             </div>
                         )}
 
-                        {/* 4. FULL REPORT TAB (Properly Rendered Markdown Document) */}
                         {tab === 'report' && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                                {/* Document Header Summary */}
+
                                 <div style={{
                                     padding: '16px 20px', borderRadius: 12,
                                     background: 'var(--bg-secondary)', border: '1px solid var(--border)',
@@ -859,7 +842,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
                                     </div>
                                 </div>
 
-                                {/* Formatted Markdown Report Body */}
                                 {currentCandidate.structuredSummary ? (
                                     <div style={{
                                         background: 'var(--bg-primary)', borderRadius: 12,
@@ -890,7 +872,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
             </div>
         </motion.div>
 
-        {/* Single Invite Modal — opens above the drawer */}
         <AnimatePresence>
             {showSingleInvite && (
                 <SingleInviteModal
@@ -904,7 +885,6 @@ function CandidateDrawer({ candidate, onClose, jobId, jobTitle, onRefetch }) {
     )
 }
 
-/* ── Single Candidate Invite Modal ── */
 function SingleInviteModal({ candidate, jobTitle, onClose }) {
     const [interviewDate, setDate] = useState('')
     const [interviewTime, setTime] = useState('10:00')
@@ -953,14 +933,14 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                     zIndex: 71, display: 'flex', flexDirection: 'column', overflow: 'hidden',
                 }}
             >
-                {/* Header */}
+
                 <div style={{
                     padding: '18px 22px', borderBottom: '1px solid var(--border)',
                     background: 'var(--bg-tertiary)',
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {/* Avatar */}
+
                         <div style={{
                             width: 40, height: 40, borderRadius: '50%',
                             background: 'var(--brand-soft)', border: '1px solid var(--border)',
@@ -979,12 +959,10 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                     <button onClick={onClose} className="btn-ghost" style={{ padding: 6 }}><X size={16}/></button>
                 </div>
 
-                {/* Body */}
                 <div style={{ flex: 1, overflowY: 'auto', padding: '22px' }}>
                     {!sent ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
-                            {/* Date & Time */}
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                                 <div>
                                     <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
@@ -1007,7 +985,6 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                                 </div>
                             </div>
 
-                            {/* Mode */}
                             <div>
                                 <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>INTERVIEW MODE</label>
                                 <div style={{ display: 'flex', gap: 8 }}>
@@ -1025,7 +1002,6 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                                 </div>
                             </div>
 
-                            {/* Meeting link */}
                             {(interviewMode === 'ONLINE' || interviewMode === 'HYBRID') && (
                                 <div>
                                     <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>🔗 MEETING LINK (optional)</label>
@@ -1037,7 +1013,6 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                                 </div>
                             )}
 
-                            {/* Notes */}
                             <div>
                                 <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>📌 NOTES (optional)</label>
                                 <textarea
@@ -1048,7 +1023,6 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                                 />
                             </div>
 
-                            {/* Email preview hint */}
                             <div style={{
                                 padding: '12px 16px', borderRadius: 10,
                                 background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.15)',
@@ -1059,7 +1033,7 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                             </div>
                         </div>
                     ) : (
-                        // Success state
+
                         <div style={{ textAlign: 'center', padding: '28px 0' }}>
                             <motion.div
                                 initial={{ scale: 0 }} animate={{ scale: 1 }}
@@ -1081,7 +1055,6 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
                     )}
                 </div>
 
-                {/* Footer */}
                 <div style={{
                     padding: '14px 22px', borderTop: '1px solid var(--border)',
                     background: 'var(--bg-tertiary)', display: 'flex', justifyContent: 'flex-end', gap: 10,
@@ -1108,7 +1081,6 @@ function SingleInviteModal({ candidate, jobTitle, onClose }) {
     )
 }
 
-/* ── Bulk Interview Invite Modal ── */
 function BulkInviteModal({ ranked, jobTitle, onClose }) {
     const [topN, setTopN]             = useState(Math.min(3, ranked.length))
     const [interviewDate, setDate]    = useState('')
@@ -1116,8 +1088,8 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
     const [interviewMode, setMode]    = useState('ONLINE')
     const [meetingLink, setLink]      = useState('')
     const [notes, setNotes]           = useState('')
-    const [step, setStep]             = useState(1)   // 1=config, 2=preview, 3=done
-    const [schedules, setSchedules]   = useState({})  // { email: { date, time } }
+    const [step, setStep]             = useState(1)
+    const [schedules, setSchedules]   = useState({})
 
     const shortlisted = ranked.slice(0, topN).filter(c => c.candidateEmail)
     const threshold   = ranked[topN - 1]?.matchScore?.toFixed(1) || '—'
@@ -1164,7 +1136,7 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                     zIndex: 61, display: 'flex', flexDirection: 'column', overflow: 'hidden',
                 }}
             >
-                {/* Modal Header */}
+
                 <div style={{
                     padding: '20px 24px', borderBottom: '1px solid var(--border)',
                     background: 'var(--bg-tertiary)',
@@ -1185,7 +1157,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                     <button onClick={onClose} className="btn-ghost" style={{ padding: 6 }}><X size={16}/></button>
                 </div>
 
-                {/* Step indicator */}
                 <div style={{ display: 'flex', padding: '14px 24px', gap: 8, borderBottom: '1px solid var(--border)', background: 'var(--bg-tertiary)' }}>
                     {['Configure', 'Preview', 'Done'].map((label, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
@@ -1204,11 +1175,9 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
 
                 <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
 
-                    {/* STEP 1 — Configure */}
                     {step === 1 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-                            {/* Top-N slider */}
                             <div>
                                 <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: 10 }}>
                                     <Users size={14} style={{ display:'inline', marginRight: 6 }} />
@@ -1235,7 +1204,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                                 </div>
                             </div>
 
-                            {/* Date & Time */}
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                                 <div>
                                     <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
@@ -1258,7 +1226,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                                 </div>
                             </div>
 
-                            {/* Mode */}
                             <div>
                                 <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>INTERVIEW MODE</label>
                                 <div style={{ display: 'flex', gap: 10 }}>
@@ -1277,7 +1244,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                                 </div>
                             </div>
 
-                            {/* Meeting Link */}
                             {interviewMode === 'ONLINE' || interviewMode === 'HYBRID' ? (
                                 <div>
                                     <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>🔗 MEETING LINK (optional)</label>
@@ -1289,7 +1255,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                                 </div>
                             ) : null}
 
-                            {/* Notes */}
                             <div>
                                 <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>📌 NOTES FOR CANDIDATES (optional)</label>
                                 <textarea
@@ -1302,7 +1267,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                         </div>
                     )}
 
-                    {/* STEP 2 — Preview */}
                     {step === 2 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                             <div style={{
@@ -1334,7 +1298,7 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                             {shortlisted.map((c, i) => {
                                 const cDate = schedules[c.candidateEmail]?.date || interviewDate
                                 const cTime = schedules[c.candidateEmail]?.time || interviewTime
-                                
+
                                 const updateSchedule = (field, val) => {
                                     setSchedules(prev => ({
                                         ...prev,
@@ -1361,19 +1325,18 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{c.candidateName} <span style={{fontSize:10, color:'var(--text-muted)'}}>(#{i+1})</span></div>
                                         <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.candidateEmail}</div>
                                     </div>
-                                    
-                                    {/* Individual Pickers */}
+
                                     <div style={{ display: 'flex', gap: 8 }}>
-                                        <input 
-                                            type="date" 
-                                            value={cDate} 
+                                        <input
+                                            type="date"
+                                            value={cDate}
                                             min={new Date().toISOString().split('T')[0]}
                                             onChange={e => updateSchedule('date', e.target.value)}
                                             style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
                                         />
-                                        <input 
-                                            type="time" 
-                                            value={cTime} 
+                                        <input
+                                            type="time"
+                                            value={cTime}
                                             onChange={e => updateSchedule('time', e.target.value)}
                                             style={{ padding: '4px 8px', fontSize: 11, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
                                         />
@@ -1383,7 +1346,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                         </div>
                     )}
 
-                    {/* STEP 3 — Done */}
                     {step === 3 && (
                         <div style={{ textAlign: 'center', padding: '32px 0' }}>
                             <motion.div
@@ -1407,7 +1369,6 @@ function BulkInviteModal({ ranked, jobTitle, onClose }) {
                     )}
                 </div>
 
-                {/* Footer actions */}
                 {step !== 3 && (
                     <div style={{
                         padding: '16px 24px', borderTop: '1px solid var(--border)',
@@ -1490,7 +1451,7 @@ export default function RankingPage() {
 
     return (
         <div>
-            {/* Page header */}
+
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Rankings</h1>
@@ -1522,7 +1483,6 @@ export default function RankingPage() {
                 </div>
             </div>
 
-            {/* Job selector */}
             <div style={{ marginBottom: 24 }}>
                 <label className="label">Select job position</label>
                 <div style={{ position: 'relative', maxWidth: 440 }}>
@@ -1542,7 +1502,6 @@ export default function RankingPage() {
                 </div>
             </div>
 
-            {/* State: no job selected */}
             {!selectedJobId ? (
                 <div style={{ textAlign: 'center', padding: '56px 0' }}>
                     <div style={{
@@ -1582,7 +1541,7 @@ export default function RankingPage() {
             ) : (
                 <div className="card" style={{ overflowX: 'auto' }}>
                     <div style={{ minWidth: 580 }}>
-                    {/* Table header */}
+
                     <div style={{
                         display: 'grid', gridTemplateColumns: '48px 2fr 2fr 160px 80px',
                         gap: 12, padding: '10px 16px',
@@ -1648,7 +1607,6 @@ export default function RankingPage() {
                 />
             )}
 
-            {/* Candidate drawer + overlay */}
             <AnimatePresence>
                 {selectedCandidate && (
                     <>
@@ -1668,7 +1626,6 @@ export default function RankingPage() {
                 )}
             </AnimatePresence>
 
-            {/* Bulk Interview Invite Modal */}
             <AnimatePresence>
                 {showInviteModal && (
                     <BulkInviteModal

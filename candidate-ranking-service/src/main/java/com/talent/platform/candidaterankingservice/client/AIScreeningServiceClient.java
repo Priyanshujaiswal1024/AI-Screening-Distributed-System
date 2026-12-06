@@ -9,10 +9,7 @@ import java.util.List;
     name = "ai-screening-service",
     path = "/internal",
     contextId = "aiScreeningClient"
-    // FallbackFactory removed — RankingService.calculateAndStoreScore() already wraps
-    // the screenResume() call in try-catch. On failure, aiScreeningSuccess=false and
-    // the catch block runs cosine-similarity-based confidence estimation directly.
-    // A separate FallbackFactory was adding complexity without any functional benefit.
+
 )
 public interface AIScreeningServiceClient {
 
@@ -36,9 +33,7 @@ public interface AIScreeningServiceClient {
 
     class ScreeningResultDto {
         private double matchScore;
-        // Semantic cosine similarity (0.0–1.0) between JD and resume vectors.
-        // Calculated by ai-screening-service using nomic-embed-text embeddings.
-        // Used by candidate-ranking-service for 30% weight in hybrid scoring.
+
         private double cosineSimilarity;
         private List<String> strengths;
         private List<String> missingSkills;
@@ -46,7 +41,6 @@ public interface AIScreeningServiceClient {
         private String explanation;
         private List<RequirementMatchDto> requirementsChecklist;
 
-        // Bug 3 - Complete Analysis Fields
         private SectionDetailDto education;
         private SectionDetailDto experience;
         private SectionDetailDto projects;

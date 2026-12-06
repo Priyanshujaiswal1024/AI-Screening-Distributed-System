@@ -15,7 +15,6 @@ const queryClient = new QueryClient({
     },
 })
 
-// Hydrate Theme before render
 const theme = useThemeStore.getState()
 if (theme.isDark) document.documentElement.classList.add('dark')
 

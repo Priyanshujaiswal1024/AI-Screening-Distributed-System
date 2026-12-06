@@ -1,7 +1,5 @@
 package com.talent.platform.aiscreening.service;
 
-
-
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -9,8 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 import io.micrometer.core.instrument.MeterRegistry;
 
 import io.micrometer.core.instrument.Timer;
-
-
 
 import com.talent.platform.aiscreening.client.JobDescriptionClient;
 
@@ -36,7 +32,6 @@ import org.springframework.ai.chat.client.ChatClient;
 
 import org.springframework.ai.chat.messages.UserMessage;
 
-
 import org.springframework.ai.document.Document;
 
 import org.springframework.ai.vectorstore.VectorStore;
@@ -50,8 +45,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-
 
 import java.util.ArrayList;
 
@@ -67,21 +60,11 @@ import java.util.Set;
 
 import java.util.UUID;
 
-
-
-/**
-
- * AI Screening Service — Full RAG + Screening pipeline.
-
- */
-
 @Service
 
 @Slf4j
 
 public class AIScreeningService {
-
-
 
     private final TikaParser tikaParser;
 
@@ -107,17 +90,9 @@ public class AIScreeningService {
 
     private final MeterRegistry meterRegistry;
 
-
-
-    // ── Topic names ───────────────────────────────────────────────────────────
-
     private static final String PARSED_TOPIC         = "resume-parsed";
 
     private static final String STATUS_UPDATED_TOPIC = "resume-status-updated";
-
-
-
-    // ── Kafka event keys — shared constants (no class coupling) ──────────────
 
     public static final String EVENT_RESUME_ID       = "resumeId";
 
@@ -128,10 +103,6 @@ public class AIScreeningService {
     public static final String EVENT_RECRUITER_ID    = "recruiterId";
 
     public static final String EVENT_STATUS          = "status";
-
-
-
-    // ── Manual constructor (no @RequiredArgsConstructor) so @Qualifier works ─
 
     public AIScreeningService(
 
@@ -185,40 +156,6 @@ public class AIScreeningService {
 
     }
 
-
-
-    // ═════════════════════════════════════════════════════════════════════════
-
-    // MAIN PIPELINE ENTRY POINT
-
-    // ═════════════════════════════════════════════════════════════════════════
-
-
-
-    /**
-
-     * Full pipeline: UPLOADED → parse → embed → PARSED → screen → SCREENED
-
-     *
-
-     * BUG A FIX: Added recruiterId parameter.
-
-     * This is passed into the resume-parsed Kafka event so that
-
-     * candidate-ranking-service can auto-rank the resume against all of
-
-     * the recruiter's jobs without needing a separate trigger.
-
-     *
-
-     * @param resumeId   UUID of the resume being processed
-
-     * @param fileUrl    S3 URL of the uploaded file
-
-     * @param recruiterId UUID of the recruiter who uploaded — REQUIRED for auto-ranking
-
-     */
-
     public void processAndIndexResume(UUID resumeId, String fileUrl, UUID recruiterId, UUID jobId) {
 
         log.info("[AIScreening] ── START resume={} recruiter={} jobId={}", resumeId, recruiterId, jobId);
@@ -229,19 +166,11 @@ public class AIScreeningService {
 
         Timer.Sample sample = Timer.start(meterRegistry);
 
-
-
         try {
-
-            // ── Step 1: Parse PDF/DOCX via Apache Tika ────────────────────────
 
             parsedText = tikaParser.parse(fileUrl);
 
             log.info("[AIScreening] Extracted {} chars from resume={}", parsedText.length(), resumeId);
-
-
-
-            // ── Step 2: Extract candidate name, email, experience, skills, notice period via LLM ───────────────
 
             String candidateName  = "Unknown Candidate";
 
@@ -252,10 +181,6 @@ public class AIScreeningService {
             String extractedSkills = "";
 
             String extractedNotice = "Not Specified";
-
-
-
-            // Check if name/email are already specified manually by the user
 
             try {
 
@@ -283,15 +208,9 @@ public class AIScreeningService {
 
             }
 
-
-
-            // Extract from resume if not already set manually
-
             boolean needName = "Unknown Candidate".equals(candidateName) || "Unknown".equals(candidateName);
 
             boolean needEmail = "unknown@email.com".equals(candidateEmail);
-
-
 
             if (needEmail) {
 
@@ -309,13 +228,9 @@ public class AIScreeningService {
 
             }
 
-
-
             try {
 
                 String excerpt = parsedText.substring(0, Math.min(2500, parsedText.length()));
-
-
 
                 String prompt = """
                         Analyze the following resume text carefully and extract the candidate's core details.
@@ -338,8 +253,6 @@ public class AIScreeningService {
 
                         Resume text:
                         """ + excerpt;
-
-
 
                 String extraction = null;
 
@@ -387,8 +300,6 @@ public class AIScreeningService {
 
                 }
 
-
-
                 if (extraction != null && !extraction.isBlank()) {
 
                     String clean = extraction.replaceAll("```json|```", "").trim();
@@ -403,13 +314,9 @@ public class AIScreeningService {
 
                     }
 
-
-
                     String nameMatch  = extractJsonField(clean, "name");
 
                     String emailMatch = extractJsonField(clean, "email");
-
-
 
                     if (needName && nameMatch != null && !nameMatch.isBlank()
 
@@ -426,8 +333,6 @@ public class AIScreeningService {
                         candidateEmail = emailMatch;
 
                     }
-
-
 
                     try {
 
@@ -446,10 +351,6 @@ public class AIScreeningService {
                         log.warn("[AIScreening] Failed to parse extracted totalExperience: {}", e.getMessage());
 
                     }
-
-
-
-                    // Extract all skills from the unified extraction response
 
                     try {
 
@@ -497,8 +398,6 @@ public class AIScreeningService {
 
                     }
 
-
-
                     String noticeMatch = extractJsonField(clean, "noticePeriod");
 
                     if (noticeMatch != null && !noticeMatch.isBlank()) {
@@ -509,21 +408,15 @@ public class AIScreeningService {
 
                 }
 
-
-
                 log.info("[AIScreening] LLM extracted details: name='{}' email='{}' exp={} skills='{}' notice='{}'",
 
                         candidateName, candidateEmail, extractedExp, extractedSkills, extractedNotice);
-
-
 
             } catch (Exception e) {
 
                 log.warn("[AIScreening] LLM details extraction failed (Ollama offline?): {}. Using placeholders.", e.getMessage());
 
             }
-
-
 
             final String finalName      = candidateName;
 
@@ -537,15 +430,9 @@ public class AIScreeningService {
 
             final String finalNotice    = extractedNotice;
 
-
-
-            // ── Step 3 + 4: Chunk + build Spring AI Documents ─────────────────
-
             List<String> textChunks = textChunker.chunk(parsedText);
 
             log.info("[AIScreening] Split into {} chunks for resume={}", textChunks.size(), resumeId);
-
-
 
             List<Document> documents = new ArrayList<>();
 
@@ -573,12 +460,6 @@ public class AIScreeningService {
 
             }
 
-
-
-            // ── Step 5: Store raw chunks in resume_chunks table and embeddings in pgvector ──
-
-            // Always save to database for tool and controller access
-
             try {
 
                 for (int i = 0; i < textChunks.size(); i++) {
@@ -603,10 +484,6 @@ public class AIScreeningService {
 
             }
 
-
-
-            // Store embeddings in pgvector
-
             try {
 
                 vectorStore.add(documents);
@@ -619,12 +496,6 @@ public class AIScreeningService {
 
             }
 
-
-
-            // ── Step 6: Publish resume-parsed event as plain Map ─────────────
-
-            // BUG B FIX: HashMap, no type headers — all consumers deserialize safely
-
             Map<String, Object> parsedEvent = new HashMap<>();
 
             parsedEvent.put(EVENT_RESUME_ID,       resumeId.toString());
@@ -633,7 +504,7 @@ public class AIScreeningService {
 
             parsedEvent.put(EVENT_CANDIDATE_EMAIL, finalEmail);
 
-            parsedEvent.put(EVENT_RECRUITER_ID,    finalRecrId);   // ← BUG A FIX: pass recruiterId
+            parsedEvent.put(EVENT_RECRUITER_ID,    finalRecrId);
 
             parsedEvent.put("totalExperience",     finalExp);
 
@@ -651,21 +522,9 @@ public class AIScreeningService {
 
             log.info("[AIScreening] Published resume-parsed event for resume={}", resumeId);
 
-
-
-            // ── Step 7: Mark status → PARSED ─────────────────────────────────
-
             publishStatusUpdate(resumeId, "PARSED");
 
             finalStatus = "PARSED";
-
-
-
-            // ── Step 8: Run AI Screening via Ollama ───────────────────────────
-
-            // BUG F FIX: This entire block was MISSING. Without it, status could
-
-            // never advance past PARSED and the ranking page stayed empty forever.
 
             log.info("[AIScreening] Starting AI screening for resume={}", resumeId);
 
@@ -673,13 +532,9 @@ public class AIScreeningService {
 
                 String resumeExcerpt = parsedText.substring(0, Math.min(3000, parsedText.length()));
 
-
-
                 ScreeningRequest screeningRequest = new ScreeningRequest();
 
                 screeningRequest.setResumeText(resumeExcerpt);
-
-                
 
                 String jobDesc = "Software Engineer / Developer position requiring strong programming skills, " +
 
@@ -711,45 +566,23 @@ public class AIScreeningService {
 
                 screeningRequest.setJobDescription(jobDesc);
 
-
-
-                // OllamaScreeningService is also fixed (BUG H) — no .param() calls there either
-
                 ScreeningResult result = ollamaScreeningService.screenResume(screeningRequest);
 
                 log.info("[AIScreening] Screening complete for resume={} score={}",
 
                         resumeId, result.getMatchScore());
 
-
-
-                // ── Step 9: Mark status → SCREENED ───────────────────────────
-
-                // BUG F FIX: Was NEVER reached. Now it is.
-
                 publishStatusUpdate(resumeId, "SCREENED");
 
                 finalStatus = "SCREENED";
 
-
-
             } catch (Exception e) {
-
-                // Screening failure is NON-FATAL:
-
-                // Parsing + embedding succeeded → resume is indexed and searchable.
-
-                // Status stays PARSED so the recruiter knows something needs attention.
-
-                // Do NOT mark FAILED — that would hide the resume from ranking searches.
 
                 log.warn("[AIScreening] Ollama screening failed for resume={} (Ollama offline?): {}. " +
 
                         "Resume stays PARSED — re-screening can be triggered manually.", resumeId, e.getMessage());
 
             }
-
-
 
         } catch (Exception e) {
 
@@ -765,8 +598,6 @@ public class AIScreeningService {
 
         }
 
-
-
         sample.stop(meterRegistry.timer("ai.screening.duration", "status", finalStatus));
 
         meterRegistry.counter("ai.screenings.processed.total", "status", finalStatus).increment();
@@ -774,28 +605,6 @@ public class AIScreeningService {
         log.info("[AIScreening] ── END resume={}", resumeId);
 
     }
-
-
-
-    // ═════════════════════════════════════════════════════════════════════════
-
-    // STATUS UPDATE — Feign primary, Kafka fallback
-
-    // ═════════════════════════════════════════════════════════════════════════
-
-
-
-    /**
-
-     * BUG D FIX: Kafka fires ONLY when Feign throws — true fallback, not double-write.
-
-     * BUG B+E FIX: Kafka event is a plain HashMap, NOT a typed class.
-
-     *   Typed class added __TypeId__ Jackson header which broke resume-management's
-
-     *   Map<String,Object> consumer → MismatchedInputException → DLT.
-
-     */
 
     private void publishStatusUpdate(UUID resumeId, String status) {
 
@@ -816,10 +625,6 @@ public class AIScreeningService {
                     resumeId, status, e.getMessage());
 
         }
-
-
-
-        // Kafka fires ONLY if Feign failed (BUG D FIX)
 
         if (!feignSucceeded) {
 
@@ -847,16 +652,6 @@ public class AIScreeningService {
 
     }
 
-
-
-    // ═════════════════════════════════════════════════════════════════════════
-
-    // HELPERS
-
-    // ═════════════════════════════════════════════════════════════════════════
-
-
-
     private String extractEmailRegex(String text) {
 
         if (text == null) return null;
@@ -878,8 +673,6 @@ public class AIScreeningService {
         }
 
     }
-
-
 
     private String extractJsonField(String json, String field) {
 
@@ -919,8 +712,6 @@ public class AIScreeningService {
 
     }
 
-
-
     @Transactional
 
     public void deleteVectorsAndChunks(UUID resumeId) {
@@ -938,8 +729,6 @@ public class AIScreeningService {
             log.error("[AIScreening] Failed to delete chunks for resume={}: {}", resumeId, e.getMessage());
 
         }
-
-
 
         log.info("[AIScreening] Deleting pgvector vectors for resume={}", resumeId);
 

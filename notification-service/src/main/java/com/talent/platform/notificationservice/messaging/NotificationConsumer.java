@@ -19,7 +19,6 @@ public class NotificationConsumer {
     private final EmailService emailService;
     private final InterviewEmailService interviewEmailService;
 
-    // FIX C3: RetryableTopic gives 3 attempts with backoff + DLQ
     @RetryableTopic(
             attempts = "3",
             backoff = @Backoff(delay = 2000, multiplier = 2.0),
@@ -29,7 +28,7 @@ public class NotificationConsumer {
     @KafkaListener(topics = "resume-uploaded", groupId = "notification-group")
     public void onResumeUploaded(Map<String, Object> event, @Header(value = "event-id", required = false) String eventId) {
         log.info("Resume uploaded: resumeId={}", event.get("resumeId"));
-        // Could notify recruiter that upload is being processed
+
     }
 
     @RetryableTopic(attempts = "3", backoff = @Backoff(delay = 2000, multiplier = 2.0), dltTopicSuffix = "-dlt")
@@ -86,7 +85,6 @@ public class NotificationConsumer {
         }
     }
 
-    // FIX W1: was missing — listens to user-events for welcome email
     @RetryableTopic(attempts = "3", backoff = @Backoff(delay = 2000, multiplier = 2.0), dltTopicSuffix = "-dlt")
     @IdempotentConsumer(topic = "user-events")
     @KafkaListener(topics = "user-events", groupId = "notification-group")
@@ -105,12 +103,6 @@ public class NotificationConsumer {
         }
     }
 
-    // ─────────────── Interview Scheduling Notifications ───────────────
-
-    /**
-     * Triggered when a recruiter schedules an interview.
-     * Sends a beautiful HTML interview invitation email to the candidate.
-     */
     @RetryableTopic(attempts = "3", backoff = @Backoff(delay = 2000, multiplier = 2.0), dltTopicSuffix = "-dlt")
     @KafkaListener(topics = "interview-scheduled", groupId = "notification-group")
     public void onInterviewScheduled(Map<String, Object> event,
@@ -142,10 +134,6 @@ public class NotificationConsumer {
         }
     }
 
-    /**
-     * Triggered when a candidate confirms or requests reschedule.
-     * Notifies the recruiter with a status update email.
-     */
     @RetryableTopic(attempts = "3", backoff = @Backoff(delay = 2000, multiplier = 2.0), dltTopicSuffix = "-dlt")
     @KafkaListener(topics = "interview-status-updated", groupId = "notification-group")
     public void onInterviewStatusUpdated(Map<String, Object> event,

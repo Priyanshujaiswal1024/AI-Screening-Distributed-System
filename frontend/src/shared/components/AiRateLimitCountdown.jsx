@@ -2,15 +2,11 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { AlertCircle, RefreshCw, Zap, Clock } from 'lucide-react'
 
-/**
- * Reusable Groq AI Rate Limit & Token Cooldown Banner / Bubble
- * Shows a real-time countdown timer (in seconds) and an interactive Retry button.
- */
-export default function AiRateLimitCountdown({ 
-    initialSeconds = 12, 
-    onRetry, 
+export default function AiRateLimitCountdown({
+    initialSeconds = 12,
+    onRetry,
     customMessage,
-    compact = false 
+    compact = false
 }) {
     const [secondsLeft, setSecondsLeft] = useState(initialSeconds)
     const [isRetrying, setIsRetrying] = useState(false)

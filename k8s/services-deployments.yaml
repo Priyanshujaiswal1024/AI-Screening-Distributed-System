@@ -9,7 +9,6 @@ data:
   REDIS_PORT: "6379"
   KAFKA_SERVERS: "kafka:9092"
 ---
-# 1. Authentication Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,7 +42,6 @@ spec:
   selector:
     app: authentication-service
 ---
-# 2. User Management Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -83,7 +81,6 @@ spec:
   selector:
     app: user-management-service
 ---
-# 3. Resume Management Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -128,7 +125,6 @@ spec:
   selector:
     app: resume-management-service
 ---
-# 4. Job Description Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -173,7 +169,6 @@ spec:
   selector:
     app: job-description-service
 ---
-# 5. AI Screening Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -218,7 +213,6 @@ spec:
   selector:
     app: ai-screening-service
 ---
-# 6. Candidate Ranking Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -273,7 +267,6 @@ spec:
   selector:
     app: candidate-ranking-service
 ---
-# 7. Recruiter Chat Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -313,7 +306,6 @@ spec:
   selector:
     app: recruiter-chat-service
 ---
-# 8. Notification Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:

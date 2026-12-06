@@ -9,10 +9,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * FIX: Replaced commented-out import with correct standalone import.
- *      JdbcTemplate is CORRECT here — job_descriptions and job_skills are this service's tables.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j

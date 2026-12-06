@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.*;
 
-
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -20,23 +19,14 @@ public class InterviewAutoExpireScheduler {
     private final InterviewRepository interviewRepository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    // Days after which PENDING → NO_RESPONSE
     private static final int AUTO_EXPIRE_DAYS = 5;
 
-    // Days after which a reminder email is sent (before expiry)
     private static final int REMINDER_DAYS = 3;
 
-    /**
-     * Runs every 12 hours.
-     * Checks all PENDING interviews:
-     *   - Older than 3 days → send reminder email to candidate
-     *   - Older than 5 days → mark NO_RESPONSE + notify recruiter
-     */
-    @Scheduled(fixedDelay = 43_200_000) // every 12 hours
+    @Scheduled(fixedDelay = 43_200_000)
     public void checkPendingInterviews() {
         LocalDateTime now = LocalDateTime.now();
 
-        // ── 1. Auto-expire: PENDING > 5 days OR past interview date → NO_RESPONSE ──
         LocalDateTime expiryCutoff = now.minusDays(AUTO_EXPIRE_DAYS);
         java.time.LocalDate today = java.time.LocalDate.now();
         List<Interview> expiredByCreated = interviewRepository
@@ -56,7 +46,6 @@ public class InterviewAutoExpireScheduler {
                 log.info("[AutoExpire] Interview id={} candidate={} marked NO_RESPONSE (past date or > {} days)",
                         interview.getId(), interview.getCandidateEmail(), AUTO_EXPIRE_DAYS);
 
-                // Notify recruiter via Kafka → notification-service sends email
                 publishNoResponseEvent(interview);
 
             } catch (Exception e) {
@@ -64,12 +53,11 @@ public class InterviewAutoExpireScheduler {
             }
         }
 
-        // ── 2. Reminder: PENDING between 3-5 days → remind candidate ─────────
         LocalDateTime reminderCutoff = now.minusDays(REMINDER_DAYS);
         List<Interview> needReminder = interviewRepository
                 .findByStatusAndCreatedAtBefore(Interview.InterviewStatus.PENDING, reminderCutoff)
                 .stream()
-                // Exclude those already past 5 days (already expired above)
+
                 .filter(i -> i.getCreatedAt().isAfter(expiryCutoff))
                 .toList();
 
@@ -88,7 +76,6 @@ public class InterviewAutoExpireScheduler {
         }
     }
 
-    // ── Kafka: Recruiter ko notify karo — candidate ne reply nahi kiya ────────
     private void publishNoResponseEvent(Interview interview) {
         Map<String, Object> event = new LinkedHashMap<>();
         event.put("eventType",       "INTERVIEW_NO_RESPONSE");
@@ -103,9 +90,6 @@ public class InterviewAutoExpireScheduler {
         kafkaTemplate.send("interview-status-updated", interview.getId().toString(), event);
     }
 
-    
-
-    // ── Kafka: Candidate ko reminder bhejo ───────────────────────────────────
     private void publishReminderEvent(Interview interview) {
         Map<String, Object> event = new LinkedHashMap<>();
         event.put("eventType",       "INTERVIEW_REMINDER");

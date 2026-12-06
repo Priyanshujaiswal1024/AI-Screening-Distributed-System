@@ -16,8 +16,6 @@ public interface JobServiceClient {
     @GetMapping("/jobs/{jobId}/skills")
     List<String> getJobSkills(@PathVariable("jobId") UUID jobId);
 
-    // FIX: this endpoint must exist in job-description-service
-    // → GET /internal/recruiters/{recruiterId}/jobs
     @GetMapping("/recruiters/{recruiterId}/jobs")
     List<UUID> getJobIdsByRecruiter(@PathVariable("recruiterId") UUID recruiterId);
 }

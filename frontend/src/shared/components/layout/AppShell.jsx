@@ -58,7 +58,6 @@ function Sidebar({ collapsed, setCollapsed }) {
             overflow: 'hidden',
         }}>
 
-            {/* Logo area */}
             <div style={{
                 height: 60,
                 padding: collapsed ? '0 12px' : '0 16px',
@@ -115,14 +114,12 @@ function Sidebar({ collapsed, setCollapsed }) {
                 </div>
             )}
 
-            {/* Nav label */}
             {!collapsed && (
                 <div style={{ padding: '16px 16px 4px', fontSize: 10, fontWeight: 700, color: 'var(--text-faint)', letterSpacing: '0.08em' }}>
                     NAVIGATION
                 </div>
             )}
 
-            {/* Nav */}
             <nav style={{ flex: 1, padding: collapsed ? '12px 8px' : '4px 8px', display: 'flex', flexDirection: 'column', gap: 1 }}>
                 {NAV.map(({ to, icon: Icon, label }) => (
                     <NavLink
@@ -157,13 +154,10 @@ function Sidebar({ collapsed, setCollapsed }) {
                 ))}
             </nav>
 
-            {/* Divider */}
             <div style={{ height: 1, background: 'var(--border)', margin: '0 8px' }} />
 
-            {/* Bottom section */}
             <div style={{ padding: '8px 8px 12px', display: 'flex', flexDirection: 'column', gap: 1 }}>
 
-                {/* Theme toggle */}
                 <button
                     onClick={toggle}
                     className="sidebar-link"
@@ -183,7 +177,6 @@ function Sidebar({ collapsed, setCollapsed }) {
                     )}
                 </button>
 
-                {/* User info */}
                 {!collapsed && (
                     <div style={{
                         padding: '10px 12px', borderRadius: 10,
@@ -214,7 +207,6 @@ function Sidebar({ collapsed, setCollapsed }) {
                     </div>
                 )}
 
-                {/* Logout */}
                 <button
                     onClick={() => { logout(); navigate('/auth') }}
                     className="sidebar-link"
@@ -238,12 +230,10 @@ export default function AppShell() {
     return (
         <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-secondary)' }}>
 
-            {/* Desktop sidebar */}
             <div className="hidden md:block">
                 <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
             </div>
 
-            {/* Mobile sidebar overlay */}
             <AnimatePresence>
                 {mobileOpen && (
                     <>
@@ -263,10 +253,8 @@ export default function AppShell() {
                 )}
             </AnimatePresence>
 
-            {/* Main content */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
 
-                {/* Mobile topbar (strictly shown only on mobile screens <= 768px) */}
                 <div
                     className="mobile-topbar-header"
                     style={{
@@ -295,7 +283,6 @@ export default function AppShell() {
                     <div style={{ width: 36 }} />
                 </div>
 
-                {/* Page content */}
                 <main className="app-main-content">
                     <Outlet />
                 </main>

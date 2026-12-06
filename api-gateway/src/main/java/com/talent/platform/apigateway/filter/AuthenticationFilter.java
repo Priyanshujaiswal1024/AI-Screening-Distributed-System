@@ -31,7 +31,7 @@ public class AuthenticationFilter
         return (exchange, chain) -> {
 
             if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
-                exchange.getResponse().setStatusCode(HttpStatus.OK);  // explicit 200, not just chain
+                exchange.getResponse().setStatusCode(HttpStatus.OK);
                 return exchange.getResponse().setComplete();
             }
             String auth = exchange.getRequest().getHeaders().getFirst("Authorization");
@@ -54,7 +54,6 @@ public class AuthenticationFilter
                         .parseClaimsJws(token)
                         .getBody();
 
-                // Safely extract role from "roles" list
                 String role = "RECRUITER";
                 Object rolesObj = claims.get("roles");
                 if (rolesObj instanceof List<?> rolesList && !rolesList.isEmpty()) {

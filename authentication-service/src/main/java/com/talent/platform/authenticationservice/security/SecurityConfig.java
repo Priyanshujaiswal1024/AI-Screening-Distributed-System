@@ -43,9 +43,9 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider p = new DaoAuthenticationProvider();  // empty constructor
-        p.setUserDetailsService(userDetailsService);                      // alag set karo
-        p.setPasswordEncoder(passwordEncoder());                          // alag set karo
+        DaoAuthenticationProvider p = new DaoAuthenticationProvider();
+        p.setUserDetailsService(userDetailsService);
+        p.setPasswordEncoder(passwordEncoder());
         return p;
     }
     @Bean

@@ -10,32 +10,12 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/**
- * Tool: ResumeSearchTool
- *
- * FIXED: Was doing JdbcTemplate SQL directly on candidate_resumes
- * and resume_chunks across service boundaries.
- *
- * NOW:
- * - candidate_resumes search → Feign → resume-management-service
- *   GET /internal/resumes/search?skillKeyword=&candidateName=&status=&limit=
- *
- * resume_chunks keyword filter is handled server-side by resume-management-service,
- * which can join its own data with chunk content it delegates to ai-screening-service
- * via its own internal search — OR ai-screening-service exposes a chunk-search
- * endpoint that resume-management-service can optionally call back. For simplicity,
- * resume-management-service's search endpoint accepts skillKeyword and delegates
- * chunk lookup to ai-screening-service internally (see resume-management-service impl).
- *
- * This class no longer has ANY JdbcTemplate dependency.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class ResumeSearchTool {
 
     private final ResumeManagementClient resumeManagementClient;
-    // JdbcTemplate REMOVED — candidate_resumes is not our table
 
     @Tool(description = """
             Search for candidate resumes in the database.
@@ -55,7 +35,7 @@ public class ResumeSearchTool {
         int safeLimit = Math.min(Math.max(limit, 1), 50);
 
         try {
-            // Feign call → resume-management-service owns candidate_resumes
+
             List<ResumeManagementClient.CandidateSearchDto> raw =
                     resumeManagementClient.searchCandidates(
                             skillKeyword, candidateName, status, safeLimit);

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 export const useRobotStore = create((set, get) => ({
     isOpen: false,
-    mood: 'idle', // idle | thinking | happy | sad | notification
+    mood: 'idle',
     currentJobId: null,
     currentResumeId: null,
     conversationId: null,

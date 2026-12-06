@@ -6,10 +6,8 @@ import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from '../shared/store/authStore'
 import { useThemeStore } from '../shared/store/themeStore'
 
-// Layout
 import AppShell from '../shared/components/layout/AppShell'
 
-// Pages
 import AuthPage       from '../features/auth/pages/AuthPage'
 import DashboardPage  from '../features/dashboard/pages/DashboardPage'
 import JobsPage       from '../features/jobs/pages/JobsPage'
@@ -47,10 +45,9 @@ export default function App() {
             <ThemeInit />
             <BrowserRouter>
                 <Routes>
-                    {/* Public */}
+
                     <Route path="/auth" element={<AuthPage />} />
 
-                    {/* Protected — wrapped in AppShell */}
                     <Route
                         path="/"
                         element={
@@ -72,7 +69,6 @@ export default function App() {
                         <Route path="settings"    element={<SettingsPage />} />
                     </Route>
 
-                    {/* Fallback */}
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </BrowserRouter>

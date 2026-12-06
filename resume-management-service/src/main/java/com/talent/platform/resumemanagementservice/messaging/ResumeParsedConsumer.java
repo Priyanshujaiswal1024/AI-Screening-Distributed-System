@@ -11,17 +11,6 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Consumes "resume-parsed" events published by ai-screening-service.
- *
- * WHY THIS EXISTS:
- * When a resume is uploaded, candidate_name = "Unknown" and candidate_email = "unknown@email.com"
- * because we don't parse the PDF at upload time.
- * ai-screening-service parses the PDF, extracts name+email from metadata,
- * and publishes this event. We update our record here.
- *
- * This is what makes "Parsing..." resolve to the real candidate name in the UI.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -49,13 +38,12 @@ public class ResumeParsedConsumer {
                     resume -> {
                         boolean updated = false;
 
-                        // Only update if current database values are the default placeholders or blank
-                        boolean isCurrentNameUnknown = resume.getCandidateName() == null 
+                        boolean isCurrentNameUnknown = resume.getCandidateName() == null
                                 || resume.getCandidateName().isBlank()
                                 || resume.getCandidateName().equals("Unknown")
                                 || resume.getCandidateName().equals("Unknown Candidate");
 
-                        if (isCurrentNameUnknown 
+                        if (isCurrentNameUnknown
                                 && candidateName != null
                                 && !candidateName.isBlank()
                                 && !candidateName.equals("null")
@@ -77,7 +65,6 @@ public class ResumeParsedConsumer {
                             updated = true;
                         }
 
-                        // Extract and set experience, skills, and noticePeriod
                         if (event.containsKey("totalExperience")) {
                             try {
                                 Object expObj = event.get("totalExperience");
@@ -101,13 +88,12 @@ public class ResumeParsedConsumer {
                             }
                         }
 
-                        // Always mark as PARSED
                         resume.setStatus("PARSED");
                         resumeRepository.save(resume);
 
                         if (updated) {
                             log.info("[ResumeParsedConsumer] Updated resume {} → name='{}' email='{}' exp={} skills='{}' notice='{}' status=PARSED",
-                                    resumeId, resume.getCandidateName(), resume.getCandidateEmail(), 
+                                    resumeId, resume.getCandidateName(), resume.getCandidateEmail(),
                                     resume.getTotalExperience(), resume.getSkills(), resume.getNoticePeriod());
                         } else {
                             log.info("[ResumeParsedConsumer] Updated resume {} → status=PARSED (name/email unchanged)",

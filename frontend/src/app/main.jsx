@@ -5,10 +5,8 @@ import { Toaster } from 'react-hot-toast'
 import App from './App'
 import '../index.css'
 
-// Query Client setup
 const queryClient = new QueryClient()
 
-// Main Render
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
         <QueryClientProvider client={queryClient}>

@@ -47,13 +47,11 @@ public class IdempotencyAspect {
 
         if (idempotencyService.isProcessed(eventId)) {
             log.warn("[Idempotency] Duplicate event detected (eventId={}). Skipping execution.", eventId);
-            return null; // Skip execution
+            return null;
         }
 
-        // Proceed with original execution
         Object result = joinPoint.proceed();
 
-        // Mark as processed in same transaction
         idempotencyService.markProcessed(eventId, idempotentConsumer.topic());
         log.info("[Idempotency] Successfully processed eventId={} for topic={}", eventId, idempotentConsumer.topic());
 

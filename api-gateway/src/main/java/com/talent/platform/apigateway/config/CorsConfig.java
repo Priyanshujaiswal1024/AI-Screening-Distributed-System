@@ -1,4 +1,3 @@
-// src/main/java/com/talent/platform/apigateway/config/CorsConfig.java
 package com.talent.platform.apigateway.config;
 
 import org.springframework.context.annotation.Bean;

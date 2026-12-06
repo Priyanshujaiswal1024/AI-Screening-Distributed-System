@@ -24,10 +24,6 @@ public class InterviewService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("hh:mm a");
 
-    /**
-     * Schedule an interview for a single candidate.
-     * Saves to DB, then publishes a Kafka event that notification-service consumes to send the email.
-     */
     public InterviewResponse scheduleInterview(ScheduleInterviewRequest req, String recruiterEmail, String recruiterName) {
         Interview interview = Interview.builder()
                 .candidateEmail(req.getCandidateEmail())
@@ -55,9 +51,6 @@ public class InterviewService {
         return InterviewResponse.from(saved);
     }
 
-    /**
-     * Bulk schedule: schedule interviews for multiple candidates at once.
-     */
     public List<InterviewResponse> scheduleBulk(List<ScheduleInterviewRequest> requests, String recruiterEmail, String recruiterName) {
         List<InterviewResponse> responses = new ArrayList<>();
         for (ScheduleInterviewRequest req : requests) {
@@ -70,15 +63,12 @@ public class InterviewService {
         return responses;
     }
 
-    /**
-     * Get all interviews scheduled by a recruiter.
-     */
     public List<InterviewResponse> getInterviewsByRecruiter(String recruiterEmail) {
         List<Interview> list = interviewRepository.findByRecruiterEmailOrderByCreatedAtDesc(recruiterEmail);
         LocalDate today = LocalDate.now();
         for (Interview interview : list) {
-            if (interview.getStatus() == Interview.InterviewStatus.PENDING 
-                    && interview.getInterviewDate() != null 
+            if (interview.getStatus() == Interview.InterviewStatus.PENDING
+                    && interview.getInterviewDate() != null
                     && interview.getInterviewDate().isBefore(today)) {
                 interview.setStatus(Interview.InterviewStatus.NO_RESPONSE);
                 interviewRepository.save(interview);
@@ -89,15 +79,12 @@ public class InterviewService {
                 .toList();
     }
 
-    /**
-     * Get all interviews for a job.
-     */
     public List<InterviewResponse> getInterviewsByJob(UUID jobId) {
         List<Interview> list = interviewRepository.findByJobIdOrderByCreatedAtDesc(jobId);
         LocalDate today = LocalDate.now();
         for (Interview interview : list) {
-            if (interview.getStatus() == Interview.InterviewStatus.PENDING 
-                    && interview.getInterviewDate() != null 
+            if (interview.getStatus() == Interview.InterviewStatus.PENDING
+                    && interview.getInterviewDate() != null
                     && interview.getInterviewDate().isBefore(today)) {
                 interview.setStatus(Interview.InterviewStatus.NO_RESPONSE);
                 interviewRepository.save(interview);
@@ -108,9 +95,6 @@ public class InterviewService {
                 .toList();
     }
 
-    /**
-     * Candidate confirms their interview.
-     */
     public InterviewResponse confirmInterview(UUID interviewId) {
         Interview interview = interviewRepository.findById(interviewId)
                 .orElseThrow(() -> new NoSuchElementException("Interview not found: " + interviewId));
@@ -118,15 +102,11 @@ public class InterviewService {
         Interview saved = interviewRepository.save(interview);
         log.info("[InterviewService] Interview confirmed: id={} candidate={}", saved.getId(), saved.getCandidateEmail());
 
-        // Notify recruiter that candidate confirmed
         publishStatusUpdateEvent(saved, "CONFIRMED");
 
         return InterviewResponse.from(saved);
     }
 
-    /**
-     * Candidate requests reschedule.
-     */
     public InterviewResponse requestReschedule(UUID interviewId, String reason) {
         Interview interview = interviewRepository.findById(interviewId)
                 .orElseThrow(() -> new NoSuchElementException("Interview not found: " + interviewId));
@@ -142,32 +122,24 @@ public class InterviewService {
         return InterviewResponse.from(saved);
     }
 
-    /**
-     * Cancel an interview.
-     */
     public InterviewResponse cancelInterview(UUID interviewId) {
         Interview interview = interviewRepository.findById(interviewId)
                 .orElseThrow(() -> new NoSuchElementException("Interview not found: " + interviewId));
         interview.setStatus(Interview.InterviewStatus.CANCELLED);
         Interview saved = interviewRepository.save(interview);
         log.info("[InterviewService] Interview cancelled: id={}", saved.getId());
-        
+
         publishStatusUpdateEvent(saved, "CANCELLED");
-        
+
         return InterviewResponse.from(saved);
     }
 
-    /**
-     * Permanently delete / remove an interview record from the system.
-     */
     public void deleteInterviewPermanently(UUID interviewId) {
         if (interviewRepository.existsById(interviewId)) {
             interviewRepository.deleteById(interviewId);
             log.info("[InterviewService] Interview permanently deleted: id={}", interviewId);
         }
     }
-
-    // ───────────────────────────── Private helpers ─────────────────────────────
 
     private void publishInterviewScheduledEvent(Interview interview) {
         try {

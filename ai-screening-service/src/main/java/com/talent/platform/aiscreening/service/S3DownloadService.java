@@ -22,15 +22,11 @@ public class S3DownloadService {
     @Value("${aws.s3.bucket:talent-intelligence-resumes-2026}")
     private String bucket;
 
-    /**
-     * Downloads raw bytes stream from S3 or internal HTTP URL.
-     */
     public InputStream downloadAsStream(String fileUrl) {
         if (fileUrl == null || fileUrl.isBlank()) {
             throw new IllegalArgumentException("File URL cannot be empty");
         }
 
-        // If internal HTTP URL, stream directly
         if (!fileUrl.contains(".amazonaws.com/")) {
             log.info("[S3DownloadService] Fetching resume from HTTP stream: {}", fileUrl);
             try {
@@ -41,7 +37,6 @@ public class S3DownloadService {
             }
         }
 
-        // S3 URL
         try {
             String key = extractKey(fileUrl);
             log.info("[S3DownloadService] Downloading from S3 bucket={} key={}", bucket, key);
