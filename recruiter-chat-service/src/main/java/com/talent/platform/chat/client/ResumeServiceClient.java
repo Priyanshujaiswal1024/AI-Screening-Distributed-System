@@ -9,7 +9,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface ResumeServiceClient {
 
     @GetMapping("/resumes/search-by-query")
-    String searchCandidates(@RequestParam("q") String query);
+    String searchCandidates(
+            @RequestParam("q") String query,
+            @RequestParam(value = "recruiterId", required = false) String recruiterId,
+            @RequestParam(value = "jobId", required = false) String jobId);
+
+    default String searchCandidates(String query) {
+        return searchCandidates(query, null, null);
+    }
 
     @GetMapping("/resumes/{resumeId}/name")
     String getCandidateName(@PathVariable("resumeId") String resumeId);

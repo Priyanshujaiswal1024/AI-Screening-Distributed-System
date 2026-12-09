@@ -20,6 +20,7 @@ public class ChatController {
 
     @PostMapping("/message")
     public ResponseEntity<ChatResponse> sendMessage(
+            @RequestHeader(value = "X-User-Id", required = false) String userIdHeader,
             @Valid @RequestBody ChatRequest request) {
 
         String conversationId = (request.getConversationId() != null
@@ -27,9 +28,17 @@ public class ChatController {
                 ? request.getConversationId()
                 : UUID.randomUUID().toString();
 
+        UUID recruiterId = null;
+        if (userIdHeader != null && !userIdHeader.isBlank()) {
+            try {
+                recruiterId = UUID.fromString(userIdHeader.trim());
+            } catch (IllegalArgumentException ignored) { }
+        }
+
         String reply = chatService.generateResponse(
                 request.getJobId(),
                 request.getResumeId(),
+                recruiterId,
                 request.getMessage(),
                 conversationId);
 

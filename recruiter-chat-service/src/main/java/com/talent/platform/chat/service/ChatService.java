@@ -91,6 +91,11 @@ public class ChatService {
     private final MeterRegistry meterRegistry;
 
     public String generateResponse(UUID jobId, UUID resumeId,
+                                   String message, String conversationId) {
+        return generateResponse(jobId, resumeId, null, message, conversationId);
+    }
+
+    public String generateResponse(UUID jobId, UUID resumeId, UUID recruiterId,
 
                                    String message, String conversationId) {
 
@@ -102,6 +107,8 @@ public class ChatService {
 
         log.info("[ChatService] JobId           : '{}'", jobId);
 
+        log.info("[ChatService] RecruiterId     : '{}'", recruiterId);
+
         log.info("[ChatService] ConversationId  : '{}'", conversationId);
 
         meterRegistry.counter("chat.messages.total", "role", "USER").increment();
@@ -110,7 +117,7 @@ public class ChatService {
 
         try {
 
-            ChatContextHolder.set(jobId, resumeId);
+            ChatContextHolder.set(jobId, resumeId, recruiterId);
 
             String systemPrompt = """
 
@@ -288,6 +295,8 @@ public class ChatService {
 
                 }
 
+                String activeJobCandidates = recruiterAssistantTools.listAllCandidates();
+
                 PromptTemplate jobPromptTemplate = new PromptTemplate("""
 
                         [Active Job Context]
@@ -295,6 +304,10 @@ public class ChatService {
                         - Job ID: {jobId}
 
                         - Details: {jobDetails}
+
+                        [Uploaded Candidates for this Active Job (Recruiter-Scoped)]
+
+                        {activeJobCandidates}
 
                         [Candidate Rankings for this Job]
 
@@ -308,6 +321,8 @@ public class ChatService {
 
                         "jobDetails", jobDetails != null ? jobDetails : "",
 
+                        "activeJobCandidates", activeJobCandidates != null ? activeJobCandidates : "",
+
                         "candidateRankings", candidateRankings != null ? candidateRankings : ""
 
                 ));
@@ -318,21 +333,23 @@ public class ChatService {
 
                 systemPrompt += """
 
-                        [Universal Chat Context]
+                        [Recruiter-Scoped Chat Context]
 
-                        You are in Universal Recruiter Chat mode. You do not have a single active candidate context selected.
+                        You are scoped strictly to the logged-in recruiter's own jobs and candidates (and ONLY the Active Job if one is selected above).
 
-                        Instead, you can query, scan, and assess all candidates/resumes and jobs in the platform.
+                        NEVER expose or invent candidates from outside the active recruiter/job context.
 
                         To answer the recruiter's questions, you MUST use the appropriate tools:
+
+                        - Use 'listAllCandidates' to list the recruiter's candidates (filtered to the active job if selected).
 
                         - Use 'topCandidates' or 'candidateRanking' to see match scores and rankings of candidates for a job.
 
                         - Use 'compareCandidate' to do side-by-side comparison of candidates.
 
-                        - Use 'candidateLookup' with a search string to find candidates matching specific skills, details, or names.
+                        - Use 'candidateLookup' with a search string to find candidates matching specific names or emails.
 
-                        - Use 'listAllJobs' to see all available job positions.
+                        - Use 'listAllJobs' to see the recruiter's available job positions.
 
                         - Use 'jobDescriptionLookup' to view details of a specific job description.
 
@@ -396,11 +413,11 @@ public class ChatService {
 
                 String errMsg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
 
-                if (errMsg.contains("429") || errMsg.contains("rate limit") || errMsg.contains("rate_limit_exceeded") || errMsg.contains("quota") || errMsg.contains("tokens per minute")) {
+                if (errMsg.contains("429") || errMsg.contains("rate limit") || errMsg.contains("rate_limit_exceeded") || errMsg.contains("quota") || errMsg.contains("tokens per minute") || errMsg.contains("resource_exhausted")) {
 
-                    reply = "### ⚠️ Groq AI Rate Limit Reached\n\n"
+                    reply = "### ⚠️ AI Provider Rate Limit Reached\n\n"
 
-                          + "The cloud AI provider (**Groq**) has temporarily reached its per-minute token threshold.\n\n"
+                          + "Both configured cloud AI providers (**Gemini** & **Groq**) temporarily reached their per-minute rate limit.\n\n"
 
                           + "⏱️ **Please wait 15–30 seconds** and ask your question again. Your conversation history is preserved!";
 
@@ -518,21 +535,39 @@ public class ChatService {
 
         log.info("[ChatService] TOOL path");
 
-        return chatClient.prompt()
+        try {
 
-                .system(systemPrompt)
+            return chatClient.prompt()
 
-                .messages(new UserMessage(message))
+                    .system(systemPrompt)
 
-                .tools(recruiterAssistantTools)
+                    .messages(new UserMessage(message))
 
-                .advisors(new MessageChatMemoryAdvisor(chatMemory))
+                    .tools(recruiterAssistantTools)
 
-                .advisors(a -> a.param("chat_memory_conversation_id", conversationId))
+                    .advisors(new MessageChatMemoryAdvisor(chatMemory))
 
-                .call()
+                    .advisors(a -> a.param("chat_memory_conversation_id", conversationId))
 
-                .content();
+                    .call()
+
+                    .content();
+
+        } catch (RuntimeException ex) {
+
+            String errMsg = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
+
+            if (errMsg.contains("tool_use_failed") || errMsg.contains("failed_generation") || errMsg.contains("thought_signature")) {
+
+                log.warn("[ChatService] Tool call formatting failed across providers ({}); falling back to grounded conversational response.", ex.getMessage());
+
+                return conversational(message, conversationId, systemPrompt);
+
+            }
+
+            throw ex;
+
+        }
 
     }
 

@@ -28,13 +28,23 @@ public class RecruiterAssistantTools {
                 || value.equalsIgnoreCase("unknown");
     }
 
+    private String activeRecruiterId() {
+        java.util.UUID id = ChatContextHolder.getRecruiterId();
+        return id != null ? id.toString() : null;
+    }
+
+    private String activeJobId() {
+        java.util.UUID id = ChatContextHolder.getJobId();
+        return id != null ? id.toString() : null;
+    }
+
     private String resolveJobId(String jobIdOrTitle) {
         if (isInvalidParam(jobIdOrTitle)) {
-            java.util.UUID activeJobId = ChatContextHolder.getJobId();
-            if (activeJobId != null) return activeJobId.toString();
+            java.util.UUID activeJob = ChatContextHolder.getJobId();
+            if (activeJob != null) return activeJob.toString();
 
             try {
-                String jobsJson = jobServiceClient.getAllJobs();
+                String jobsJson = jobServiceClient.getAllJobs(activeRecruiterId());
                 JsonNode root = mapper.readTree(jobsJson);
                 if (root.isArray() && root.size() > 0) {
                     return root.get(0).path("id").asText();
@@ -51,7 +61,7 @@ public class RecruiterAssistantTools {
         } catch (IllegalArgumentException ignored) { }
 
         try {
-            String jobsJson = jobServiceClient.getAllJobs();
+            String jobsJson = jobServiceClient.getAllJobs(activeRecruiterId());
             JsonNode root = mapper.readTree(jobsJson);
             if (root.isArray()) {
                 String cleanTitle = jobIdOrTitle.replace("_", " ").replace("-", " ").toLowerCase().trim();
@@ -83,8 +93,14 @@ public class RecruiterAssistantTools {
             return resumeIdOrName;
         } catch (IllegalArgumentException ignored) { }
         try {
-            String result = resumeServiceClient.searchCandidates(resumeIdOrName);
+            String recId = activeRecruiterId();
+            String jobId = activeJobId();
+            String result = resumeServiceClient.searchCandidates(resumeIdOrName, recId, jobId);
             JsonNode root = mapper.readTree(result);
+            if ((!root.isArray() || root.size() == 0) && jobId != null) {
+                result = resumeServiceClient.searchCandidates(resumeIdOrName, recId, null);
+                root = mapper.readTree(result);
+            }
             if (root.isArray() && root.size() > 0) {
                 return root.get(0).path("resumeId").asText();
             }
@@ -293,14 +309,24 @@ public class RecruiterAssistantTools {
     }
 
     @Tool(description = """
-            Search for a candidate by name, email, or partial text. Returns their resume details
-            including status, skills, and resume ID from the database.
+            Search for a candidate by name, email, or partial text within the logged-in recruiter's scope.
+            Returns their resume details including status and resume ID from the database.
             """)
     public String candidateLookup(String searchString) {
-        log.info("Tool: candidateLookup query=[{}]", searchString);
+        log.info("Tool: candidateLookup query=[{}] recruiterId=[{}] jobId=[{}]",
+                searchString, activeRecruiterId(), activeJobId());
         try {
             String query = isInvalidParam(searchString) ? "" : searchString;
-            return formatCandidates(resumeServiceClient.searchCandidates(query));
+            String recId = activeRecruiterId();
+            String jobId = activeJobId();
+            String json = resumeServiceClient.searchCandidates(query, recId, jobId);
+            if (jobId != null && !query.isBlank()) {
+                JsonNode arr = mapper.readTree(json);
+                if (!arr.isArray() || arr.size() == 0) {
+                    json = resumeServiceClient.searchCandidates(query, recId, null);
+                }
+            }
+            return formatCandidates(json);
         } catch (Exception e) {
             log.error("Tool candidateLookup failed", e);
             return "Error searching candidates: " + e.getMessage();
@@ -389,22 +415,24 @@ public class RecruiterAssistantTools {
         }
     }
 
-    @Tool(description = "List all available job positions in the system with their IDs and titles.")
+    @Tool(description = "List all job positions belonging to the logged-in recruiter with their IDs and titles.")
     public String listAllJobs() {
-        log.info("Tool: listAllJobs");
+        log.info("Tool: listAllJobs recruiterId=[{}]", activeRecruiterId());
         try {
-            return formatAllJobs(jobServiceClient.getAllJobs());
+            return formatAllJobs(jobServiceClient.getAllJobs(activeRecruiterId()));
         } catch (Exception e) {
             log.error("Tool listAllJobs failed", e);
             return "Error listing job positions: " + e.getMessage();
         }
     }
 
-    @Tool(description = "List all candidates/resumes uploaded to the system with their current status.")
+    @Tool(description = "List candidates/resumes uploaded by the logged-in recruiter (filtered to the active job if one is selected).")
     public String listAllCandidates() {
-        log.info("Tool: listAllCandidates");
+        String recId = activeRecruiterId();
+        String jobId = activeJobId();
+        log.info("Tool: listAllCandidates recruiterId=[{}] jobId=[{}]", recId, jobId);
         try {
-            return formatCandidates(resumeServiceClient.searchCandidates(""));
+            return formatCandidates(resumeServiceClient.searchCandidates("", recId, jobId));
         } catch (Exception e) {
             log.error("Tool listAllCandidates failed", e);
             return "Error listing candidates: " + e.getMessage();
