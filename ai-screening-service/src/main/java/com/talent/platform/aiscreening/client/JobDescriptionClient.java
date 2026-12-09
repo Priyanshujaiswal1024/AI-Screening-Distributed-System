@@ -20,6 +20,9 @@ public interface JobDescriptionClient {
     @GetMapping("/jobs/{jobId}/text")
     String getJobText(@PathVariable("jobId") UUID jobId);
 
+    @GetMapping("/jobs/{jobId}/embedding")
+    float[] getJobEmbedding(@PathVariable("jobId") UUID jobId);
+
     record JobDetailsDto(
             UUID jobId,
             String title,

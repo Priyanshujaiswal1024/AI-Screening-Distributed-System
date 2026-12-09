@@ -16,7 +16,9 @@ public class InternalScreeningController {
 
     @PostMapping("/ollama")
     public ResponseEntity<ScreeningResult> screenCandidate(@RequestBody ScreeningRequest request) {
-        if (request.getResumeText() == null || request.getResumeText().isBlank()) {
+        boolean hasText = request.getResumeText() != null && !request.getResumeText().isBlank();
+        boolean hasResumeId = request.getResumeId() != null;
+        if (!hasText && !hasResumeId) {
             return ResponseEntity.badRequest().build();
         }
         if (request.getJobDescription() == null || request.getJobDescription().isBlank()) {

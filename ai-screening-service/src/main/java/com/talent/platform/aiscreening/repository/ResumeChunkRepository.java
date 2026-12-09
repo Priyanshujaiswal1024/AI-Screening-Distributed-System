@@ -10,5 +10,6 @@ import java.util.UUID;
 @Repository
 public interface ResumeChunkRepository extends JpaRepository<ResumeChunk, UUID> {
     List<ResumeChunk> findByResumeId(UUID resumeId);
+    List<ResumeChunk> findByResumeIdOrderByChunkIndexAsc(UUID resumeId);
     void deleteByResumeId(UUID resumeId);
 }

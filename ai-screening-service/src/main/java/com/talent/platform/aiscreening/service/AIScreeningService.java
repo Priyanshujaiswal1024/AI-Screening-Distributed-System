@@ -38,6 +38,8 @@ import org.springframework.ai.vectorstore.VectorStore;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.kafka.core.KafkaTemplate;
 
 import org.springframework.stereotype.Service;
@@ -89,6 +91,9 @@ public class AIScreeningService {
     private final JobDescriptionClient jobDescriptionClient;
 
     private final MeterRegistry meterRegistry;
+
+    @Value("${screening.extraction.max-chars:12000}")
+    private int maxExtractionChars = 12000;
 
     private static final String PARSED_TOPIC         = "resume-parsed";
 
@@ -230,7 +235,7 @@ public class AIScreeningService {
 
             try {
 
-                String excerpt = parsedText.substring(0, Math.min(2500, parsedText.length()));
+                String excerpt = parsedText.substring(0, Math.min(maxExtractionChars, parsedText.length()));
 
                 String prompt = """
                         Analyze the following resume text carefully and extract the candidate's core details.
@@ -276,7 +281,8 @@ public class AIScreeningService {
 
                     } catch (Exception ex) {
 
-                        if (attempt == 1 && ex.getMessage() != null && ex.getMessage().contains("429")) {
+                        String exMsg = ex.getMessage() != null ? ex.getMessage().toLowerCase() : "";
+                        if (attempt == 1 && (exMsg.contains("429") || exMsg.contains("resource_exhausted"))) {
 
                             log.info("[AIScreening] Rate limit 429 during extraction. Waiting 6 seconds before retry...");
 
@@ -525,64 +531,6 @@ public class AIScreeningService {
             publishStatusUpdate(resumeId, "PARSED");
 
             finalStatus = "PARSED";
-
-            log.info("[AIScreening] Starting AI screening for resume={}", resumeId);
-
-            try {
-
-                String resumeExcerpt = parsedText.substring(0, Math.min(3000, parsedText.length()));
-
-                ScreeningRequest screeningRequest = new ScreeningRequest();
-
-                screeningRequest.setResumeText(resumeExcerpt);
-
-                String jobDesc = "Software Engineer / Developer position requiring strong programming skills, " +
-
-                                "problem-solving ability, relevant technical experience, and good communication. " +
-
-                                "This is a general screening to index the candidate profile for the talent pool.";
-
-                if (jobId != null) {
-
-                    try {
-
-                        String fetchedDesc = jobDescriptionClient.getJobText(jobId);
-
-                        if (fetchedDesc != null && !fetchedDesc.isBlank()) {
-
-                            jobDesc = fetchedDesc;
-
-                            log.info("[AIScreening] Fetched job description raw text for jobId={}", jobId);
-
-                        }
-
-                    } catch (Exception e) {
-
-                        log.warn("[AIScreening] Failed to fetch job description raw text for jobId={}: {}", jobId, e.getMessage());
-
-                    }
-
-                }
-
-                screeningRequest.setJobDescription(jobDesc);
-
-                ScreeningResult result = ollamaScreeningService.screenResume(screeningRequest);
-
-                log.info("[AIScreening] Screening complete for resume={} score={}",
-
-                        resumeId, result.getMatchScore());
-
-                publishStatusUpdate(resumeId, "SCREENED");
-
-                finalStatus = "SCREENED";
-
-            } catch (Exception e) {
-
-                log.warn("[AIScreening] Ollama screening failed for resume={} (Ollama offline?): {}. " +
-
-                        "Resume stays PARSED — re-screening can be triggered manually.", resumeId, e.getMessage());
-
-            }
 
         } catch (Exception e) {
 
