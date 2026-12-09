@@ -433,7 +433,7 @@ export default function ResumesPage() {
         } catch (err) {
             let msg = err.response?.data?.message || 'Chat service unavailable.'
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                msg = "Groq's AI limit reached, please try again after 20 seconds"
+                msg = "AI provider rate limit reached, please try again after 20 seconds"
             }
             setChatMessages(prev => [...prev, { role: 'ai', text: msg, ts: new Date().toISOString() }])
             toast.error('Chat failed')
@@ -467,7 +467,7 @@ export default function ResumesPage() {
         } catch (err) {
             let msg = err.response?.data?.message || 'Chat service unavailable.'
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                msg = "Groq's AI limit reached, please try again after 20 seconds"
+                msg = "AI provider rate limit reached, please try again after 20 seconds"
             }
             setPipelineMessages(prev => [...prev, { role: 'ai', text: msg, ts: new Date().toISOString() }])
             toast.error('Chat failed')

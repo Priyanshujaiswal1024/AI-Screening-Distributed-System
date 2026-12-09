@@ -200,7 +200,7 @@ export default function ChatPage() {
         } catch (err) {
             let msg = err.response?.data?.message || 'Chat service unavailable. Ensure all backend services are running.'
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                msg = "Groq's AI limit reached, please try again after 20 seconds"
+                msg = "AI provider rate limit reached, please try again after 20 seconds"
             }
             setMessages(prev => {
                 const next = [...prev, { role: 'ai', text: msg, ts: new Date().toISOString() }]

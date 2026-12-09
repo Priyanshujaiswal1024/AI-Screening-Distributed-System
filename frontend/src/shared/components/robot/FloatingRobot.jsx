@@ -125,7 +125,7 @@ export default function FloatingRobot() {
             let errReply = 'I had trouble connecting to the backend. Make sure all services are running.'
             const msg = err.response?.data?.message || ''
             if (err.response?.status === 429 || msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
-                errReply = "Groq's AI limit reached, please try again after 20 seconds ⏳"
+                errReply = "AI provider rate limit reached, please try again after 20 seconds ⏳"
             }
             addMessage({
                 role: 'ai',

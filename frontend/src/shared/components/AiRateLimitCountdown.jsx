@@ -54,7 +54,7 @@ export default function AiRateLimitCountdown({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#f59e0b' }}>
                         <AlertCircle size={14} />
-                        <span>{secondsLeft > 0 ? 'Groq Rate Limit Active' : 'Cooldown Complete!'}</span>
+                        <span>{secondsLeft > 0 ? 'AI Rate Limit Active' : 'Cooldown Complete!'}</span>
                     </div>
                     <span style={{
                         fontSize: 10,
@@ -71,8 +71,8 @@ export default function AiRateLimitCountdown({
 
                 <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 11, lineHeight: 1.45 }}>
                     {customMessage || (secondsLeft > 0
-                        ? `Groq free tier (8,000 TPM limit) reached. Token bucket resetting in ${secondsLeft}s...`
-                        : 'Token bucket refreshed! Click below to send your request again.')}
+                        ? `Cloud AI provider rate limit reached. Quota resetting in ${secondsLeft}s...`
+                        : 'Quota refreshed! Click below to send your request again.')}
                 </p>
 
                 {secondsLeft > 0 && (
@@ -162,7 +162,7 @@ export default function AiRateLimitCountdown({
                     </div>
                     <div>
                         <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {secondsLeft > 0 ? 'Groq AI Token Limit Reached' : 'Groq Token Cooldown Complete!'}
+                            {secondsLeft > 0 ? 'AI Provider Token Limit Reached' : 'AI Token Cooldown Complete!'}
                             <span style={{
                                 fontSize: 10,
                                 padding: '2px 9px',
@@ -177,8 +177,8 @@ export default function AiRateLimitCountdown({
                         </div>
                         <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.5 }}>
                             {customMessage || (secondsLeft > 0
-                                ? `Groq Free Tier (8,000 Tokens/Min limit) was reached during simultaneous AI operations. The token bucket will automatically replenish in ${secondsLeft} seconds.`
-                                : 'The Groq API token bucket is replenished! Click below to send your message or re-evaluate.')}
+                                ? `Configured AI providers reached their temporary per-minute quota during simultaneous operations. Automatic recovery will resume in ${secondsLeft} seconds.`
+                                : 'The AI provider quota is replenished! Click below to send your message or re-evaluate.')}
                         </div>
                     </div>
                 </div>
