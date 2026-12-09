@@ -84,9 +84,13 @@ public class ResumeInternalController {
     }
 
     @GetMapping("/search-by-query")
-    public ResponseEntity<List<CandidateSearchDto>> searchByQuery(@RequestParam("q") String query) {
+    public ResponseEntity<List<CandidateSearchDto>> searchByQuery(
+            @RequestParam(value = "q", defaultValue = "") String query,
+            @RequestParam(value = "recruiterId", required = false) UUID recruiterId,
+            @RequestParam(value = "jobId", required = false) UUID jobId) {
+        String safeQuery = query != null ? query.trim() : "";
         List<CandidateSearchDto> results = resumeRepository
-                .searchByNameOrEmail(query)
+                .searchByNameOrEmailScoped(safeQuery, recruiterId, jobId)
                 .stream()
                 .map(r -> new CandidateSearchDto(
                         r.getId(),
@@ -96,7 +100,8 @@ public class ResumeInternalController {
                         r.getFileUrl()))
                 .toList();
 
-        log.info("[Internal] search-by-query q='{}' → {} results", query, results.size());
+        log.info("[Internal] search-by-query q='{}' recruiterId={} jobId={} → {} results",
+                safeQuery, recruiterId, jobId, results.size());
         return ResponseEntity.ok(results);
     }
 

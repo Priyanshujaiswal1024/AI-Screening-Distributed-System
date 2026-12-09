@@ -13,6 +13,17 @@ import java.util.UUID;
 @Repository
 public interface ResumeRepository extends JpaRepository<CandidateResume, UUID> {
 
+    @Query("SELECT r FROM CandidateResume r WHERE r.archived = false AND " +
+            "(:recruiterId IS NULL OR r.recruiterId = :recruiterId) AND " +
+            "(:jobId IS NULL OR r.jobId = :jobId) AND " +
+            "(:query = '' OR LOWER(r.candidateName) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(r.candidateEmail) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "ORDER BY r.createdAt DESC")
+    List<CandidateResume> searchByNameOrEmailScoped(
+            @Param("query") String query,
+            @Param("recruiterId") UUID recruiterId,
+            @Param("jobId") UUID jobId);
+
     @Query("SELECT r FROM CandidateResume r WHERE " +
             "LOWER(r.candidateName) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
             "LOWER(r.candidateEmail) LIKE LOWER(CONCAT('%', :query, '%'))")
