@@ -4,6 +4,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
+import java.util.UUID;
 
 @FeignClient(
     name = "ai-screening-service",
@@ -19,16 +20,31 @@ public interface AIScreeningServiceClient {
     class ScreeningRequestDto {
         private String resumeText;
         private String jobDescription;
+        private UUID resumeId;
+        private UUID jobId;
+        private List<String> jobSkills;
 
         public ScreeningRequestDto() {}
         public ScreeningRequestDto(String resumeText, String jobDescription) {
             this.resumeText = resumeText;
             this.jobDescription = jobDescription;
         }
+        public ScreeningRequestDto(UUID resumeId, UUID jobId, String jobDescription, List<String> jobSkills) {
+            this.resumeId = resumeId;
+            this.jobId = jobId;
+            this.jobDescription = jobDescription;
+            this.jobSkills = jobSkills;
+        }
         public String getResumeText() { return resumeText; }
         public void setResumeText(String resumeText) { this.resumeText = resumeText; }
         public String getJobDescription() { return jobDescription; }
         public void setJobDescription(String jobDescription) { this.jobDescription = jobDescription; }
+        public UUID getResumeId() { return resumeId; }
+        public void setResumeId(UUID resumeId) { this.resumeId = resumeId; }
+        public UUID getJobId() { return jobId; }
+        public void setJobId(UUID jobId) { this.jobId = jobId; }
+        public List<String> getJobSkills() { return jobSkills; }
+        public void setJobSkills(List<String> jobSkills) { this.jobSkills = jobSkills; }
     }
 
     class ScreeningResultDto {

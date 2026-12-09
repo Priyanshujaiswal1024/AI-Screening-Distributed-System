@@ -181,12 +181,10 @@ public class RankingService {
         }
 
         try {
-            String resumeExcerpt = fullResumeText.substring(0, Math.min(2500, fullResumeText.length()));
-
             AIScreeningServiceClient.ScreeningRequestDto screenReq =
-                    new AIScreeningServiceClient.ScreeningRequestDto(resumeExcerpt, jdText);
+                    new AIScreeningServiceClient.ScreeningRequestDto(resumeId, jobId, jdText, skills);
 
-            log.info("[RankingService] Calling AI screening for resume={} job={}", resumeId, jobId);
+            log.info("[RankingService] Calling AI screening (DB-backed) for resume={} job={}", resumeId, jobId);
             AIScreeningServiceClient.ScreeningResultDto aiResult = aiScreeningServiceClient.screenResume(screenReq);
 
             if (aiResult != null) {
