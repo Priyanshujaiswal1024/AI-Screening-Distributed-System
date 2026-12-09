@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import toast from 'react-hot-toast'
-import { X, Copy, ExternalLink, MessageSquare, Send, RefreshCw, Archive, Trash2 } from 'lucide-react'
+import { X, Copy, ExternalLink, MessageSquare, Send, RefreshCw, Sparkles, Archive, Trash2 } from 'lucide-react'
 import { resumesApi } from '../../features/resumes/api/resumesApi'
 import { rankingApi } from '../../features/ranking/api/rankingApi'
 
@@ -160,15 +160,16 @@ export default function CandidateSplitModal({
     onDelete,
 }) {
     const navigate = useNavigate()
+    const qc = useQueryClient()
     const resolvedResumeId = propResumeId || initialResume?.id || initialCandidate?.resumeId
 
     const [selectedJobId, setSelectedJobId] = useState(initialJobId || initialCandidate?.jobDescriptionId || '')
     const [openingPdf, setOpeningPdf] = useState(false)
+    const [evaluatingJob, setEvaluatingJob] = useState(false)
 
     useEffect(() => {
-        if (initialJobId) setSelectedJobId(initialJobId)
-        else if (initialCandidate?.jobDescriptionId) setSelectedJobId(initialCandidate.jobDescriptionId)
-    }, [initialJobId, initialCandidate])
+        setSelectedJobId(initialJobId || initialCandidate?.jobDescriptionId || '')
+    }, [resolvedResumeId, initialJobId, initialCandidate])
 
     useEffect(() => {
         if (!open) return
@@ -201,15 +202,37 @@ export default function CandidateSplitModal({
     }, [reportsRes, initialCandidate])
 
     useEffect(() => {
-        if (reports.length > 0 && (!selectedJobId || !reports.some((r) => r.jobDescriptionId === selectedJobId))) {
+        if (selectedJobId) return
+        if (reports.length > 0 && reports[0]?.jobDescriptionId) {
             setSelectedJobId(reports[0].jobDescriptionId)
+        } else if (jobs.length > 0 && jobs[0]?.id) {
+            setSelectedJobId(jobs[0].id)
         }
-    }, [reports, selectedJobId])
+    }, [reports, jobs, selectedJobId])
 
     const activeReport = useMemo(() => {
-        if (!reports.length) return initialCandidate || null
-        return reports.find((r) => r.jobDescriptionId === selectedJobId) || reports[0]
+        if (selectedJobId) {
+            return reports.find((r) => r.jobDescriptionId === selectedJobId) || null
+        }
+        return reports[0] || initialCandidate || null
     }, [reports, selectedJobId, initialCandidate])
+
+    const jobOptions = useMemo(() => {
+        const seen = new Set()
+        const opts = []
+        for (const j of jobs) {
+            if (!j?.id || seen.has(j.id)) continue
+            seen.add(j.id)
+            const rep = reports.find((r) => r.jobDescriptionId === j.id)
+            opts.push({ id: j.id, title: j.title, matchScore: rep?.matchScore })
+        }
+        for (const rep of reports) {
+            if (!rep?.jobDescriptionId || seen.has(rep.jobDescriptionId)) continue
+            seen.add(rep.jobDescriptionId)
+            opts.push({ id: rep.jobDescriptionId, title: 'Job Evaluation', matchScore: rep.matchScore })
+        }
+        return opts
+    }, [jobs, reports])
 
     if (!open || !resolvedResumeId) return null
 
@@ -305,6 +328,32 @@ export default function CandidateSplitModal({
         }
         onClose?.()
         navigate('/interviews')
+    }
+
+    const isEvaluating = rescreening || evaluatingJob
+
+    const handleEvaluateForJob = async () => {
+        if (!selectedJobId || isEvaluating) return
+        if (onRescreen && selectedJobId === initialJobId && activeReport) {
+            await onRescreen(resolvedResumeId)
+            qc.invalidateQueries({ queryKey: ['resumeReports', resolvedResumeId] })
+            return
+        }
+        try {
+            setEvaluatingJob(true)
+            toast.loading(`Calculating 50/30/20 score for ${roleTitle || 'selected job'}...`, { id: 'cross-job-eval' })
+            await rankingApi.triggerScreen(selectedJobId, resolvedResumeId)
+            await Promise.all([
+                qc.invalidateQueries({ queryKey: ['resumeReports', resolvedResumeId] }),
+                qc.invalidateQueries({ queryKey: ['ranking'] }),
+                qc.invalidateQueries({ queryKey: ['chatReports'] }),
+            ])
+            toast.success(`Evaluation saved for ${roleTitle || 'selected job'}`, { id: 'cross-job-eval' })
+        } catch {
+            toast.error('AI evaluation is temporarily unavailable. Please try again shortly.', { id: 'cross-job-eval' })
+        } finally {
+            setEvaluatingJob(false)
+        }
     }
 
     return (
@@ -617,46 +666,51 @@ export default function CandidateSplitModal({
                             }}>
                                 AI Evaluation
                             </span>
-                            {reports.length > 1 && (
-                                <select
-                                    value={selectedJobId}
-                                    onChange={(e) => setSelectedJobId(e.target.value)}
-                                    aria-label="Select job evaluation"
-                                    className="input"
-                                    style={{ width: 'auto', maxWidth: 240, fontSize: 12.5, padding: '4px 10px' }}
-                                >
-                                    {reports.map((rep) => {
-                                        const j = jobs.find((job) => job.id === rep.jobDescriptionId)
-                                        return (
-                                            <option key={rep.jobDescriptionId} value={rep.jobDescriptionId}>
-                                                {j?.title || 'Job Evaluation'}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginLeft: 'auto' }}>
+                                {jobOptions.length > 0 && (
+                                    <select
+                                        value={selectedJobId}
+                                        onChange={(e) => setSelectedJobId(e.target.value)}
+                                        aria-label="Select job description to view or evaluate"
+                                        className="input"
+                                        style={{ width: 'auto', maxWidth: 250, fontSize: 12.5, padding: '4px 10px' }}
+                                    >
+                                        {jobOptions.map((opt) => (
+                                            <option key={opt.id} value={opt.id}>
+                                                {opt.title}
+                                                {opt.matchScore != null ? ` (${Math.round(Number(opt.matchScore))}%)` : ' (Not scored)'}
                                             </option>
-                                        )
-                                    })}
-                                </select>
-                            )}
-                            {onRescreen && (
-                                <button
-                                    type="button"
-                                    onClick={() => onRescreen(resolvedResumeId)}
-                                    disabled={rescreening}
-                                    style={{
-                                        background: 'none',
-                                        border: 'none',
-                                        padding: 0,
-                                        cursor: 'pointer',
-                                        fontSize: 12.5,
-                                        color: 'var(--brand)',
-                                        fontWeight: 600,
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 4,
-                                    }}
-                                >
-                                    <RefreshCw size={12} className={rescreening ? 'animate-spin' : ''} />
-                                    {rescreening ? 'Refreshing...' : 'Re-evaluate'}
-                                </button>
-                            )}
+                                        ))}
+                                    </select>
+                                )}
+                                {selectedJobId && (
+                                    <button
+                                        type="button"
+                                        onClick={handleEvaluateForJob}
+                                        disabled={isEvaluating}
+                                        style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            padding: 0,
+                                            cursor: isEvaluating ? 'wait' : 'pointer',
+                                            fontSize: 12.5,
+                                            color: 'var(--brand)',
+                                            fontWeight: 600,
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 4,
+                                        }}
+                                        title={activeReport ? 'Re-calculate 50/30/20 score for this job' : 'Calculate 50/30/20 score against selected job'}
+                                    >
+                                        {activeReport ? (
+                                            <RefreshCw size={12} className={isEvaluating ? 'animate-spin' : ''} />
+                                        ) : (
+                                            <Sparkles size={12} />
+                                        )}
+                                        {isEvaluating ? 'Evaluating...' : (activeReport ? 'Re-evaluate' : 'Evaluate')}
+                                    </button>
+                                )}
+                            </div>
                         </div>
 
                         {reportsLoading && !activeReport ? (
@@ -664,8 +718,33 @@ export default function CandidateSplitModal({
                                 Loading AI evaluation...
                             </div>
                         ) : !activeReport ? (
-                            <div style={{ fontSize: 13.5, color: 'var(--text-muted)', padding: '24px 0' }}>
-                                This resume has not been evaluated against a job description yet.
+                            <div style={{
+                                padding: '24px 18px',
+                                background: 'var(--bg-secondary)',
+                                border: '1px solid var(--border)',
+                                borderRadius: 8,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'flex-start',
+                                gap: 12,
+                            }}>
+                                <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                                    This resume has not been evaluated against{' '}
+                                    <strong style={{ color: 'var(--text-primary)' }}>{roleTitle || 'this job description'}</strong>{' '}
+                                    yet.
+                                </div>
+                                {selectedJobId && (
+                                    <button
+                                        type="button"
+                                        onClick={handleEvaluateForJob}
+                                        disabled={isEvaluating}
+                                        className="btn-primary"
+                                        style={{ fontSize: 13, padding: '7px 14px', boxShadow: 'none' }}
+                                    >
+                                        <Sparkles size={14} />
+                                        {isEvaluating ? 'Evaluating...' : `Evaluate for ${roleTitle || 'Selected Job'}`}
+                                    </button>
+                                )}
                             </div>
                         ) : (
                             <>

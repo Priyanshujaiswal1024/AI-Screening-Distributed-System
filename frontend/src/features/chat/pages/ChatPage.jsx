@@ -122,7 +122,9 @@ export default function ChatPage() {
         enabled: !!selectedResumeId,
     })
     const reports = reportsRes?.data || []
-    const activeReport = reports.find(r => r.jobDescriptionId === selectedJobId) || reports[0]
+    const activeReport = selectedJobId
+        ? (reports.find(r => r.jobDescriptionId === selectedJobId) || null)
+        : (reports[0] || null)
 
     useEffect(() => {
         if (selectedResumeId && resumes.length > 0 && jobs.length > 0) {
