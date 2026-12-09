@@ -38,8 +38,6 @@ import org.springframework.ai.rag.preretrieval.query.expansion.MultiQueryExpande
 
 import org.springframework.ai.rag.preretrieval.query.transformation.RewriteQueryTransformer;
 
-import org.springframework.ai.rag.retrieval.join.ConcatenationDocumentJoiner;
-
 import org.springframework.ai.rag.retrieval.search.DocumentRetriever;
 
 import org.springframework.kafka.core.KafkaTemplate;
@@ -76,7 +74,7 @@ public class ChatService {
 
     private final HybridRetrievalService hybridRetrievalService;
 
-    private final RerankingService rerankingService;
+    private final DocumentJoinerService documentJoinerService;
 
     private final RecruiterAssistantTools recruiterAssistantTools;
 
@@ -216,6 +214,9 @@ public class ChatService {
                     try {
 
                         candidateReport = screeningServiceClient.getCandidateReport(resumeId.toString(), jobId.toString());
+                        if (candidateReport != null && "null".equalsIgnoreCase(candidateReport.trim())) {
+                            candidateReport = "";
+                        }
 
                     } catch (Exception e) {
 
@@ -235,13 +236,13 @@ public class ChatService {
 
                         1. Base all answers ONLY on the provided Resume Text and System Screening Report.
 
-                        2. If asked about match score, strengths, or gaps/missing skills, use the data in the System Screening Report.
+                        2. If asked about match score, strengths, or gaps/missing skills, use the data in the System Screening Report. If the System Screening Report says "No screening report available yet." and the recruiter asks to score, evaluate, or calculate a match score for this job, call the 'screenCandidateForJob' tool to compute the real 50/30/20 score—never guess or invent a numeric score manually.
 
                         3. If asked about project details, experience, or achievements, use the Resume Text.
 
-                        4. NEVER invent projects, skills, scores, or facts not explicitly written below.
+                        4. NEVER invent projects, skills, scores, or facts not explicitly written below or returned by tools.
 
-                        5. If the answer cannot be found in the provided text, say: "This information is not present in this resume or screening report."
+                        5. If the requested fact is neither in the provided text/report nor retrievable via a tool, say: "This information is not present in this resume or screening report."
 
                         6. Never fabricate or hallucinate names, scores, or emails under any circumstance.
 
@@ -329,6 +330,17 @@ public class ChatService {
 
             }
 
+            if (resumeId != null && jobId != null) {
+
+                systemPrompt += """
+
+                        [On-Demand Evaluation Tool]
+                        - If the recruiter asks to calculate, evaluate, or score this candidate against the active job (or another job) and no screening report exists yet in System Screening Report above, call 'screenCandidateForJob' with null/empty args (to use the active candidate & active job) or the explicit job title, then present the real 50/30/20 result returned by the tool.
+
+                        """;
+
+            }
+
             if (resumeId == null) {
 
                 systemPrompt += """
@@ -377,7 +389,18 @@ public class ChatService {
 
                     case VECTOR_SEARCH -> {
 
-                        if (resumeId == null) {
+                        if (resumeId != null && jobId != null) {
+
+                systemPrompt += """
+
+                        [On-Demand Evaluation Tool]
+                        - If the recruiter asks to calculate, evaluate, or score this candidate against the active job (or another job) and no screening report exists yet in System Screening Report above, call 'screenCandidateForJob' with null/empty args (to use the active candidate & active job) or the explicit job title, then present the real 50/30/20 result returned by the tool.
+
+                        """;
+
+            }
+
+            if (resumeId == null) {
 
                             log.info("[ChatService] VECTOR_SEARCH but no resumeId — using toolCall to scan all resumes");
 
@@ -393,7 +416,18 @@ public class ChatService {
 
                     case CONVERSATIONAL -> {
 
-                        if (resumeId == null) {
+                        if (resumeId != null && jobId != null) {
+
+                systemPrompt += """
+
+                        [On-Demand Evaluation Tool]
+                        - If the recruiter asks to calculate, evaluate, or score this candidate against the active job (or another job) and no screening report exists yet in System Screening Report above, call 'screenCandidateForJob' with null/empty args (to use the active candidate & active job) or the explicit job title, then present the real 50/30/20 result returned by the tool.
+
+                        """;
+
+            }
+
+            if (resumeId == null) {
 
                             log.info("[ChatService] CONVERSATIONAL but no resumeId — using toolCall to scan all resumes");
 
@@ -462,14 +496,7 @@ public class ChatService {
         try {
 
             DocumentRetriever retriever = query ->
-
-                    rerankingService.rank(
-
-                            new org.springframework.ai.rag.Query(query.text()),
-
-                            hybridRetrievalService.retrieve(query.text(), resumeId)
-
-                    );
+                    hybridRetrievalService.retrieve(query.text(), resumeId);
 
             RetrievalAugmentationAdvisor ragAdvisor = RetrievalAugmentationAdvisor.builder()
 
@@ -499,7 +526,7 @@ public class ChatService {
 
                     .documentRetriever(retriever)
 
-                    .documentJoiner(new ConcatenationDocumentJoiner())
+                    .documentJoiner(documentJoinerService)
 
                     .build();
 

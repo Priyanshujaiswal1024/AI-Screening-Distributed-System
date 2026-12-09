@@ -345,8 +345,12 @@ public class RecruiterAssistantTools {
             String resolvedResumeId = resolveResumeId(candidateNameOrId);
 
             if (resolvedResumeId != null && resolvedJobId != null) {
-
-                String report = screeningServiceClient.getCandidateReport(resolvedResumeId, resolvedJobId);
+                String report = fetchExistingReport(resolvedResumeId, resolvedJobId);
+                if (report == null) {
+                    return "No screening report found yet for resumeId=" + resolvedResumeId
+                            + " and jobId=" + resolvedJobId
+                            + ". Call 'screenCandidateForJob' if the recruiter wants to calculate the real 50/30/20 score now.";
+                }
                 return "=== SCREENING REPORT ===\n" + report;
             } else if (resolvedJobId != null) {
 
@@ -357,6 +361,102 @@ public class RecruiterAssistantTools {
         } catch (Exception e) {
             log.error("Tool candidateRanking failed", e);
             return "Error fetching rankings: " + e.getMessage();
+        }
+    }
+
+    @Tool(description = """
+            Calculate and store the real 50/30/20 hybrid match score and screening report for a candidate
+            against a specific job description (persisted in ranking_db and Redis ZSET).
+            Use this whenever a recruiter explicitly asks to score, calculate match score, evaluate, or screen
+            a candidate against a job (including cross-job comparisons where no report exists yet for the active job).
+            Checks for an existing report first so it does not duplicate work unnecessarily.
+            """)
+    public String screenCandidateForJob(String candidateNameOrId, String jobIdOrTitle) {
+        log.info("Tool: screenCandidateForJob candidate=[{}] job=[{}] recruiterId=[{}]",
+                candidateNameOrId, jobIdOrTitle, activeRecruiterId());
+        try {
+            String resolvedResumeId = resolveResumeId(candidateNameOrId);
+            String resolvedJobId    = resolveJobId(jobIdOrTitle);
+
+            if (isInvalidParam(resolvedResumeId)) {
+                return "Could not identify the candidate. Please select a candidate or provide their name or resume ID.";
+            }
+            if (isInvalidParam(resolvedJobId)) {
+                return "Could not identify the job description. Please select a job or specify its title or ID.";
+            }
+
+            if (!isOwnedByActiveRecruiter(resolvedResumeId, resolvedJobId)) {
+                return "Access denied: candidate or job does not belong to your recruiter account.";
+            }
+
+            String existingReport = fetchExistingReport(resolvedResumeId, resolvedJobId);
+            if (existingReport != null) {
+                return "=== EXISTING SCREENING REPORT (50/30/20) ===\n"
+                        + existingReport
+                        + "\n\n⚠️ Report ONLY these verified database values.";
+            }
+
+            String freshReport = screeningServiceClient.triggerScreening(java.util.Map.of(
+                    "jobDescriptionId", resolvedJobId,
+                    "resumeId", resolvedResumeId
+            ));
+            if (freshReport == null || freshReport.isBlank() || "null".equalsIgnoreCase(freshReport.trim())) {
+                return "Unable to compute a screening score right now. Please verify the candidate resume and job description exist.";
+            }
+            return "=== NEWLY CALCULATED SCREENING REPORT (50/30/20) ===\n"
+                    + freshReport
+                    + "\n\n⚠️ Saved to ranking_db and Redis ZSET. Present the exact match score, matched skills, missing skills, and summary without inventing numbers.";
+        } catch (Exception e) {
+            log.error("Tool screenCandidateForJob failed", e);
+            return "Error calculating screening score: " + e.getMessage();
+        }
+    }
+
+    private String fetchExistingReport(String resumeId, String jobId) {
+        try {
+            String raw = screeningServiceClient.getCandidateReport(resumeId, jobId);
+            if (raw != null && !raw.isBlank() && !"null".equalsIgnoreCase(raw.trim())) {
+                JsonNode node = mapper.readTree(raw);
+                if (node != null && !node.isNull() && node.has("matchScore")) {
+                    return raw;
+                }
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    private boolean isOwnedByActiveRecruiter(String resumeId, String jobId) {
+        String recId = activeRecruiterId();
+        if (recId == null) {
+            return true;
+        }
+        try {
+            String resumesJson = resumeServiceClient.searchCandidates("", recId, null);
+            JsonNode resumeArr = mapper.readTree(resumesJson);
+            boolean ownsResume = false;
+            if (resumeArr.isArray()) {
+                for (JsonNode n : resumeArr) {
+                    if (resumeId.equalsIgnoreCase(n.path("resumeId").asText(""))) {
+                        ownsResume = true;
+                        break;
+                    }
+                }
+            }
+            if (!ownsResume) return false;
+
+            String jobsJson = jobServiceClient.getAllJobs(recId);
+            JsonNode jobArr = mapper.readTree(jobsJson);
+            if (jobArr.isArray()) {
+                for (JsonNode j : jobArr) {
+                    if (jobId.equalsIgnoreCase(j.path("id").asText(""))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        } catch (Exception e) {
+            log.warn("[Tools] Ownership check failed for recruiter={}: {}", recId, e.getMessage());
+            return false;
         }
     }
 

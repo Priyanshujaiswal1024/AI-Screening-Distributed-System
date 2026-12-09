@@ -95,19 +95,15 @@
       <artifactId>spring-kafka</artifactId>
     </dependency>
 
-    <!-- Spring AI Ollama Starter (Keep for Embeddings only) -->
+    <!-- Spring AI Ollama Starter (Used for Reranker fallback embeddings only) -->
     <dependency>
       <groupId>org.springframework.ai</groupId>
       <artifactId>spring-ai-ollama-spring-boot-starter</artifactId>
     </dependency>
-    <!-- Spring AI OpenAI Starter (Used for Groq Chat) -->
+    <!-- Spring AI OpenAI Starter (Used for Gemini & Groq Chat Failover) -->
     <dependency>
       <groupId>org.springframework.ai</groupId>
       <artifactId>spring-ai-openai-spring-boot-starter</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.ai</groupId>
-      <artifactId>spring-ai-pgvector-store-spring-boot-starter</artifactId>
     </dependency>
 
 

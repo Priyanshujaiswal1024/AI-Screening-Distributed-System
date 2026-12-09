@@ -28,6 +28,13 @@ public class AiScreeningServiceClientFallbackFactory implements FallbackFactory<
                 log.warn("[Fallback] Failed to retrieve all chunks: {}. Executing local fallback.", cause.getMessage());
                 return new ArrayList<>();
             }
+
+            @Override
+            public List<ScoredChunkDto> searchVectors(VectorSearchRequest request) {
+                log.warn("[Fallback] Failed to search vectors in ai-screening-service: {}. Triggering keyword fallback.",
+                        cause.getMessage());
+                return new ArrayList<>();
+            }
         };
     }
 }

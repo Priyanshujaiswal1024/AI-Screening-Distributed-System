@@ -16,6 +16,7 @@ public class QueryRouterService {
     private static final java.util.List<String> TOOL_KEYWORDS = java.util.List.of(
 
             "rank", "ranking", "ranked", "score", "match score", "match",
+            "evaluate", "evaluation", "re-screen", "rescreen", "screen candidate",
             "top candidate", "top candidates", "best candidate", "best candidates",
             "who is the best", "who are the top", "who are the best",
             "top 5", "top 10", "top 3", "top n",

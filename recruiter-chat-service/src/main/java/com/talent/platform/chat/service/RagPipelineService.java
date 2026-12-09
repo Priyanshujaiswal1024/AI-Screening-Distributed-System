@@ -7,12 +7,10 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,10 +19,8 @@ public class RagPipelineService {
 
     private final ChatClient chatClient;
     private final ChatMemory chatMemory;
-    private final EmbeddingModel embeddingModel;
     private final HybridRetrievalService hybridRetrievalService;
     private final DocumentJoinerService documentJoinerService;
-    private final RerankingService rerankingService;
     private final RecruiterAssistantTools recruiterAssistantTools;
 
     private static final String LOG_PREFIX = "[RAG Pipeline]";
@@ -53,17 +49,11 @@ public class RagPipelineService {
             allResults.add(docs);
         }
 
-        List<Document> joinedDocs = documentJoinerService.join(allResults);
-        log.info("{} After join        : {} unique documents", LOG_PREFIX, joinedDocs.size());
+        List<Document> topDocs = documentJoinerService.join(allResults);
+        log.info("{} After RRF Top-K   : {} unique documents", LOG_PREFIX, topDocs.size());
+        logChunkPreviews(topDocs, "RRF-Top5");
 
-        org.springframework.ai.rag.Query ragQuery =
-                new org.springframework.ai.rag.Query(rewrittenQuery);
-
-        List<Document> rerankedDocs = rerankingService.rank(ragQuery, joinedDocs);
-        log.info("{} After rerank        : {} documents", LOG_PREFIX, rerankedDocs.size());
-        logChunkPreviews(rerankedDocs, "Reranked");
-
-        String context = buildContext(rerankedDocs);
+        String context = buildContext(topDocs);
         log.info("{} Context length    : {} chars", LOG_PREFIX, context.length());
         log.info("{} Final context preview:\n---\n{}\n---",
                 LOG_PREFIX, context.substring(0, Math.min(500, context.length())));

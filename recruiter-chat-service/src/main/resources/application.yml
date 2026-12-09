@@ -29,8 +29,7 @@ spring:
         enabled: ${USE_OLLAMA_CHAT:false}
         model: ${OLLAMA_CHAT_MODEL:qwen2.5:1.5b}
       embedding:
-        enabled: true
-        model: nomic-embed-text
+        enabled: false
     retry:
       max-attempts: 1
     openai:
@@ -44,11 +43,6 @@ spring:
           temperature: 0.3
       embedding:
         enabled: false
-    vectorstore:
-      pgvector:
-        dimension: 768
-        distance-type: COSINE_DISTANCE
-        initialize-schema: true
 
 ai:
   primary-provider: ${AI_PRIMARY_PROVIDER:GEMINI}
