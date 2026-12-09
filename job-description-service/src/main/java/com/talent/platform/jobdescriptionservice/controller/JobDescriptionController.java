@@ -83,8 +83,21 @@ public class JobDescriptionController {
         }
     }
 
+    @GetMapping("/internal/jobs/{id}/embedding")
+    public ResponseEntity<float[]> getJobEmbedding(@PathVariable UUID id) {
+        float[] embedding = internalJobService.getJobEmbedding(id);
+        if (embedding == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(embedding);
+    }
+
     @GetMapping("/internal/jobs")
-    public ResponseEntity<List<JobDescription>> getAllJobsInternal() {
+    public ResponseEntity<List<JobDescription>> getAllJobsInternal(
+            @RequestParam(value = "recruiterId", required = false) UUID recruiterId) {
+        if (recruiterId != null) {
+            return ResponseEntity.ok(jobService.getByRecruiter(recruiterId));
+        }
         return ResponseEntity.ok(jobService.getAllJobs());
     }
 

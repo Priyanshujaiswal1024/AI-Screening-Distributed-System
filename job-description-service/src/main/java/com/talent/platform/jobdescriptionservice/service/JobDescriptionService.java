@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.document.Document;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ public class JobDescriptionService {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final VectorStore vectorStore;
     private final EmbeddingModel embeddingModel;
+    private final JdbcTemplate jdbcTemplate;
 
     @Transactional
     public JobDescription createJob(CreateJobRequest request) {
@@ -43,21 +45,7 @@ public class JobDescriptionService {
         JobDescription saved = repository.save(jd);
         log.info("Job description created: id={} title={}", saved.getId(), saved.getTitle());
 
-        try {
-            Map<String, Object> metadata = new HashMap<>();
-            metadata.put("jobId",          saved.getId().toString());
-            metadata.put("recruiterId",     saved.getRecruiterId().toString());
-            metadata.put("title",          saved.getTitle());
-            metadata.put("employmentType", saved.getEmploymentType() != null ? saved.getEmploymentType() : "");
-            metadata.put("workMode",       saved.getWorkMode() != null ? saved.getWorkMode() : "");
-            metadata.put("source",         "job-description");
-
-            vectorStore.add(List.of(new Document(saved.getRawText(), metadata)));
-            log.info("JD embedded and stored in pgvector: jobId={}", saved.getId());
-        } catch (Exception e) {
-            log.warn("Failed to embed JD {}: {}", saved.getId(), e.getMessage());
-
-        }
+        indexJobEmbedding(saved);
 
         publishEvent("JOB_CREATED", saved.getId(), saved.getTitle(), saved.getRecruiterId());
 
@@ -88,6 +76,8 @@ public class JobDescriptionService {
         existing.setWorkMode(request.getWorkMode());
         existing.setLocation(request.getLocation());
         JobDescription updated = repository.save(existing);
+        deleteJobEmbedding(updated.getId());
+        indexJobEmbedding(updated);
         publishEvent("JOB_UPDATED", updated.getId(), updated.getTitle(), updated.getRecruiterId());
         return updated;
     }
@@ -95,9 +85,55 @@ public class JobDescriptionService {
     @Transactional
     public void deleteJob(UUID id) {
         if (repository.existsById(id)) {
+            deleteJobEmbedding(id);
             repository.deleteById(id);
             publishEvent("JOB_DELETED", id, "", null);
         }
+    }
+
+    private void indexJobEmbedding(JobDescription jd) {
+        try {
+            String embeddingText = buildEmbeddingText(jd);
+            if (embeddingText.isBlank()) {
+                return;
+            }
+            Map<String, Object> metadata = new HashMap<>();
+            metadata.put("jobId",          jd.getId().toString());
+            metadata.put("recruiterId",    jd.getRecruiterId().toString());
+            metadata.put("title",          jd.getTitle() != null ? jd.getTitle() : "");
+            metadata.put("employmentType", jd.getEmploymentType() != null ? jd.getEmploymentType() : "");
+            metadata.put("workMode",       jd.getWorkMode() != null ? jd.getWorkMode() : "");
+            metadata.put("source",         "job-description");
+
+            vectorStore.add(List.of(new Document(embeddingText, metadata)));
+            log.info("JD embedded (rawText + skills) in pgvector: jobId={}", jd.getId());
+        } catch (Exception e) {
+            log.warn("Failed to embed JD {}: {}", jd.getId(), e.getMessage());
+        }
+    }
+
+    private void deleteJobEmbedding(UUID jobId) {
+        try {
+            jdbcTemplate.update(
+                    "DELETE FROM vector_store WHERE metadata->>'jobId' = ? AND metadata->>'source' = 'job-description'",
+                    jobId.toString());
+        } catch (Exception e) {
+            log.warn("Failed to delete JD embedding {}: {}", jobId, e.getMessage());
+        }
+    }
+
+    private String buildEmbeddingText(JobDescription jd) {
+        StringBuilder sb = new StringBuilder();
+        if (jd.getTitle() != null && !jd.getTitle().isBlank()) {
+            sb.append(jd.getTitle()).append("\n");
+        }
+        if (jd.getRawText() != null && !jd.getRawText().isBlank()) {
+            sb.append(jd.getRawText());
+        }
+        if (jd.getKeySkills() != null && !jd.getKeySkills().isEmpty()) {
+            sb.append("\nRequired Skills: ").append(String.join(", ", jd.getKeySkills()));
+        }
+        return sb.toString().trim();
     }
 
     private void publishEvent(String type, UUID jobId, String title, UUID recruiterId) {

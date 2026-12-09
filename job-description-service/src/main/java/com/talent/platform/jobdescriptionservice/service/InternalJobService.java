@@ -34,4 +34,32 @@ public class InternalJobService {
         log.info("[InternalJobService] jobId={} title='{}' skills={}", jobId, title, skills.size());
         return new JobDetailsDto(jobId, title, skills);
     }
+
+    public float[] getJobEmbedding(UUID jobId) {
+        try {
+            List<String> rows = jdbcTemplate.queryForList(
+                    "SELECT embedding::text FROM vector_store WHERE metadata->>'jobId' = ? AND metadata->>'source' = 'job-description' LIMIT 1",
+                    String.class, jobId.toString());
+            if (rows.isEmpty() || rows.get(0) == null) {
+                return null;
+            }
+            return parsePgVector(rows.get(0));
+        } catch (Exception e) {
+            log.warn("[InternalJobService] Failed to fetch embedding for jobId={}: {}", jobId, e.getMessage());
+            return null;
+        }
+    }
+
+    private float[] parsePgVector(String raw) {
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("[")) trimmed = trimmed.substring(1);
+        if (trimmed.endsWith("]")) trimmed = trimmed.substring(0, trimmed.length() - 1);
+        if (trimmed.isBlank()) return null;
+        String[] parts = trimmed.split(",");
+        float[] vec = new float[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            vec[i] = Float.parseFloat(parts[i].trim());
+        }
+        return vec;
+    }
 }
