@@ -501,12 +501,26 @@ spec:
               value: "true"
             - name: USE_OLLAMA_CHAT
               value: "false"
+            - name: AI_PRIMARY_PROVIDER
+              value: "GEMINI"
+            - name: USE_GEMINI_CHAT
+              value: "true"
+            - name: GEMINI_BASE_URL
+              value: "https://generativelanguage.googleapis.com/v1beta/openai"
+            - name: GEMINI_MODEL_SCREENING
+              value: "gemini-3.5-flash-lite"
+            - name: GEMINI_API_KEY_SCREENING
+              valueFrom:
+                secretKeyRef:
+                  name: gemini-secret
+                  key: screening-key
+                  optional: true
             - name: GROQ_MODEL
-              value: "qwen/qwen3.8-27b"
+              value: "llama-3.3-70b-versatile"
             - name: GROQ_MODEL_SCREENING
-              value: "qwen/qwen3.8-27b"
+              value: "llama-3.3-70b-versatile"
             - name: SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL
-              value: "qwen/qwen3.8-27b"
+              value: "llama-3.3-70b-versatile"
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
@@ -704,12 +718,26 @@ spec:
               value: "true"
             - name: USE_OLLAMA_CHAT
               value: "false"
+            - name: AI_PRIMARY_PROVIDER
+              value: "GEMINI"
+            - name: USE_GEMINI_CHAT
+              value: "true"
+            - name: GEMINI_BASE_URL
+              value: "https://generativelanguage.googleapis.com/v1beta/openai"
+            - name: GEMINI_MODEL_CHAT
+              value: "gemini-3.5-flash-lite"
+            - name: GEMINI_API_KEY_CHAT
+              valueFrom:
+                secretKeyRef:
+                  name: gemini-secret
+                  key: chat-key
+                  optional: true
             - name: GROQ_MODEL
-              value: "qwen/qwen3.8-27b"
+              value: "llama-3.3-70b-versatile"
             - name: GROQ_MODEL_CHAT
-              value: "qwen/qwen3.8-27b"
+              value: "llama-3.3-70b-versatile"
             - name: SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL
-              value: "qwen/qwen3.8-27b"
+              value: "llama-3.3-70b-versatile"
           resources:
             requests:
               cpu: 250m
