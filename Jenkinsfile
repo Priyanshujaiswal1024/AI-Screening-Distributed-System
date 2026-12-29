@@ -4,8 +4,8 @@ pipeline {
     parameters {
         booleanParam(
             name: 'DEPLOY_TO_EC2',
-            defaultValue: true,
-            description: 'Deploy updated images to EC2 after pushing to ECR'
+            defaultValue: false,
+            description: 'Check this when EC2 is running to deploy updated images from ECR'
         )
     }
 
@@ -54,7 +54,8 @@ pipeline {
         stage('4. Docker Build & Push to ECR') {
             steps {
                 withCredentials([
-                    [$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-ecr-credentials']
+                    string(credentialsId: 'aws-access-key-id', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-access-key', variable: 'AWS_SECRET_ACCESS_KEY')
                 ]) {
                     script {
                         if (isUnix()) {
@@ -106,11 +107,14 @@ pipeline {
                 expression { params.DEPLOY_TO_EC2 == true }
             }
             steps {
-                sshagent(credentials: ['ec2-ssh-key']) {
+                withCredentials([
+                    file(credentialsId: 'ec2-ssh-key', variable: 'EC2_PEM_FILE')
+                ]) {
                     script {
                         if (isUnix()) {
                             sh '''
-                                ssh -o StrictHostKeyChecking=no ${EC2_USER}@${EC2_HOST} "
+                                chmod 600 "${EC2_PEM_FILE}"
+                                ssh -i "${EC2_PEM_FILE}" -o StrictHostKeyChecking=no ${EC2_USER}@${EC2_HOST} "
                                     cd ~/AI_Screeming &&
                                     git pull origin master &&
                                     aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY} &&
@@ -121,7 +125,7 @@ pipeline {
                             '''
                         } else {
                             bat '''
-                                ssh -o StrictHostKeyChecking=no %EC2_USER%@%EC2_HOST% "cd ~/AI_Screeming && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                                ssh -i "%EC2_PEM_FILE%" -o StrictHostKeyChecking=no %EC2_USER%@%EC2_HOST% "cd ~/AI_Screeming && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
                             '''
                         }
                     }
