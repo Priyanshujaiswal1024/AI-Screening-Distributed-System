@@ -155,8 +155,19 @@ pipeline {
                                 "
                             """
                         } else {
-                            bat """
-                                ssh -i "%EC2_PEM_FILE%" -o StrictHostKeyChecking=no ${ec2User}@${ec2Host} "(cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                            powershell """
+                                \$ErrorActionPreference = 'Stop'
+                                \$pemCopy = "\$env:WORKSPACE\\.ec2-key.pem"
+                                Copy-Item -Force "\$env:EC2_PEM_FILE" \$pemCopy
+                                \$currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+                                icacls \$pemCopy /inheritance:r /grant:r "\${currentUser}:(R)" | Out-Null
+
+                                try {
+                                    ssh -i \$pemCopy -o StrictHostKeyChecking=no ${ec2User}@${ec2Host} "(cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) && git pull origin master && aws ecr get-login-password --region \$env:AWS_REGION | docker login --username AWS --password-stdin \$env:ECR_REGISTRY && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+                                } finally {
+                                    Remove-Item -Force \$pemCopy -ErrorAction SilentlyContinue
+                                }
                             """
                         }
                     }
