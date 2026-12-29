@@ -7,6 +7,11 @@ pipeline {
             defaultValue: false,
             description: 'Check this when EC2 is running to deploy updated images from ECR'
         )
+        booleanParam(
+            name: 'BUILD_ALL',
+            defaultValue: false,
+            description: 'Check to force rebuild all 11 services (otherwise only changed services build)'
+        )
         string(
             name: 'EC2_HOST',
             defaultValue: '16.170.248.113',
@@ -28,40 +33,72 @@ pipeline {
         AWS_REGION   = 'eu-north-1'
         ECR_REGISTRY = '116429398202.dkr.ecr.eu-north-1.amazonaws.com'
         IMAGE_TAG    = "${env.BUILD_NUMBER}"
+        ALL_SERVICES = 'eureka-server,api-gateway,authentication-service,user-management-service,resume-management-service,job-description-service,ai-screening-service,candidate-ranking-service,interview-scheduling-service,notification-service,recruiter-chat-service'
     }
 
     stages {
         stage('1. Checkout') {
             steps {
                 checkout scm
+                script {
+                    if (params.BUILD_ALL) {
+                        env.TARGET_SERVICES = env.ALL_SERVICES
+                        echo "BUILD_ALL=true -> Building all 11 services."
+                    } else {
+                        def diffCmd = 'git diff --name-only HEAD~1 HEAD'
+                        def changedFiles = isUnix()
+                            ? sh(script: "${diffCmd} || true", returnStdout: true).trim()
+                            : bat(script: "@${diffCmd} 2>nul || exit /b 0", returnStdout: true).trim()
+
+                        def lines = changedFiles ? changedFiles.split(/\r?\n/).collect { it.trim() }.findAll { it } : []
+                        if (!lines || lines.any { it == 'pom.xml' }) {
+                            env.TARGET_SERVICES = env.ALL_SERVICES
+                            echo "Root pom.xml changed (or no diff) -> Building all 11 services."
+                        } else {
+                            def allList = env.ALL_SERVICES.split(',') as List
+                            def matched = allList.findAll { svc -> lines.any { it.startsWith("${svc}/") } }
+                            env.TARGET_SERVICES = matched.join(',')
+                            echo "Changed services detected: ${env.TARGET_SERVICES ?: 'NONE (skipping Maven & Docker)'}"
+                        }
+                    }
+                }
             }
         }
 
         stage('2. Maven Build & Test') {
+            when {
+                expression { env.TARGET_SERVICES?.trim() }
+            }
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'mvn -B clean test -Dmaven.compiler.proc=full'
+                        sh "mvn -B clean test -pl ${env.TARGET_SERVICES} -am -Dmaven.compiler.proc=full"
                     } else {
-                        bat 'mvn -B clean test -Dmaven.compiler.proc=full'
+                        bat "mvn -B clean test -pl ${env.TARGET_SERVICES} -am -Dmaven.compiler.proc=full"
                     }
                 }
             }
         }
 
         stage('3. Maven Package JAR') {
+            when {
+                expression { env.TARGET_SERVICES?.trim() }
+            }
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'mvn -B package -DskipTests -Dmaven.compiler.proc=full'
+                        sh "mvn -B package -DskipTests -pl ${env.TARGET_SERVICES} -am -Dmaven.compiler.proc=full"
                     } else {
-                        bat 'mvn -B package -DskipTests -Dmaven.compiler.proc=full'
+                        bat "mvn -B package -DskipTests -pl ${env.TARGET_SERVICES} -am -Dmaven.compiler.proc=full"
                     }
                 }
             }
         }
 
         stage('4. Docker Build & Push to ECR') {
+            when {
+                expression { env.TARGET_SERVICES?.trim() }
+            }
             steps {
                 withCredentials([
                     string(credentialsId: 'aws-access-key-id', variable: 'AWS_ACCESS_KEY_ID'),
@@ -72,9 +109,7 @@ pipeline {
                             sh '''
                                 aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
 
-                                SERVICES="eureka-server api-gateway authentication-service user-management-service resume-management-service job-description-service ai-screening-service candidate-ranking-service interview-scheduling-service notification-service recruiter-chat-service"
-
-                                for svc in $SERVICES; do
+                                for svc in $(echo "${TARGET_SERVICES}" | tr ',' ' '); do
                                     REPO="${ECR_REGISTRY}/talentiq/${svc}"
                                     echo "Building ${REPO}:${IMAGE_TAG}..."
                                     docker build -t "${REPO}:${IMAGE_TAG}" -t "${REPO}:latest" "./${svc}"
@@ -95,13 +130,7 @@ pipeline {
                                     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
                                     Write-Host "ECR login succeeded!"
 
-                                    $services = @(
-                                        "eureka-server", "api-gateway", "authentication-service",
-                                        "user-management-service", "resume-management-service",
-                                        "job-description-service", "ai-screening-service",
-                                        "candidate-ranking-service", "interview-scheduling-service",
-                                        "notification-service", "recruiter-chat-service"
-                                    )
+                                    $services = $env:TARGET_SERVICES -split ','
 
                                     function Push-WithRetry($imageRef) {
                                         for ($attempt = 1; $attempt -le 3; $attempt++) {
