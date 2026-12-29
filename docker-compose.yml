@@ -163,6 +163,7 @@ services:
       - talent-network
 
   eureka-server:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/eureka-server:latest
     build: ./eureka-server
     container_name: talent-eureka-server
     ports:
@@ -175,6 +176,7 @@ services:
           memory: 600M
 
   api-gateway:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/api-gateway:latest
     build: ./api-gateway
     container_name: talent-api-gateway
     ports:
@@ -192,6 +194,7 @@ services:
           memory: 600M
 
   authentication-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/authentication-service:latest
     build: ./authentication-service
     container_name: talent-auth-service
     depends_on:
@@ -213,6 +216,7 @@ services:
           memory: 600M
 
   user-management-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/user-management-service:latest
     build: ./user-management-service
     container_name: talent-user-service
     depends_on:
@@ -231,6 +235,7 @@ services:
           memory: 600M
 
   resume-management-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/resume-management-service:latest
     build: ./resume-management-service
     container_name: talent-resume-service
     depends_on:
@@ -253,6 +258,7 @@ services:
           memory: 600M
 
   job-description-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/job-description-service:latest
     build: ./job-description-service
     container_name: talent-job-service
     depends_on:
@@ -271,6 +277,7 @@ services:
           memory: 600M
 
   ai-screening-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/ai-screening-service:latest
     build: ./ai-screening-service
     container_name: talent-ai-screening-service
     depends_on:
@@ -307,6 +314,7 @@ services:
           memory: 600M
 
   candidate-ranking-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/candidate-ranking-service:latest
     build: ./candidate-ranking-service
     container_name: talent-candidate-ranking-service
     depends_on:
@@ -326,6 +334,7 @@ services:
           memory: 600M
 
   recruiter-chat-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/recruiter-chat-service:latest
     build: ./recruiter-chat-service
     container_name: talent-recruiter-chat-service
     depends_on:
@@ -365,6 +374,7 @@ services:
           memory: 600M
 
   notification-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/notification-service:latest
     build: ./notification-service
     container_name: talent-notification-service
     depends_on:
@@ -388,6 +398,7 @@ services:
           memory: 600M
 
   interview-scheduling-service:
+    image: 116429398202.dkr.ecr.eu-north-1.amazonaws.com/talentiq/interview-scheduling-service:latest
     build: ./interview-scheduling-service
     container_name: talent-interview-service
     depends_on:

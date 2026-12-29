@@ -1,0 +1,150 @@
+pipeline {
+    agent any
+
+    parameters {
+        booleanParam(
+            name: 'DEPLOY_TO_EC2',
+            defaultValue: true,
+            description: 'Deploy updated images to EC2 after pushing to ECR'
+        )
+    }
+
+    tools {
+        jdk 'JDK-21'
+        maven 'Maven-3.9.12'
+    }
+
+    environment {
+        AWS_REGION   = 'eu-north-1'
+        ECR_REGISTRY = '116429398202.dkr.ecr.eu-north-1.amazonaws.com'
+        IMAGE_TAG    = "${env.BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('1. Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('2. Maven Build & Test') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'mvn -B clean test'
+                    } else {
+                        bat 'mvn -B clean test'
+                    }
+                }
+            }
+        }
+
+        stage('3. Maven Package JAR') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'mvn -B package -DskipTests'
+                    } else {
+                        bat 'mvn -B package -DskipTests'
+                    }
+                }
+            }
+        }
+
+        stage('4. Docker Build & Push to ECR') {
+            steps {
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-ecr-credentials']
+                ]) {
+                    script {
+                        if (isUnix()) {
+                            sh '''
+                                aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+
+                                SERVICES="eureka-server api-gateway authentication-service user-management-service resume-management-service job-description-service ai-screening-service candidate-ranking-service interview-scheduling-service notification-service recruiter-chat-service"
+
+                                for svc in $SERVICES; do
+                                    REPO="${ECR_REGISTRY}/talentiq/${svc}"
+                                    echo "Building ${REPO}:${IMAGE_TAG}..."
+                                    docker build -t "${REPO}:${IMAGE_TAG}" -t "${REPO}:latest" "./${svc}"
+                                    docker push "${REPO}:${IMAGE_TAG}"
+                                    docker push "${REPO}:latest"
+                                done
+                            '''
+                        } else {
+                            powershell '''
+                                $ErrorActionPreference = "Stop"
+                                (aws ecr get-login-password --region $env:AWS_REGION).Trim() | docker login --username AWS --password-stdin $env:ECR_REGISTRY
+
+                                $services = @(
+                                    "eureka-server", "api-gateway", "authentication-service",
+                                    "user-management-service", "resume-management-service",
+                                    "job-description-service", "ai-screening-service",
+                                    "candidate-ranking-service", "interview-scheduling-service",
+                                    "notification-service", "recruiter-chat-service"
+                                )
+
+                                foreach ($svc in $services) {
+                                    $repo = "$env:ECR_REGISTRY/talentiq/$svc"
+                                    Write-Host "Building ${repo}:$env:IMAGE_TAG..."
+                                    docker build -t "${repo}:$env:IMAGE_TAG" -t "${repo}:latest" "./$svc"
+                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                    docker push "${repo}:$env:IMAGE_TAG"
+                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                    docker push "${repo}:latest"
+                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                }
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('5. Deploy to EC2') {
+            when {
+                expression { params.DEPLOY_TO_EC2 == true }
+            }
+            steps {
+                sshagent(credentials: ['ec2-ssh-key']) {
+                    script {
+                        if (isUnix()) {
+                            sh '''
+                                ssh -o StrictHostKeyChecking=no ${EC2_USER}@${EC2_HOST} "
+                                    cd ~/AI_Screeming &&
+                                    git pull origin master &&
+                                    aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY} &&
+                                    docker compose pull &&
+                                    docker compose up -d --remove-orphans &&
+                                    docker image prune -f
+                                "
+                            '''
+                        } else {
+                            bat '''
+                                ssh -o StrictHostKeyChecking=no %EC2_USER%@%EC2_HOST% "cd ~/AI_Screeming && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "CI/CD Pipeline passed! Images pushed to ECR with tag ${IMAGE_TAG}."
+        }
+        failure {
+            echo "CI/CD Pipeline failed! Check console logs."
+        }
+        always {
+            script {
+                if (isUnix()) {
+                    sh 'docker image prune -f || true'
+                } else {
+                    bat 'docker image prune -f || exit /b 0'
+                }
+            }
+        }
+    }
+}
