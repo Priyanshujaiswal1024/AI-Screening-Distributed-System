@@ -156,14 +156,21 @@ pipeline {
                             """
                         } else {
                             powershell """
-                                \$ErrorActionPreference = 'Stop'
+                                \$ErrorActionPreference = 'Continue'
                                 \$pemCopy = "\$env:WORKSPACE\\.ec2-key.pem"
                                 Copy-Item -Force "\$env:EC2_PEM_FILE" \$pemCopy
                                 \$currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
                                 icacls \$pemCopy /inheritance:r /grant:r "\${currentUser}:(R)" | Out-Null
 
                                 try {
-                                    ssh -i \$pemCopy -o StrictHostKeyChecking=no ${ec2User}@${ec2Host} "(cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) && git pull origin master && aws ecr get-login-password --region \$env:AWS_REGION | docker login --username AWS --password-stdin \$env:ECR_REGISTRY && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                                    \$appDir = (ssh -i \$pemCopy -o StrictHostKeyChecking=no -o LogLevel=ERROR ${ec2User}@${ec2Host} 'f=\$(find "\$HOME" -maxdepth 3 -name "docker-compose.yml" 2>/dev/null | head -n 1); if [ -n "\$f" ]; then dirname "\$f"; else git clone https://github.com/Priyanshujaiswal1024/AI-Screening-Distributed-System.git "\$HOME/AI-Screening-Distributed-System" >/dev/null 2>&1 && echo "\$HOME/AI-Screening-Distributed-System"; fi').Trim()
+                                    if (\$LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace(\$appDir)) { throw "Failed to locate app directory on EC2" }
+                                    Write-Host "Deploying in EC2 directory: \$appDir"
+
+                                    scp -i \$pemCopy -o StrictHostKeyChecking=no -o LogLevel=ERROR docker-compose.yml "${ec2User}@${ec2Host}:\${appDir}/docker-compose.yml"
+                                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+
+                                    ssh -i \$pemCopy -o StrictHostKeyChecking=no -o LogLevel=ERROR ${ec2User}@${ec2Host} "cd '\$appDir' && aws ecr get-login-password --region \$env:AWS_REGION | docker login --username AWS --password-stdin \$env:ECR_REGISTRY && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
                                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
                                 } finally {
                                     Remove-Item -Force \$pemCopy -ErrorAction SilentlyContinue
