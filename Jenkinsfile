@@ -81,12 +81,9 @@ pipeline {
                                 $env:DOCKER_CONFIG = $dockerCfg
 
                                 try {
-                                    $ecrPass = (aws ecr get-login-password --region $env:AWS_REGION).Trim()
-                                    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($ecrPass)) {
-                                        throw "Failed to fetch ECR login password"
-                                    }
-                                    $ecrPass | docker login --username AWS --password-stdin $env:ECR_REGISTRY
+                                    cmd /c "aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY%"
                                     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                    Write-Host "ECR login succeeded!"
 
                                     $services = @(
                                         "eureka-server", "api-gateway", "authentication-service",
