@@ -31,9 +31,9 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'mvn -B clean test'
+                        sh 'mvn -B clean test -Dmaven.compiler.proc=full'
                     } else {
-                        bat 'mvn -B clean test'
+                        bat 'mvn -B clean test -Dmaven.compiler.proc=full'
                     }
                 }
             }
@@ -43,9 +43,9 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'mvn -B package -DskipTests'
+                        sh 'mvn -B package -DskipTests -Dmaven.compiler.proc=full'
                     } else {
-                        bat 'mvn -B package -DskipTests'
+                        bat 'mvn -B package -DskipTests -Dmaven.compiler.proc=full'
                     }
                 }
             }
