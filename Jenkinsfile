@@ -7,6 +7,16 @@ pipeline {
             defaultValue: false,
             description: 'Check this when EC2 is running to deploy updated images from ECR'
         )
+        string(
+            name: 'EC2_HOST',
+            defaultValue: '16.170.248.113',
+            description: 'EC2 Public IPv4 address'
+        )
+        string(
+            name: 'EC2_USER',
+            defaultValue: 'ubuntu',
+            description: 'EC2 SSH username (ubuntu or ec2-user)'
+        )
     }
 
     tools {
@@ -133,8 +143,8 @@ pipeline {
                         if (isUnix()) {
                             sh '''
                                 chmod 600 "${EC2_PEM_FILE}"
-                                ssh -i "${EC2_PEM_FILE}" -o StrictHostKeyChecking=no ${EC2_USER}@${EC2_HOST} "
-                                    cd ~/AI_Screeming &&
+                                ssh -i "${EC2_PEM_FILE}" -o StrictHostKeyChecking=no ${params.EC2_USER}@${params.EC2_HOST} "
+                                    (cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) &&
                                     git pull origin master &&
                                     aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY} &&
                                     docker compose pull &&
@@ -144,7 +154,7 @@ pipeline {
                             '''
                         } else {
                             bat '''
-                                ssh -i "%EC2_PEM_FILE%" -o StrictHostKeyChecking=no %EC2_USER%@%EC2_HOST% "cd ~/AI_Screeming && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                                ssh -i "%EC2_PEM_FILE%" -o StrictHostKeyChecking=no %EC2_USER%@%EC2_HOST% "(cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
                             '''
                         }
                     }
