@@ -93,15 +93,23 @@ pipeline {
                                         "notification-service", "recruiter-chat-service"
                                     )
 
+                                    function Push-WithRetry($imageRef) {
+                                        for ($attempt = 1; $attempt -le 3; $attempt++) {
+                                            docker push $imageRef
+                                            if ($LASTEXITCODE -eq 0) { return }
+                                            Write-Warning "Push failed for $imageRef (attempt $attempt/3). Retrying in 5s..."
+                                            Start-Sleep -Seconds 5
+                                        }
+                                        throw "Failed to push $imageRef after 3 attempts"
+                                    }
+
                                     foreach ($svc in $services) {
                                         $repo = "$env:ECR_REGISTRY/talentiq/$svc"
                                         Write-Host "Building ${repo}:$env:IMAGE_TAG..."
                                         docker build -t "${repo}:$env:IMAGE_TAG" -t "${repo}:latest" "./$svc"
                                         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                                        docker push "${repo}:$env:IMAGE_TAG"
-                                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                                        docker push "${repo}:latest"
-                                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                        Push-WithRetry "${repo}:$env:IMAGE_TAG"
+                                        Push-WithRetry "${repo}:latest"
                                     }
                                 } finally {
                                     Remove-Item -Recurse -Force $dockerCfg -ErrorAction SilentlyContinue
