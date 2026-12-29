@@ -140,22 +140,24 @@ pipeline {
                     file(credentialsId: 'ec2-ssh-key', variable: 'EC2_PEM_FILE')
                 ]) {
                     script {
+                        def ec2User = params.EC2_USER?.trim() ? params.EC2_USER.trim() : 'ubuntu'
+                        def ec2Host = params.EC2_HOST?.trim() ? params.EC2_HOST.trim() : '16.170.248.113'
                         if (isUnix()) {
-                            sh '''
-                                chmod 600 "${EC2_PEM_FILE}"
-                                ssh -i "${EC2_PEM_FILE}" -o StrictHostKeyChecking=no ${params.EC2_USER}@${params.EC2_HOST} "
+                            sh """
+                                chmod 600 "\${EC2_PEM_FILE}"
+                                ssh -i "\${EC2_PEM_FILE}" -o StrictHostKeyChecking=no ${ec2User}@${ec2Host} "
                                     (cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) &&
                                     git pull origin master &&
-                                    aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY} &&
+                                    aws ecr get-login-password --region \${AWS_REGION} | docker login --username AWS --password-stdin \${ECR_REGISTRY} &&
                                     docker compose pull &&
                                     docker compose up -d --remove-orphans &&
                                     docker image prune -f
                                 "
-                            '''
+                            """
                         } else {
-                            bat '''
-                                ssh -i "%EC2_PEM_FILE%" -o StrictHostKeyChecking=no %EC2_USER%@%EC2_HOST% "(cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
-                            '''
+                            bat """
+                                ssh -i "%EC2_PEM_FILE%" -o StrictHostKeyChecking=no ${ec2User}@${ec2Host} "(cd ~/AI_Screeming 2>/dev/null || cd ~/AI-Screening-Distributed-System) && git pull origin master && aws ecr get-login-password --region %AWS_REGION% | docker login --username AWS --password-stdin %ECR_REGISTRY% && docker compose pull && docker compose up -d --remove-orphans && docker image prune -f"
+                            """
                         }
                     }
                 }
