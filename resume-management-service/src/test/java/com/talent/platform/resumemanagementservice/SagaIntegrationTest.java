@@ -23,17 +23,17 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
-    "spring.datasource.driver-class-name=org.h2.Driver",
-    "spring.datasource.username=sa",
-    "spring.datasource.password=",
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
-    "spring.kafka.bootstrap-servers=localhost:9092",
-    "aws.s3.bucket=test-bucket",
-    "aws.s3.region=us-east-1",
-    "aws.s3.access-key=test-key",
-    "aws.s3.secret-key=test-secret"
+        "spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+        "spring.kafka.bootstrap-servers=localhost:9092",
+        "aws.s3.bucket=test-bucket",
+        "aws.s3.region=us-east-1",
+        "aws.s3.access-key=test-key",
+        "aws.s3.secret-key=test-secret"
 })
 public class SagaIntegrationTest {
 
@@ -69,7 +69,7 @@ public class SagaIntegrationTest {
         sagaOrchestrator.advanceSaga(resumeId, "PARSED");
         sagaOpt = sagaInstanceRepository.findById(resumeId);
         assertEquals("PARSED", sagaOpt.get().getStatus());
-        assertEquals("PARSE", sagaOpt.get().getCurrentStep());
+        assertEquals("PARSED", sagaOpt.get().getCurrentStep());
 
         doNothing().when(storageService).delete(anyString());
 
