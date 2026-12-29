@@ -75,25 +75,39 @@ pipeline {
                         } else {
                             powershell '''
                                 $ErrorActionPreference = "Stop"
-                                (aws ecr get-login-password --region $env:AWS_REGION).Trim() | docker login --username AWS --password-stdin $env:ECR_REGISTRY
+                                $dockerCfg = "$env:WORKSPACE\\.docker-ci"
+                                New-Item -ItemType Directory -Force -Path $dockerCfg | Out-Null
+                                '{}' | Set-Content -Path "$dockerCfg\\config.json" -Encoding Ascii
+                                $env:DOCKER_CONFIG = $dockerCfg
 
-                                $services = @(
-                                    "eureka-server", "api-gateway", "authentication-service",
-                                    "user-management-service", "resume-management-service",
-                                    "job-description-service", "ai-screening-service",
-                                    "candidate-ranking-service", "interview-scheduling-service",
-                                    "notification-service", "recruiter-chat-service"
-                                )
+                                try {
+                                    $ecrPass = (aws ecr get-login-password --region $env:AWS_REGION).Trim()
+                                    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($ecrPass)) {
+                                        throw "Failed to fetch ECR login password"
+                                    }
+                                    $ecrPass | docker login --username AWS --password-stdin $env:ECR_REGISTRY
+                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-                                foreach ($svc in $services) {
-                                    $repo = "$env:ECR_REGISTRY/talentiq/$svc"
-                                    Write-Host "Building ${repo}:$env:IMAGE_TAG..."
-                                    docker build -t "${repo}:$env:IMAGE_TAG" -t "${repo}:latest" "./$svc"
-                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                                    docker push "${repo}:$env:IMAGE_TAG"
-                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-                                    docker push "${repo}:latest"
-                                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                    $services = @(
+                                        "eureka-server", "api-gateway", "authentication-service",
+                                        "user-management-service", "resume-management-service",
+                                        "job-description-service", "ai-screening-service",
+                                        "candidate-ranking-service", "interview-scheduling-service",
+                                        "notification-service", "recruiter-chat-service"
+                                    )
+
+                                    foreach ($svc in $services) {
+                                        $repo = "$env:ECR_REGISTRY/talentiq/$svc"
+                                        Write-Host "Building ${repo}:$env:IMAGE_TAG..."
+                                        docker build -t "${repo}:$env:IMAGE_TAG" -t "${repo}:latest" "./$svc"
+                                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                        docker push "${repo}:$env:IMAGE_TAG"
+                                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                        docker push "${repo}:latest"
+                                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                                    }
+                                } finally {
+                                    Remove-Item -Recurse -Force $dockerCfg -ErrorAction SilentlyContinue
                                 }
                             '''
                         }
